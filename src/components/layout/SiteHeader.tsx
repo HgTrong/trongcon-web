@@ -1,0 +1,408 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/context/AuthProvider";
+import { mainNav, memberTopNav, type MemberTopNavEntry, type NavLink } from "@/lib/site";
+import { displayName } from "@/lib/user-utils";
+import UserAvatar from "@/components/profile/UserAvatar";
+
+function pathActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function groupActive(pathname: string, prefixes: string[]) {
+  return prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+function NavLinkButton({
+  href,
+  label,
+  active,
+  onClick,
+}: {
+  href: string;
+  label: string;
+  active?: boolean;
+  onClick?: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className={`rounded-md px-3 py-2 text-sm font-medium transition ${
+        active
+          ? "bg-[#da1f27]/15 text-[#ff8a90]"
+          : "text-zinc-300 hover:bg-white/5 hover:text-white"
+      }`}
+    >
+      {label}
+    </Link>
+  );
+}
+
+function DesktopNavGroup({
+  label,
+  items,
+  matchPrefixes,
+  pathname,
+}: {
+  label: string;
+  items: NavLink[];
+  matchPrefixes: string[];
+  pathname: string;
+}) {
+  const active = groupActive(pathname, matchPrefixes);
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function onDocClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className={`inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition ${
+          active || open
+            ? "bg-[#da1f27]/15 text-[#ff8a90]"
+            : "text-zinc-300 hover:bg-white/5 hover:text-white"
+        }`}
+        aria-expanded={open}
+      >
+        {label}
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          className={`transition ${open ? "rotate-180" : ""}`}
+          aria-hidden
+        >
+          <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      </button>
+      {open ? (
+        <div className="absolute left-0 top-full z-50 mt-1 min-w-[15rem] overflow-hidden rounded-xl border border-white/10 bg-[#141414] py-1 shadow-xl">
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className={`block px-4 py-2.5 transition hover:bg-white/5 ${
+                pathActive(pathname, item.href) ? "bg-[#da1f27]/10" : ""
+              }`}
+            >
+              <span className="text-sm font-medium text-white">{item.label}</span>
+              {item.description ? (
+                <span className="mt-0.5 block text-xs text-zinc-500">{item.description}</span>
+              ) : null}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function MobileNavGroup({
+  label,
+  items,
+  pathname,
+  onNavigate,
+}: {
+  label: string;
+  items: NavLink[];
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div className="rounded-lg border border-white/6 bg-white/[0.02]">
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="flex w-full items-center justify-between px-3 py-2.5 text-left text-sm font-medium text-zinc-300"
+      >
+        {label}
+        <span className="text-zinc-600">{expanded ? "−" : "+"}</span>
+      </button>
+      {expanded ? (
+        <div className="border-t border-white/6 pb-1">
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onNavigate}
+              className={`block px-4 py-2 text-sm ${
+                pathActive(pathname, item.href) ? "text-[#ff8a90]" : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function renderMemberNav(
+  pathname: string,
+  mode: "desktop" | "mobile",
+  onNavigate?: () => void,
+) {
+  return memberTopNav.map((entry: MemberTopNavEntry) => {
+    if (entry.type === "link") {
+      return (
+        <NavLinkButton
+          key={entry.href}
+          href={entry.href}
+          label={entry.label}
+          active={pathActive(pathname, entry.href)}
+          onClick={onNavigate}
+        />
+      );
+    }
+    if (mode === "desktop") {
+      return (
+        <DesktopNavGroup
+          key={entry.label}
+          label={entry.label}
+          items={entry.items}
+          matchPrefixes={entry.matchPrefixes}
+          pathname={pathname}
+        />
+      );
+    }
+    return (
+      <MobileNavGroup
+        key={entry.label}
+        label={entry.label}
+        items={entry.items}
+        pathname={pathname}
+        onNavigate={onNavigate ?? (() => {})}
+      />
+    );
+  });
+}
+
+function isMemberPath(pathname: string) {
+  return (
+    pathname.startsWith("/member") ||
+    pathname.startsWith("/body-map") ||
+    pathname.startsWith("/exercises") ||
+    pathname.startsWith("/articles") ||
+    pathname.startsWith("/routines") ||
+    pathname.startsWith("/workouts") ||
+    pathname.startsWith("/train") ||
+    pathname.startsWith("/tools") ||
+    pathname.startsWith("/foods") ||
+    pathname.startsWith("/meal-plans") ||
+    pathname.startsWith("/food-log") ||
+    pathname.startsWith("/profile") ||
+    pathname.startsWith("/my") ||
+    pathname.startsWith("/coach") ||
+    pathname.startsWith("/trainers") ||
+    pathname.startsWith("/pt")
+  );
+}
+
+export default function SiteHeader() {
+  const [open, setOpen] = useState(false);
+  const { user, loading, logout } = useAuth();
+  const pathname = usePathname();
+
+  const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const inMemberArea = isMemberPath(pathname);
+  const isPT = (user?.roles ?? []).includes("pt");
+
+  return (
+    <header
+      className={`sticky top-0 z-50 border-b backdrop-blur-md ${
+        user && inMemberArea
+          ? "border-[#da1f27]/25 bg-[#0a0a0a]/95 shadow-[0_4px_24px_rgba(218,31,39,0.08)]"
+          : "border-white/8 bg-[#0a0a0a]/90"
+      }`}
+    >
+      {user && inMemberArea ? (
+        <div className="border-b border-[#da1f27]/15 bg-[#da1f27]/8">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-1.5 text-[11px] sm:px-6">
+            <Link href="/member" className="font-medium text-[#ff8a90] hover:text-white">
+              Member hub
+            </Link>
+            <Link
+              href="/"
+              className="text-zinc-500 transition hover:text-zinc-300"
+            >
+              Gym website →
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href={user ? "/member" : "/"} className="flex shrink-0 items-center gap-3">
+          <Image
+            src="/logo-trongcon.png"
+            alt="TrongCon"
+            width={40}
+            height={40}
+            className="h-10 w-10 object-contain"
+            priority
+          />
+          <div className="hidden sm:block">
+            <p className="font-display text-lg leading-none tracking-widest text-white">TRONGCON</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#da1f27]">
+              {user ? "Member area" : "Gym & Training"}
+            </p>
+          </div>
+        </Link>
+
+        <nav className="hidden items-center gap-0.5 lg:flex">
+          {user
+            ? [
+                ...renderMemberNav(pathname, "desktop"),
+                isPT ? (
+                  <NavLinkButton
+                    key="pt-studio"
+                    href="/pt"
+                    label="PT Studio"
+                    active={pathActive(pathname, "/pt")}
+                  />
+                ) : null,
+              ]
+            : mainNav.map((item) => (
+                <NavLinkButton
+                  key={item.href}
+                  href={item.href}
+                  label={item.label}
+                  active={pathActive(pathname, item.href)}
+                />
+              ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {loading ? (
+            <span className="hidden text-sm text-zinc-600 sm:inline">…</span>
+          ) : user ? (
+            <>
+              <Link
+                href="/profile"
+                className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1 pl-1 pr-3 transition hover:border-[#da1f27]/30 sm:flex"
+              >
+                <UserAvatar user={user} size="sm" className="!rounded-full" />
+                <span className="max-w-[100px] truncate text-sm text-zinc-300">{displayName(user)}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                className="hidden rounded-md border border-white/12 px-3 py-2 text-sm font-medium text-zinc-300 transition hover:border-[#da1f27]/40 hover:text-white sm:inline-flex"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              {!isAuthPage ? (
+                <Link
+                  href="/login"
+                  className="hidden rounded-md border border-white/12 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:border-[#da1f27]/40 hover:text-white sm:inline-flex"
+                >
+                  Sign in
+                </Link>
+              ) : null}
+              <Link
+                href="/signup"
+                className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_20px_rgba(218,31,39,0.35)] transition hover:bg-[#e8353d]"
+              >
+                Free trial
+              </Link>
+            </>
+          )}
+          <button
+            type="button"
+            className="inline-flex rounded-md p-2 text-zinc-300 hover:bg-white/5 lg:hidden"
+            aria-label="Open menu"
+            onClick={() => setOpen((v) => !v)}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+              {open ? (
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              )}
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {open ? (
+        <div className="border-t border-white/8 bg-[#111] px-4 py-3 lg:hidden">
+          <nav className="flex flex-col gap-1">
+            {user
+              ? [
+                  ...renderMemberNav(pathname, "mobile", () => setOpen(false)),
+                  isPT ? (
+                    <NavLinkButton
+                      key="pt-studio"
+                      href="/pt"
+                      label="PT Studio"
+                      active={pathActive(pathname, "/pt")}
+                      onClick={() => setOpen(false)}
+                    />
+                  ) : null,
+                ]
+              : mainNav.map((item) => (
+                  <NavLinkButton
+                    key={item.href}
+                    href={item.href}
+                    label={item.label}
+                    active={pathActive(pathname, item.href)}
+                    onClick={() => setOpen(false)}
+                  />
+                ))}
+            {user ? (
+              <>
+                <Link
+                  href="/profile"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 rounded-md border border-white/12 px-3 py-2 text-center text-sm text-zinc-300"
+                >
+                  Profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    setOpen(false);
+                  }}
+                  className="rounded-md border border-white/12 px-3 py-2 text-center text-sm text-zinc-300"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setOpen(false)}
+                className="mt-2 rounded-md border border-white/12 px-3 py-2 text-center text-sm text-zinc-300"
+              >
+                Sign in
+              </Link>
+            )}
+          </nav>
+        </div>
+      ) : null}
+    </header>
+  );
+}

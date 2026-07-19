@@ -1,0 +1,233 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ApiError } from "@/lib/api";
+import { createEnrollment } from "@/lib/train-api";
+
+const WEEK_OPTIONS = [4, 6, 8, 12] as const;
+
+function todayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function addDaysISO(iso: string, days: number) {
+  const d = new Date(`${iso}T12:00:00`);
+  d.setDate(d.getDate() + days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function nextMondayISO(from = todayISO()) {
+  const d = new Date(`${from}T12:00:00`);
+  const day = d.getDay(); // 0 Sun
+  const add = day === 1 ? 7 : (8 - day) % 7 || 7;
+  return addDaysISO(from, add);
+}
+
+function formatPretty(iso: string) {
+  try {
+    return new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+  } catch {
+    return iso;
+  }
+}
+
+type Props = {
+  routineId?: number;
+  workoutId?: number;
+  onError: (message: string) => void;
+  label?: string;
+  /** Prefill when opening (defaults to today). */
+  defaultStartDate?: string;
+};
+
+/** Apply a public/owned routine or a single catalog/personal workout for N weeks. */
+export default function ApplyEnrollmentButton({
+  routineId,
+  workoutId,
+  onError,
+  label = "Apply",
+  defaultStartDate,
+}: Props) {
+  const router = useRouter();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [weeks, setWeeks] = useState(8);
+  const [startDate, setStartDate] = useState(() => defaultStartDate || todayISO());
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    // Always seed date when panel opens
+    setStartDate(defaultStartDate || todayISO());
+  }, [open, defaultStartDate]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onDoc(e: MouseEvent) {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const endDate = useMemo(() => addDaysISO(startDate, weeks * 7 - 1), [startDate, weeks]);
+
+  const presets = useMemo(
+    () => [
+      { id: "today", label: "Today", value: todayISO() },
+      { id: "tomorrow", label: "Tomorrow", value: addDaysISO(todayISO(), 1) },
+      { id: "monday", label: "Next Mon", value: nextMondayISO() },
+    ],
+    [],
+  );
+
+  async function apply() {
+    setBusy(true);
+    try {
+      const body =
+        routineId != null
+          ? { routine_id: routineId, start_date: startDate, weeks }
+          : { workout_id: workoutId!, start_date: startDate, weeks };
+      const en = await createEnrollment(body);
+      router.push(`/train/enrollments/${en.id}`);
+    } catch (err) {
+      onError(err instanceof ApiError ? err.message : "Apply failed");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="relative inline-flex" ref={panelRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className={`rounded-md px-3 py-1.5 text-sm font-semibold transition ${
+          open
+            ? "border border-[#da1f27]/40 bg-[#da1f27]/15 text-[#ff8a90]"
+            : "bg-[#da1f27] text-white hover:bg-[#e8353d]"
+        }`}
+      >
+        {label}
+      </button>
+
+      {open ? (
+        <div className="absolute right-0 top-[calc(100%+0.5rem)] z-40 w-[min(100vw-2rem,19rem)] overflow-hidden rounded-xl border border-white/12 bg-[#141414] shadow-[0_16px_48px_rgba(0,0,0,0.65)] ring-1 ring-black/40">
+          <div className="border-b border-white/8 bg-gradient-to-br from-[#1a1214] to-[#141414] px-4 py-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
+              Schedule
+            </p>
+            <p className="mt-0.5 text-sm text-zinc-300">When do you start Week 1?</p>
+            <p className="mt-2 text-xs text-zinc-500">
+              {formatPretty(startDate)} → ~{formatPretty(endDate)} · {weeks} weeks
+            </p>
+          </div>
+
+          <div className="space-y-4 px-4 py-4">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                Quick pick
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {presets.map((p) => {
+                  const active = startDate === p.value;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setStartDate(p.value)}
+                      className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                        active
+                          ? "bg-[#da1f27] text-white"
+                          : "border border-white/10 bg-[#0a0a0a] text-zinc-400 hover:border-white/20 hover:text-white"
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="apply-start" className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                Start date
+              </label>
+              <input
+                id="apply-start"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0a] px-3 py-2.5 text-sm text-white outline-none transition [color-scheme:dark] focus:border-[#da1f27]/50 focus:ring-1 focus:ring-[#da1f27]/25"
+              />
+            </div>
+
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Duration</p>
+              <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                {WEEK_OPTIONS.map((w) => {
+                  const active = weeks === w;
+                  return (
+                    <button
+                      key={w}
+                      type="button"
+                      onClick={() => setWeeks(w)}
+                      className={`rounded-lg px-1 py-2 text-center transition ${
+                        active
+                          ? "bg-[#da1f27] text-white shadow-[0_0_0_1px_rgba(218,31,39,0.5)]"
+                          : "border border-white/10 bg-[#0a0a0a] text-zinc-400 hover:border-white/20 hover:text-white"
+                      }`}
+                    >
+                      <span className="block font-display text-lg leading-none">{w}</span>
+                      <span className="mt-0.5 block text-[9px] uppercase tracking-wide opacity-80">
+                        wk
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="flex-1 rounded-lg border border-white/12 px-3 py-2.5 text-sm text-zinc-400 transition hover:border-white/20 hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busy || !startDate}
+                onClick={() => void apply()}
+                className="flex-[1.4] rounded-lg bg-[#da1f27] px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e8353d] disabled:opacity-45"
+              >
+                {busy ? "Applying…" : `Start ${formatPretty(startDate)}`}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
