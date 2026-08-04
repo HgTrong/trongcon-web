@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/api";
 import { aiChat } from "@/lib/ai-api";
 import type { ChatCitation } from "@/lib/ai-types";
 import { useAuth } from "@/context/AuthProvider";
-import { isPremium } from "@/lib/user-utils";
+import { isPremium, isPTUser } from "@/lib/user-utils";
 
 type Bubble = {
   role: "user" | "assistant";
@@ -15,9 +15,10 @@ type Bubble = {
   citations?: ChatCitation[];
 };
 
-function isMemberSurface(pathname: string) {
+function isAppSurface(pathname: string) {
   return (
     pathname.startsWith("/member") ||
+    pathname.startsWith("/pt") ||
     pathname.startsWith("/coach") ||
     pathname.startsWith("/train") ||
     pathname.startsWith("/food-log") ||
@@ -49,7 +50,8 @@ export default function CoachChatFab() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [bubbles, open]);
 
-  if (loading || !user || !isPremium(user) || !isMemberSurface(pathname)) return null;
+  const canChat = Boolean(user && (isPremium(user) || isPTUser(user)));
+  if (loading || !canChat || !isAppSurface(pathname)) return null;
 
   async function send() {
     const text = input.trim();

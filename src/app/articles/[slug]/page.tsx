@@ -1,8 +1,7 @@
-import RequirePremium from "@/components/premium/RequirePremium";
 import ArticleDetailPage from "@/components/articles/ArticleDetailPage";
 
 export const metadata = {
-  title: "Article",
+  title: "Bài viết",
 };
 
 type Props = {
@@ -11,9 +10,5 @@ type Props = {
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
-  return (
-    <RequirePremium title="Article details are Premium">
-      <ArticleDetailPage slug={slug} />
-    </RequirePremium>
-  );
+  return <ArticleDetailPage slug={slug} />;
 }

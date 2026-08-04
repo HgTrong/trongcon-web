@@ -27,27 +27,41 @@ export type UserSubscription = {
   status: string;
   payment_provider: string;
   currency: string;
+  is_trial?: boolean;
+};
+
+export type SubscriptionMe = {
+  active: UserSubscription | null;
+  recent: UserSubscription[];
+  trial_available: boolean;
+  trial_days: number;
 };
 
 export async function fetchSubscriptionPlans() {
   return apiFetch<{ total: number; data: SubscriptionPlan[] }>("/subscription-plans?limit=20");
 }
 
-export async function checkoutPremiumPayPal(planId: number) {
+export async function checkoutPremiumVNPay(planId: number) {
   return apiFetch<{
     subscription_id: number;
     order_id?: string;
     approve_url?: string;
+    checkout_url?: string;
     provider: string;
-  }>("/user/subscriptions/checkout/paypal", {
+  }>("/user/subscriptions/checkout/vnpay", {
     method: "POST",
     body: JSON.stringify({ plan_id: planId }),
   });
 }
 
-/** @deprecated use checkoutPremiumPayPal */
+/** @deprecated use checkoutPremiumVNPay */
+export async function checkoutPremiumPayPal(planId: number) {
+  return checkoutPremiumVNPay(planId);
+}
+
+/** @deprecated use checkoutPremiumVNPay */
 export async function checkoutPremium(planId: number) {
-  return checkoutPremiumPayPal(planId);
+  return checkoutPremiumVNPay(planId);
 }
 
 export async function checkoutPremiumStripe(planId: number) {
@@ -62,11 +76,16 @@ export async function checkoutPremiumStripe(planId: number) {
   });
 }
 
-export async function capturePremium(token: string, orderId?: string) {
-  return apiFetch<{ subscription: UserSubscription }>("/user/subscriptions/capture", {
+export async function confirmVNPayPremium(params: Record<string, string>) {
+  return apiFetch<{ subscription: UserSubscription }>("/user/subscriptions/vnpay/confirm", {
     method: "POST",
-    body: JSON.stringify({ token, order_id: orderId || "" }),
+    body: JSON.stringify({ params }),
   });
+}
+
+/** @deprecated */
+export async function capturePremium(_token: string, _orderId?: string) {
+  throw new Error("PayPal capture removed — use VNPay return confirm");
 }
 
 export async function confirmStripePremium(sessionId: string) {
@@ -77,7 +96,12 @@ export async function confirmStripePremium(sessionId: string) {
 }
 
 export async function fetchMySubscription() {
-  return apiFetch<{ active: UserSubscription | null; recent: UserSubscription[] }>(
-    "/user/subscriptions/me",
-  );
+  return apiFetch<SubscriptionMe>("/user/subscriptions/me");
+}
+
+export async function startPremiumTrial() {
+  return apiFetch<{ subscription: UserSubscription }>("/user/subscriptions/trial", {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
 }

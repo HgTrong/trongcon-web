@@ -8,21 +8,21 @@ export const toolTabs: {
 }[] = [
   {
     id: "tdee",
-    label: "Calories",
-    title: "Daily calories (TDEE)",
-    description: "Estimate how much you burn and how much to eat for your goal.",
+    label: "Calo",
+    title: "Calo hàng ngày (TDEE)",
+    description: "Ước lượng đốt cháy và lượng ăn theo mục tiêu của bạn.",
   },
   {
     id: "macros",
-    label: "Macros",
-    title: "Macro split",
-    description: "Turn daily calories into protein, carbs, and fat grams.",
+    label: "Macro",
+    title: "Chia macro",
+    description: "Đổi calo ngày thành gram đạm, carb và chất béo.",
   },
   {
     id: "orm",
     label: "1RM",
     title: "One-rep max",
-    description: "Estimate your max lift from a heavy working set.",
+    description: "Ước lượng mức tạ tối đa từ một set nặng.",
   },
 ];
 
@@ -30,83 +30,83 @@ export const toolTabs: {
 export const activityLevels = [
   {
     value: "sedentary",
-    title: "Sedentary",
-    frequency: "Little or no exercise",
-    detail: "Desk job, mostly sitting. 0–1 light walks per week.",
+    title: "Ít vận động",
+    frequency: "Gần như không tập",
+    detail: "Ngồi nhiều, 0–1 lần đi bộ nhẹ / tuần.",
   },
   {
     value: "light",
-    title: "Lightly active",
-    frequency: "1–3 workouts / week",
-    detail: "Light gym sessions, yoga, or brisk walks a few times weekly.",
+    title: "Nhẹ",
+    frequency: "1–3 buổi / tuần",
+    detail: "Gym nhẹ, yoga hoặc đi bộ nhanh vài lần/tuần.",
   },
   {
     value: "moderate",
-    title: "Moderately active",
-    frequency: "3–5 workouts / week",
-    detail: "Regular gym training or sports most weekdays.",
+    title: "Trung bình",
+    frequency: "3–5 buổi / tuần",
+    detail: "Tập gym hoặc thể thao hầu hết các ngày trong tuần.",
   },
   {
     value: "active",
-    title: "Very active",
-    frequency: "6–7 workouts / week",
-    detail: "Hard training almost every day, or active job plus gym.",
+    title: "Năng động",
+    frequency: "6–7 buổi / tuần",
+    detail: "Tập nặng gần như mỗi ngày, hoặc công việc vận động + gym.",
   },
   {
     value: "very_active",
-    title: "Extra active",
-    frequency: "2× daily or physical job",
-    detail: "Twice-a-day training, heavy manual labor, or athlete schedule.",
+    title: "Rất năng động",
+    frequency: "2 buổi/ngày hoặc lao động nặng",
+    detail: "Tập 2 buổi/ngày, lao động nặng, hoặc lịch vận động viên.",
   },
 ] as const;
 
 export const calorieGoals = [
   {
     value: "weight_loss",
-    title: "Lose weight",
-    detail: "About 0.5 kg (1 lb) per week — moderate deficit.",
+    title: "Giảm cân",
+    detail: "Khoảng 0,5 kg/tuần — thâm hụt vừa phải.",
   },
   {
     value: "mild_weight_loss",
-    title: "Slow cut",
-    detail: "About 0.25 kg per week — easier to sustain.",
+    title: "Giảm chậm",
+    detail: "Khoảng 0,25 kg/tuần — dễ duy trì hơn.",
   },
   {
     value: "maintain",
-    title: "Maintain",
-    detail: "Stay at your current weight.",
+    title: "Duy trì",
+    detail: "Giữ cân hiện tại.",
   },
   {
     value: "mild_weight_gain",
-    title: "Lean bulk",
-    detail: "Small surplus for gradual muscle gain.",
+    title: "Tăng nạc nhẹ",
+    detail: "Thặng dư nhỏ để tăng cơ dần.",
   },
   {
     value: "weight_gain",
-    title: "Gain weight",
-    detail: "Larger surplus for faster size gain.",
+    title: "Tăng cân",
+    detail: "Thặng dư lớn hơn để tăng size nhanh hơn.",
   },
 ] as const;
 
 export const macroPresets = [
   {
     value: "balanced",
-    title: "Balanced",
-    detail: "40% carbs · 30% protein · 30% fat — general training.",
+    title: "Cân bằng",
+    detail: "40% carb · 30% đạm · 30% béo — tập luyện chung.",
   },
   {
     value: "high_protein",
-    title: "High protein",
-    detail: "30% carbs · 40% protein · 30% fat — cut or muscle focus.",
+    title: "Cao đạm",
+    detail: "30% carb · 40% đạm · 30% béo — cut hoặc ưu tiên cơ.",
   },
   {
     value: "low_carb",
-    title: "Low carb",
-    detail: "20% carbs · 40% protein · 40% fat — fewer starches.",
+    title: "Ít carb",
+    detail: "20% carb · 40% đạm · 40% béo — ít tinh bột.",
   },
   {
     value: "ketogenic",
-    title: "Ketogenic",
-    detail: "5% carbs · 25% protein · 70% fat — very low carb.",
+    title: "Keto",
+    detail: "5% carb · 25% đạm · 70% béo — rất ít carb.",
   },
 ] as const;

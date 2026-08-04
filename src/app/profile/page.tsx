@@ -1,7 +1,7 @@
 import ProfilePage from "@/components/profile/ProfilePage";
 
 export const metadata = {
-  title: "Profile",
+  title: "Hồ sơ",
 };
 
 export default function Page() {

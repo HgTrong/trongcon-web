@@ -1,7 +1,7 @@
 import SignupForm from "@/components/auth/SignupForm";
 
 export const metadata = {
-  title: "Create account",
+  title: "Tạo tài khoản",
 };
 
 export default function SignupPage() {

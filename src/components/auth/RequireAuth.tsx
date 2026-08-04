@@ -30,7 +30,7 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
       <div className="mx-auto max-w-md px-4 py-20 text-center">
         <p className="text-sm text-zinc-400">Redirecting to sign in…</p>
         <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="mt-4 inline-block text-sm text-[#da1f27] hover:underline">
-          Sign in to continue
+          Đăng nhập để tiếp tục
         </Link>
       </div>
     );

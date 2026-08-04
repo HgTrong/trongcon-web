@@ -1,8 +1,8 @@
 import BodyMapPage from "@/components/body-map/BodyMapPage";
 
 export const metadata = {
-  title: "Body map",
-  description: "Explore exercises by muscle group — interactive body map.",
+  title: "Bản đồ cơ",
+  description: "Chọn nhóm cơ trên sơ đồ tương tác — xem bài tập phù hợp. Dùng miễn phí.",
 };
 
 export default function Page() {

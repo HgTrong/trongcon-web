@@ -10,6 +10,12 @@ import type { ExerciseListItem, Muscle } from "@/lib/catalog-types";
 import { bodyRegionMeta, isBodyRegion, type BodyRegionId } from "@/lib/body-map-config";
 
 const difficulties = ["", "novice", "intermediate", "advanced"];
+const difficultyLabels: Record<string, string> = {
+  "": "Mọi cấp độ",
+  novice: "Cơ bản",
+  intermediate: "Trung cấp",
+  advanced: "Nâng cao",
+};
 const PAGE_SIZE = 8;
 
 function ExercisesContent() {
@@ -170,7 +176,7 @@ function ExercisesContent() {
         setTotal(res.total);
       }
     } catch {
-      setError("Could not load exercises. Is the API running?");
+      setError("Không tải được danh sách bài tập. API có đang chạy không?");
     } finally {
       setLoading(false);
     }
@@ -198,33 +204,33 @@ function ExercisesContent() {
 
   const pageTitle = regionFilter
     ? selectedMuscle
-      ? `EXERCISES · ${selectedMuscle.name.toUpperCase()}`
-      : `EXERCISES · ${bodyRegionMeta[regionFilter].label.toUpperCase()}`
-    : "EXERCISE LIBRARY";
+      ? `BÀI TẬP · ${selectedMuscle.name.toUpperCase()}`
+      : `BÀI TẬP · ${bodyRegionMeta[regionFilter].label.toUpperCase()}`
+    : "THƯ VIỆN BÀI TẬP";
 
   const pageSubtitle = regionFilter
     ? selectedMuscle
-      ? `Exercises targeting ${selectedMuscle.name}. Each row shows demo videos and key steps.`
-      : `${bodyRegionMeta[regionFilter].description} Pick a muscle or browse all in this region.`
-    : "Each row shows name, difficulty, demo videos, and key steps. Tap for the full guide.";
+      ? `Bài tập cho nhóm ${selectedMuscle.name}. Mỗi mục có video demo và các bước chính.`
+      : `${bodyRegionMeta[regionFilter].description} Chọn một nhóm cơ hoặc xem tất cả trong vùng này.`
+    : "Mỗi mục hiển thị tên, độ khó, video demo và các bước chính. Bấm để xem hướng dẫn đầy đủ.";
 
   return (
-    <MemberPageShell title={pageTitle} subtitle={pageSubtitle}>
+    <MemberPageShell requireAuth={false} title={pageTitle} subtitle={pageSubtitle}>
       {regionFilter ? (
         <div className="mb-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#da1f27]/25 bg-[#da1f27]/8 px-4 py-3">
             <p className="text-sm text-zinc-300">
-              From body map:{" "}
+              Từ bản đồ cơ:{" "}
               <span className="font-medium text-[#ff8a90]">
                 {bodyRegionMeta[regionFilter].label}
               </span>
             </p>
             <div className="flex flex-wrap gap-3 text-xs">
               <Link href="/body-map" className="font-medium text-[#da1f27] hover:underline">
-                ← Back to body map
+                ← Về bản đồ cơ
               </Link>
               <Link href="/exercises" className="text-zinc-500 hover:text-zinc-300">
-                Full library
+                Toàn bộ thư viện
               </Link>
             </div>
           </div>
@@ -232,7 +238,7 @@ function ExercisesContent() {
           {regionMuscles.length > 0 ? (
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
-                Muscles in this region
+                Nhóm cơ trong vùng này
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button
@@ -244,7 +250,7 @@ function ExercisesContent() {
                       : "border border-white/10 text-zinc-400 hover:border-[#da1f27]/30"
                   }`}
                 >
-                  All in {bodyRegionMeta[regionFilter].label}
+                  Tất cả {bodyRegionMeta[regionFilter].label}
                 </button>
                 {regionMuscles.map((m) => (
                   <button
@@ -271,7 +277,7 @@ function ExercisesContent() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search exercises…"
+          placeholder="Tìm bài tập…"
           className="flex-1 rounded-lg border border-white/12 bg-[#111] px-4 py-2.5 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-[#da1f27]/40"
         />
         {!regionFilter ? (
@@ -282,7 +288,7 @@ function ExercisesContent() {
             }
             className="rounded-lg border border-white/12 bg-[#111] px-3 py-2.5 text-sm text-white outline-none focus:border-[#da1f27]/40"
           >
-            <option value="">All muscles</option>
+            <option value="">Tất cả nhóm cơ</option>
             {filteredMuscleOptions.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
@@ -304,7 +310,7 @@ function ExercisesContent() {
                 : "border border-white/10 text-zinc-400 hover:border-[#da1f27]/30"
             }`}
           >
-            {d || "All levels"}
+            {difficultyLabels[d] ?? d}
           </button>
         ))}
       </div>
@@ -322,10 +328,10 @@ function ExercisesContent() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className="mt-10 text-center text-sm text-zinc-500">No exercises found.</p>
+        <p className="mt-10 text-center text-sm text-zinc-500">Không tìm thấy bài tập nào.</p>
       ) : (
         <>
-          <p className="mt-6 text-xs text-zinc-600">{total} exercises</p>
+          <p className="mt-6 text-xs text-zinc-600">{total} bài tập</p>
           <div className="mt-4 space-y-5">
             {items.map((ex) => (
               <ExerciseListRow key={ex.id} exercise={ex} />
@@ -340,10 +346,10 @@ function ExercisesContent() {
                 onClick={() => setPage((p) => p - 1)}
                 className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300 disabled:opacity-40"
               >
-                Previous
+                Trước
               </button>
               <span className="text-sm text-zinc-500">
-                Page {page} / {totalPages}
+                Trang {page} / {totalPages}
               </span>
               <button
                 type="button"
@@ -351,7 +357,7 @@ function ExercisesContent() {
                 onClick={() => setPage((p) => p + 1)}
                 className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300 disabled:opacity-40"
               >
-                Next
+                Sau
               </button>
             </div>
           ) : null}
@@ -365,7 +371,7 @@ export default function ExercisesPage() {
   return (
     <Suspense
       fallback={
-        <MemberPageShell title="EXERCISE LIBRARY">
+        <MemberPageShell requireAuth={false} title="THƯ VIỆN BÀI TẬP">
           <div className="h-64 animate-pulse rounded-xl bg-white/5" />
         </MemberPageShell>
       }

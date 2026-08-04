@@ -20,33 +20,33 @@ export const bodyRegionMeta: Record<
   { label: string; description: string; views: BodyView[] }
 > = {
   chest: {
-    label: "Chest",
-    description: "Pectorals and upper chest pressing muscles.",
+    label: "Ngực",
+    description: "Cơ ngực lớn và cơ đẩy phần ngực trên.",
     views: ["front"],
   },
   shoulders: {
-    label: "Shoulders",
-    description: "Deltoids — front, side, and rear head.",
+    label: "Vai",
+    description: "Cơ vai — đầu trước, đầu giữa và đầu sau.",
     views: ["front", "back"],
   },
   arms: {
-    label: "Arms",
-    description: "Biceps, triceps, and forearms.",
+    label: "Tay",
+    description: "Cơ tay trước, tay sau và cẳng tay.",
     views: ["front", "back"],
   },
   core: {
-    label: "Core",
-    description: "Abs, obliques, and deep trunk stabilizers.",
+    label: "Bụng",
+    description: "Cơ bụng, cơ liên sườn và nhóm cơ ổn định thân.",
     views: ["front", "back"],
   },
   legs: {
-    label: "Legs",
-    description: "Quads, hamstrings, glutes, and calves.",
+    label: "Chân",
+    description: "Cơ đùi trước, đùi sau, mông và bắp chân.",
     views: ["front", "back"],
   },
   back: {
-    label: "Back",
-    description: "Lats, traps, rhomboids, and spinal erectors.",
+    label: "Lưng",
+    description: "Cơ xô, cơ thang, cơ trám và nhóm cơ dựng sống.",
     views: ["back"],
   },
 };

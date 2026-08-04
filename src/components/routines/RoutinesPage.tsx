@@ -22,8 +22,9 @@ export default function RoutinesPage() {
 
   return (
     <MemberPageShell
-      title="TRAINING PROGRAMS"
-      subtitle="Multi-day training plans. Each program links to individual workout sessions."
+      requireAuth={false}
+      title="GIÁO ÁN"
+      subtitle="Kế hoạch tập nhiều ngày. Xem miễn phí — theo dõi & áp dụng với Premium."
     >
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -32,7 +33,7 @@ export default function RoutinesPage() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className="text-sm text-zinc-500">No public programs yet. Check back soon.</p>
+        <p className="text-sm text-zinc-500">Chưa có giáo án công khai. Quay lại sau nhé.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {items.map((r) => (
@@ -65,16 +66,18 @@ export default function RoutinesPage() {
                   <p className="line-clamp-2 text-sm text-zinc-500">{r.description}</p>
                 ) : null}
                 <div className="mt-4 flex gap-4 text-xs text-zinc-600">
-                  <span>{r.workout_count} workouts</span>
-                  <span>{r.exercise_count} exercises</span>
-                  <span>{r.total_sets} sets</span>
+                  <span>{r.workout_count} buổi tập</span>
+                  <span>{r.exercise_count} bài tập</span>
+                  <span>{r.total_sets} hiệp</span>
                 </div>
                 {r.author ? (
                   <div className="mt-4 border-t border-white/6 pt-3">
                     <AuthorBadge author={r.author} tone="dark" />
                   </div>
                 ) : null}
-                <p className="mt-4 text-xs font-medium uppercase tracking-wide text-[#da1f27]">View program →</p>
+                <p className="mt-4 text-xs font-medium uppercase tracking-wide text-[#da1f27]">
+                  Xem giáo án →
+                </p>
               </div>
             </Link>
           ))}
@@ -82,9 +85,9 @@ export default function RoutinesPage() {
       )}
 
       <div className="mt-10 rounded-xl border border-dashed border-white/10 p-6 text-center">
-        <p className="text-sm text-zinc-400">Want a coach-built plan tied to your check-ins?</p>
-        <Link href="/#pricing" className="mt-3 inline-block text-sm font-medium text-[#da1f27] hover:underline">
-          See gym membership →
+        <p className="text-sm text-zinc-400">Muốn giáo án gắn với check-in tại CLB?</p>
+        <Link href="/#membership" className="mt-3 inline-block text-sm font-medium text-[#da1f27] hover:underline">
+          Xem gói hội viên →
         </Link>
       </div>
     </MemberPageShell>

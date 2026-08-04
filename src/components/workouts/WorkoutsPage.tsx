@@ -13,10 +13,10 @@ import { difficultyLabels, label, workoutGoalLabels } from "@/lib/exercise-utils
 const difficulties = ["", "novice", "intermediate", "advanced"] as const;
 const goals = ["", "gain_muscle", "gain_strength", "lose_weight"] as const;
 const sorts = [
-  { value: "id:DESC", order_by: "id", order_dir: "DESC", label: "Newest" },
-  { value: "title:ASC", order_by: "title", order_dir: "ASC", label: "Title A–Z" },
-  { value: "title:DESC", order_by: "title", order_dir: "DESC", label: "Title Z–A" },
-  { value: "difficulty:ASC", order_by: "difficulty", order_dir: "ASC", label: "Difficulty" },
+  { value: "id:DESC", order_by: "id", order_dir: "DESC", label: "Mới nhất" },
+  { value: "title:ASC", order_by: "title", order_dir: "ASC", label: "Tên A–Z" },
+  { value: "title:DESC", order_by: "title", order_dir: "DESC", label: "Tên Z–A" },
+  { value: "difficulty:ASC", order_by: "difficulty", order_dir: "ASC", label: "Độ khó" },
 ] as const;
 const PAGE_SIZE = 9;
 
@@ -184,7 +184,7 @@ function WorkoutsContent() {
     if (query) {
       chips.push({
         key: "q",
-        label: `Search: ${query}`,
+        label: `Tìm: ${query}`,
         clear: () => {
           setQ("");
           setQuery("");
@@ -233,13 +233,14 @@ function WorkoutsContent() {
   return (
     <MemberPageShell
       wide
-      title="WORKOUTS"
-      subtitle="Browse single sessions — filter by goal and difficulty, preview muscles and equipment on each card."
+      requireAuth={false}
+      title="BUỔI TẬP"
+      subtitle="Duyệt session mẫu — lọc theo mục tiêu & độ khó, xem nhóm cơ và dụng cụ trên mỗi thẻ. Ghi hiệp cần Premium."
     >
       <div className="space-y-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <FilterSelect
-            label="Sort"
+            label="Sắp xếp"
             value={sort}
             onChange={(value) => applyFilter({ sort: value })}
             options={sorts.map((s) => ({ value: s.value, label: s.label }))}
@@ -247,25 +248,25 @@ function WorkoutsContent() {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
             <FilterSelect
-              label="Difficulty"
+              label="Độ khó"
               value={difficulty}
               onChange={(value) => applyFilter({ difficulty: value })}
               options={[
-                { value: "", label: "All levels" },
-                { value: "novice", label: "Beginner" },
-                { value: "intermediate", label: "Intermediate" },
-                { value: "advanced", label: "Advanced" },
+                { value: "", label: "Mọi cấp độ" },
+                { value: "novice", label: "Cơ bản" },
+                { value: "intermediate", label: "Trung cấp" },
+                { value: "advanced", label: "Nâng cao" },
               ]}
             />
             <FilterSelect
-              label="Goals"
+              label="Mục tiêu"
               value={goal}
               onChange={(value) => applyFilter({ goal: value })}
               options={[
-                { value: "", label: "All goals" },
-                { value: "gain_muscle", label: "Gain muscle" },
-                { value: "gain_strength", label: "Gain strength" },
-                { value: "lose_weight", label: "Lose weight" },
+                { value: "", label: "Mọi mục tiêu" },
+                { value: "gain_muscle", label: "Tăng cơ" },
+                { value: "gain_strength", label: "Tăng sức mạnh" },
+                { value: "lose_weight", label: "Giảm cân" },
               ]}
             />
             <form
@@ -281,24 +282,24 @@ function WorkoutsContent() {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search workouts…"
+                placeholder="Tìm buổi tập…"
                 className="w-full rounded-md border border-white/10 bg-[#141414] px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:border-[#da1f27]/50 focus:outline-none"
               />
               <button
                 type="submit"
                 className="shrink-0 rounded-md bg-[#da1f27] px-4 py-2 text-sm font-medium text-white hover:bg-[#b81920]"
               >
-                Go
+                Tìm
               </button>
             </form>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#1e3a5f]/40 bg-[#1e3a5f]/20 px-3 py-2 text-xs">
-          <span className="font-semibold uppercase tracking-wide text-sky-300/90">Active filters</span>
+          <span className="font-semibold uppercase tracking-wide text-sky-300/90">Bộ lọc đang bật</span>
           <span className="text-zinc-600">|</span>
           {activeFilters.length === 0 ? (
-            <span className="text-zinc-500">None</span>
+            <span className="text-zinc-500">Không có</span>
           ) : (
             activeFilters.map((chip) => (
               <button
@@ -328,7 +329,7 @@ function WorkoutsContent() {
                   : "text-zinc-500 hover:text-zinc-300"
               }`}
             >
-              TrongCon workouts
+              Buổi tập TrongCon
             </button>
             <button
               type="button"
@@ -343,17 +344,17 @@ function WorkoutsContent() {
                   : "text-zinc-500 hover:text-zinc-300"
               }`}
             >
-              My workouts
+              Buổi tập của tôi
             </button>
             <Link
               href="/routines"
               className="rounded-t-md px-4 py-2 text-sm text-zinc-500 transition hover:text-zinc-300"
             >
-              Training programs
+              Giáo án
             </Link>
           </div>
           <p className="text-xs text-zinc-600">
-            {view === "saved" ? "Saved" : "All"} · {total} workout{total === 1 ? "" : "s"}
+            {view === "saved" ? "Đã lưu" : "Tất cả"} · {total} buổi tập
           </p>
         </div>
       </div>
@@ -367,8 +368,8 @@ function WorkoutsContent() {
       ) : items.length === 0 ? (
         <p className="mt-8 text-sm text-zinc-500">
           {view === "saved"
-            ? "You haven't saved any workouts yet. Browse the catalog and tap the bookmark icon."
-            : "No workouts match your filters."}
+            ? "Bạn chưa lưu buổi tập nào. Duyệt catalog rồi bấm biểu tượng bookmark."
+            : "Không có buổi tập khớp bộ lọc."}
         </p>
       ) : (
         <>
@@ -396,10 +397,10 @@ function WorkoutsContent() {
                 }}
                 className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-zinc-400 disabled:opacity-40"
               >
-                Previous
+                Trước
               </button>
               <span className="text-sm text-zinc-500">
-                Page {page} of {totalPages}
+                Trang {page} / {totalPages}
               </span>
               <button
                 type="button"
@@ -411,7 +412,7 @@ function WorkoutsContent() {
                 }}
                 className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-zinc-400 disabled:opacity-40"
               >
-                Next
+                Sau
               </button>
             </div>
           ) : null}
@@ -423,7 +424,7 @@ function WorkoutsContent() {
 
 export default function WorkoutsPage() {
   return (
-    <Suspense fallback={<p className="px-4 py-16 text-center text-zinc-500">Loading…</p>}>
+    <Suspense fallback={<p className="px-4 py-16 text-center text-zinc-500">Đang tải…</p>}>
       <WorkoutsContent />
     </Suspense>
   );

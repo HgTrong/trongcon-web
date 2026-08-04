@@ -105,7 +105,7 @@ export default function WorkoutCard({ workout, exerciseById, muscleCatalog, equi
       {workout.author ? (
         <div className="flex items-center justify-between gap-2 border-t border-white/6 bg-white/[0.02] px-4 py-2">
           <AuthorBadge author={workout.author} tone="dark" />
-          <span className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">Coach</span>
+          <span className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">HLV</span>
         </div>
       ) : null}
 
@@ -115,7 +115,7 @@ export default function WorkoutCard({ workout, exerciseById, muscleCatalog, equi
           onClick={() => setEquipmentOpen((v) => !v)}
           className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition hover:bg-white/[0.02]"
         >
-          <span className="font-medium text-zinc-300">Equipment</span>
+          <span className="font-medium text-zinc-300">Dụng cụ</span>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
             {!equipmentOpen && equipmentItems.length > 0 ? (
               <div className="flex flex-wrap justify-end gap-1">
@@ -150,7 +150,7 @@ export default function WorkoutCard({ workout, exerciseById, muscleCatalog, equi
             ) : equipment.length > 0 ? (
               <p className="text-xs text-zinc-500">{equipment.map((e) => e.name).join(" · ")}</p>
             ) : (
-              <p className="text-xs text-zinc-600">No equipment listed</p>
+              <p className="text-xs text-zinc-600">Chưa liệt kê dụng cụ</p>
             )}
           </div>
         ) : null}
@@ -166,24 +166,25 @@ export default function WorkoutCard({ workout, exerciseById, muscleCatalog, equi
           onClick={() => setDetailsOpen((v) => !v)}
           className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition hover:bg-white/[0.02]"
         >
-          <span className="font-medium text-zinc-300">Description</span>
+          <span className="font-medium text-zinc-300">Mô tả</span>
           <span className="shrink-0 text-zinc-500">{detailsOpen ? "−" : "+"}</span>
         </button>
         {detailsOpen ? (
           <div className="space-y-3 border-t border-white/6 px-4 py-3">
             <p className="text-xs leading-relaxed text-zinc-500">
-              {label(workoutGoalLabels, workout.goal)} workout · {label(difficultyLabels, workout.difficulty)} level
+              Buổi {label(workoutGoalLabels, workout.goal)} · cấp {label(difficultyLabels, workout.difficulty)}
             </p>
             <p className="text-sm text-zinc-400">{workoutSummary(workout)}</p>
             <div className="flex flex-wrap gap-3 text-xs text-zinc-600">
-              <span>{workout.exercise_count} exercises</span>
-              <span>{workout.total_sets} sets</span>
+              <span>{workout.exercise_count} bài tập</span>
+              <span>{workout.total_sets} hiệp</span>
+              {(workout.views ?? 0) > 0 ? <span>{workout.views} lượt xem</span> : null}
             </div>
             <Link
               href={`/workouts/${workout.id}`}
               className="inline-block text-xs font-semibold uppercase tracking-wide text-[#da1f27] hover:underline"
             >
-              Open workout →
+              Mở buổi tập →
             </Link>
           </div>
         ) : null}

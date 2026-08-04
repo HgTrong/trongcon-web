@@ -8,7 +8,9 @@ import { useAuth } from "@/context/AuthProvider";
 import {
   accountLabel,
   displayName,
+  homePathForUser,
   isPremium,
+  isPTUser,
 } from "@/lib/user-utils";
 
 function formatDate(value?: string | null) {
@@ -51,6 +53,8 @@ export default function ProfilePage() {
   if (!user) return null;
 
   const premium = isPremium(user);
+  const pt = isPTUser(user);
+  const home = homePathForUser(user);
 
   return (
     <RequireAuth>
@@ -59,10 +63,10 @@ export default function ProfilePage() {
 
         <div className="relative mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
           <Link
-            href="/member"
+            href={home}
             className="text-xs font-medium uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]"
           >
-            ← Member hub
+            ← {pt ? "PT studio" : "Member hub"}
           </Link>
 
           <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#111]">
@@ -70,20 +74,28 @@ export default function ProfilePage() {
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                 <UserAvatar user={user} size="lg" />
                 <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-[#ff8a90]">Your profile</p>
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#ff8a90]">
+                    {pt ? "Trainer profile" : "Your profile"}
+                  </p>
                   <h1 className="font-display text-4xl tracking-wide text-white">
                     {displayName(user).toUpperCase()}
                   </h1>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                        premium
-                          ? "bg-[#da1f27]/20 text-[#ff8a90]"
-                          : "bg-white/8 text-zinc-400"
-                      }`}
-                    >
-                      {accountLabel(user.account_type)}
-                    </span>
+                    {pt ? (
+                      <span className="rounded-full bg-[#da1f27]/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ff8a90]">
+                        Personal trainer
+                      </span>
+                    ) : (
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                          premium
+                            ? "bg-[#da1f27]/20 text-[#ff8a90]"
+                            : "bg-white/8 text-zinc-400"
+                        }`}
+                      >
+                        {accountLabel(user.account_type)}
+                      </span>
+                    )}
                     {syncing ? (
                       <span className="text-xs text-zinc-600">Syncing…</span>
                     ) : null}
@@ -129,7 +141,7 @@ export default function ProfilePage() {
               >
                 Change password
               </Link>
-              {!premium ? (
+              {!premium && !pt ? (
                 <Link
                   href="/premium"
                   className="rounded-md border border-[#da1f27]/30 px-5 py-2.5 text-sm text-[#ff8a90] hover:bg-[#da1f27]/10"

@@ -70,10 +70,10 @@ export default function UtilityCard({
       <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">{description}</p>
       {locked ? (
         <p className="mt-3 text-xs font-medium uppercase tracking-wide text-[#ff8a90]">
-          {lockReason ?? "Membership required"}
+          {lockReason ?? "Cần hội viên"}
         </p>
       ) : (
-        <p className="mt-4 text-sm font-medium text-[#da1f27]">Open →</p>
+        <p className="mt-4 text-sm font-medium text-[#da1f27]">Mở →</p>
       )}
     </>
   );
@@ -103,9 +103,14 @@ export function DifficultyBadge({ value }: { value: string }) {
     intermediate: "bg-amber-500/15 text-amber-400",
     advanced: "bg-[#da1f27]/15 text-[#ff8a90]",
   };
+  const labels: Record<string, string> = {
+    novice: "Cơ bản",
+    intermediate: "Trung cấp",
+    advanced: "Nâng cao",
+  };
   return (
     <span className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${colors[value] ?? "bg-white/8 text-zinc-400"}`}>
-      {value}
+      {labels[value] ?? value}
     </span>
   );
 }
@@ -117,9 +122,9 @@ export function GoalBadge({ value }: { value: string }) {
     lose_weight: "bg-orange-500/15 text-orange-300",
   };
   const labels: Record<string, string> = {
-    gain_muscle: "Muscle",
-    gain_strength: "Strength",
-    lose_weight: "Weight loss",
+    gain_muscle: "Tăng cơ",
+    gain_strength: "Tăng sức mạnh",
+    lose_weight: "Giảm cân",
   };
   return (
     <span className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${colors[value] ?? "bg-white/8 text-zinc-400"}`}>

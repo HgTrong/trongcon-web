@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@/context/AuthProvider";
-import { isPremium } from "@/lib/user-utils";
+import { hasPremiumAccess } from "@/lib/user-utils";
 import PremiumPaywall from "@/components/premium/PremiumPaywall";
 import RequireAuth from "@/components/auth/RequireAuth";
 
@@ -26,7 +26,7 @@ export default function RequirePremium({
 
   return (
     <RequireAuth>
-      {isPremium(user) ? (
+      {hasPremiumAccess(user) ? (
         <>{children}</>
       ) : (
         <PremiumPaywall title={title} description={description} />

@@ -15,18 +15,19 @@
   --color-brand: var(--brand-red);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
-  --font-sans: var(--font-heebo);
-  --font-display: var(--font-bebas);
+  --font-sans: var(--font-sans-face);
+  --font-display: var(--font-display-face);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-heebo), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans-face), "Be Vietnam Pro", system-ui, sans-serif;
 }
 
 .font-display {
-  font-family: var(--font-bebas), var(--font-heebo), sans-serif;
+  font-family: var(--font-display-face), "Barlow Condensed", var(--font-sans-face), sans-serif;
+  font-weight: 700;
   letter-spacing: 0.04em;
 }
 
@@ -215,4 +216,76 @@ body {
   background: #da1f27;
   box-shadow: 0 0 10px rgba(218, 31, 39, 0.8);
   animation: coachLive 1.2s ease-in-out infinite;
+}
+
+/* —— Homepage motion —— */
+@keyframes kenBurns {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate(-1.5%, -1%);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.motion-kenburns {
+  animation: kenBurns 14s ease-out forwards;
+}
+
+.motion-fade-up {
+  animation: fadeUp 0.7s ease both;
+}
+
+.motion-fade-up-delay {
+  animation: fadeUp 0.7s ease 0.12s both;
+}
+
+.motion-fade-up-delay-2 {
+  animation: fadeUp 0.7s ease 0.24s both;
+}
+
+.motion-marquee {
+  animation: marquee 42s linear infinite;
+}
+
+.motion-marquee:hover {
+  animation-play-state: paused;
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-kenburns,
+  .motion-fade-up,
+  .motion-fade-up-delay,
+  .motion-fade-up-delay-2,
+  .motion-marquee {
+    animation: none !important;
+  }
 }

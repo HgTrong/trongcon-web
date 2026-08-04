@@ -64,8 +64,8 @@ export const workoutDifficultyHero: Record<string, string> = {
 export function workoutSummary(workout: Workout): string {
   const names = workout.items.slice(0, 4).map((i) => i.exercise_name).filter(Boolean);
   if (names.length === 0) {
-    return `${workout.exercise_count} exercises · ${workout.total_sets} sets`;
+    return `${workout.exercise_count} bài tập · ${workout.total_sets} hiệp`;
   }
-  const tail = workout.items.length > 4 ? ` +${workout.items.length - 4} more` : "";
+  const tail = workout.items.length > 4 ? ` +${workout.items.length - 4} nữa` : "";
   return `${names.join(", ")}${tail}`;
 }

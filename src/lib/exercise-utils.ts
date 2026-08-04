@@ -1,39 +1,39 @@
 import type { Exercise, ExerciseMuscle, Muscle } from "@/lib/catalog-types";
 
 export const difficultyLabels: Record<string, string> = {
-  novice: "Beginner",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
+  novice: "Cơ bản",
+  intermediate: "Trung cấp",
+  advanced: "Nâng cao",
 };
 
 export const workoutGoalLabels: Record<string, string> = {
-  gain_muscle: "Gain muscle",
-  gain_strength: "Gain strength",
-  lose_weight: "Lose weight",
+  gain_muscle: "Tăng cơ",
+  gain_strength: "Tăng sức mạnh",
+  lose_weight: "Giảm cân",
 };
 
 export const forceLabels: Record<string, string> = {
-  pull: "Pull",
-  push: "Push",
-  static: "Static",
+  pull: "Kéo",
+  push: "Đẩy",
+  static: "Tĩnh",
 };
 
 export const mechanicLabels: Record<string, string> = {
-  compound: "Compound",
-  isolation: "Isolation",
+  compound: "Đa khớp",
+  isolation: "Cô lập",
 };
 
 export const gripLabels: Record<string, string> = {
-  overhand: "Overhand",
-  underhand: "Underhand",
-  neutral: "Neutral",
-  mixed: "Mixed",
+  overhand: "Cầm sấp",
+  underhand: "Cầm ngửa",
+  neutral: "Trung tính",
+  mixed: "Cầm hỗn hợp",
 };
 
 export const muscleRoleLabels: Record<string, string> = {
-  primary: "Primary",
-  secondary: "Secondary",
-  tertiary: "Tertiary",
+  primary: "Chính",
+  secondary: "Phụ",
+  tertiary: "Hỗ trợ",
 };
 
 export function label(map: Record<string, string>, value: string) {

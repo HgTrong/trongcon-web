@@ -17,6 +17,33 @@ import {
 } from "@/lib/train-api";
 import type { EnrollmentCompare, EnrollmentSlot, TrainingEnrollment } from "@/lib/train-types";
 
+function enrollmentStatusLabel(status: string) {
+  switch (status) {
+    case "active":
+      return "Đang hoạt động";
+    case "completed":
+      return "Đã hoàn thành";
+    case "canceled":
+    case "cancelled":
+      return "Đã hủy";
+    default:
+      return status;
+  }
+}
+
+function slotStatusLabel(status: string | undefined) {
+  switch (status) {
+    case "completed":
+      return "Đã hoàn thành";
+    case "in_progress":
+      return "Đang diễn ra";
+    case "pending":
+      return "Chưa bắt đầu";
+    default:
+      return status || "Chưa bắt đầu";
+  }
+}
+
 function currentWeekIndex(en: TrainingEnrollment): number {
   const start = new Date(en.start_date);
   const today = new Date();
@@ -44,7 +71,7 @@ export default function ThisWeekPage() {
           setEn(null);
           setError(null);
         } else {
-          setError(err instanceof ApiError ? err.message : "Failed to load");
+          setError(err instanceof ApiError ? err.message : "Không tải được dữ liệu");
         }
       });
   }, []);
@@ -78,45 +105,45 @@ export default function ThisWeekPage() {
       const session = await startSlot(slot.id);
       router.push(`/train/sessions/${session.id}`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not start");
+      setError(err instanceof ApiError ? err.message : "Không thể bắt đầu buổi tập");
       setBusy(null);
     }
   }
 
   return (
-    <MemberPageShell title="THIS WEEK" subtitle="Log today’s prescribed session from your active program.">
+    <MemberPageShell title="TUẦN NÀY" subtitle="Ghi nhận buổi tập được lên kế hoạch hôm nay từ chương trình đang theo.">
       {error ? <p className="text-sm text-[#ff8a90]">{error}</p> : null}
 
       {!en ? (
         <div className="mt-6 space-y-8">
           <div className="rounded-xl border border-white/8 bg-[#111] px-5 py-8 text-center">
-            <p className="text-sm text-zinc-400">No active program yet.</p>
+            <p className="text-sm text-zinc-400">Chưa có chương trình đang theo.</p>
             <p className="mt-1 text-sm text-zinc-600">
-              Apply a public workout/program below, or build your own.
+              Áp dụng một workout/chương trình công khai dưới đây, hoặc tự tạo chương trình của riêng bạn.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <Link
                 href="/train/routines/new"
                 className="inline-flex rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white"
               >
-                Create my program
+                Tạo chương trình của tôi
               </Link>
               <Link
                 href="/train/routines"
                 className="inline-flex rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300"
               >
-                My programs
+                Chương trình của tôi
               </Link>
             </div>
           </div>
 
           <section>
             <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
-              Apply a public program
+              Áp dụng một chương trình công khai
             </h2>
             <ul className="mt-3 space-y-2">
               {publicRoutines.length === 0 ? (
-                <li className="text-sm text-zinc-600">No public programs yet.</li>
+                <li className="text-sm text-zinc-600">Chưa có chương trình công khai nào.</li>
               ) : (
                 publicRoutines.map((r) => (
                   <li
@@ -126,7 +153,7 @@ export default function ThisWeekPage() {
                     <div>
                       <p className="text-sm font-medium text-white">{r.title}</p>
                       <p className="text-xs text-zinc-500">
-                        {r.workout_count} days · {r.difficulty}
+                        {r.workout_count} ngày · {r.difficulty}
                       </p>
                     </div>
                     <ApplyEnrollmentButton routineId={r.id} onError={setError} />
@@ -138,12 +165,12 @@ export default function ThisWeekPage() {
 
           <section>
             <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
-              Or apply a public workout
+              Hoặc áp dụng một workout công khai
             </h2>
-            <p className="mt-1 text-xs text-zinc-600">Schedules that session once per week for N weeks.</p>
+            <p className="mt-1 text-xs text-zinc-600">Lên lịch buổi tập đó mỗi tuần một lần, kéo dài trong N tuần.</p>
             <ul className="mt-3 space-y-2">
               {publicWorkouts.length === 0 ? (
-                <li className="text-sm text-zinc-600">No public workouts yet.</li>
+                <li className="text-sm text-zinc-600">Chưa có workout công khai nào.</li>
               ) : (
                 publicWorkouts.map((w) => (
                   <li
@@ -155,7 +182,7 @@ export default function ThisWeekPage() {
                         {w.title}
                       </Link>
                       <p className="text-xs text-zinc-500">
-                        {w.exercise_count} exercises · {w.difficulty}
+                        {w.exercise_count} bài tập · {w.difficulty}
                       </p>
                     </div>
                     <ApplyEnrollmentButton workoutId={w.id} onError={setError} />
@@ -171,14 +198,14 @@ export default function ThisWeekPage() {
             <div>
               <p className="text-xs uppercase tracking-wide text-[#da1f27]">{en.title}</p>
               <p className="font-display text-2xl text-white">
-                Week {week} / {en.weeks}
+                Tuần {week} / {en.weeks}
               </p>
               <p className="text-xs text-zinc-500">
-                Started {en.start_date.slice(0, 10)} · status {en.status}
+                Bắt đầu {en.start_date.slice(0, 10)} · trạng thái {enrollmentStatusLabel(en.status)}
               </p>
             </div>
             <Link href={`/train/enrollments/${en.id}`} className="text-sm text-[#ff8a90] hover:text-white">
-              Full schedule & compare →
+              Xem toàn bộ lịch & so sánh →
             </Link>
           </div>
 
@@ -193,10 +220,10 @@ export default function ThisWeekPage() {
                 >
                   <div>
                     <p className="text-sm font-medium text-white">
-                      Day {slot.day_index + 1}: {slot.workout_title}
+                      Ngày {slot.day_index + 1}: {slot.workout_title}
                     </p>
                     <p className="text-xs text-zinc-500">
-                      {done ? "Completed" : started ? "In progress" : "Not started"}
+                      {done ? "Đã hoàn thành" : started ? "Đang diễn ra" : "Chưa bắt đầu"}
                     </p>
                   </div>
                   <button
@@ -205,7 +232,7 @@ export default function ThisWeekPage() {
                     onClick={() => void logSlot(slot)}
                     className="rounded-md bg-[#da1f27] px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#e8353d] disabled:opacity-50"
                   >
-                    {done ? "View log" : started ? "Continue" : "Log"}
+                    {done ? "Xem lịch sử" : started ? "Tiếp tục" : "Ghi nhận"}
                   </button>
                 </li>
               );
@@ -227,7 +254,7 @@ export function EnrollmentDetailPage({ enrollmentId }: { enrollmentId: number })
   useEffect(() => {
     getEnrollment(enrollmentId)
       .then(setEn)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Load failed"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Tải dữ liệu thất bại"));
     compareEnrollment(enrollmentId)
       .then(setCompare)
       .catch(() => setCompare(null));
@@ -243,32 +270,32 @@ export function EnrollmentDetailPage({ enrollmentId }: { enrollmentId: number })
       const session = await startSlot(slot.id);
       router.push(`/train/sessions/${session.id}`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not start");
+      setError(err instanceof ApiError ? err.message : "Không thể bắt đầu buổi tập");
       setBusy(null);
     }
   }
 
   async function onCancel() {
-    if (!confirm("Cancel this enrollment?")) return;
+    if (!confirm("Hủy chương trình này?")) return;
     try {
       const updated = await cancelEnrollment(enrollmentId);
       setEn(updated);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Cancel failed");
+      setError(err instanceof ApiError ? err.message : "Hủy thất bại");
     }
   }
 
   if (!en && !error) {
     return (
-      <MemberPageShell title="PROGRAM" subtitle="Loading…">
-        <p className="text-sm text-zinc-500">Loading…</p>
+      <MemberPageShell title="CHƯƠNG TRÌNH" subtitle="Đang tải…">
+        <p className="text-sm text-zinc-500">Đang tải…</p>
       </MemberPageShell>
     );
   }
 
   if (!en) {
     return (
-      <MemberPageShell title="PROGRAM" subtitle="Not found">
+      <MemberPageShell title="CHƯƠNG TRÌNH" subtitle="Không tìm thấy">
         <p className="text-sm text-[#ff8a90]">{error}</p>
       </MemberPageShell>
     );
@@ -282,14 +309,14 @@ export function EnrollmentDetailPage({ enrollmentId }: { enrollmentId: number })
   }
 
   return (
-    <MemberPageShell title={en.title} subtitle={`${en.weeks} weeks · ${en.status}`}>
+    <MemberPageShell title={en.title} subtitle={`${en.weeks} tuần · ${enrollmentStatusLabel(en.status)}`}>
       <div className="flex flex-wrap gap-3">
         <Link href="/train/this-week" className="text-xs uppercase text-zinc-500 hover:text-[#da1f27]">
-          ← This week
+          ← Tuần này
         </Link>
         {en.status === "active" ? (
           <button type="button" onClick={() => void onCancel()} className="text-xs text-zinc-500 hover:text-[#ff8a90]">
-            Cancel enrollment
+            Hủy chương trình
           </button>
         ) : null}
       </div>
@@ -299,7 +326,7 @@ export function EnrollmentDetailPage({ enrollmentId }: { enrollmentId: number })
       <div className="mt-8 space-y-8">
         {Array.from(byWeek.entries()).map(([week, weekSlots]) => (
           <section key={week}>
-            <h2 className="font-display text-xl text-white">Week {week}</h2>
+            <h2 className="font-display text-xl text-white">Tuần {week}</h2>
             <ul className="mt-3 space-y-2">
               {weekSlots.map((slot) => (
                 <li
@@ -307,8 +334,8 @@ export function EnrollmentDetailPage({ enrollmentId }: { enrollmentId: number })
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/8 bg-[#111] px-4 py-3"
                 >
                   <span className="text-sm text-zinc-300">
-                    Day {slot.day_index + 1}: {slot.workout_title}
-                    <span className="ml-2 text-xs text-zinc-600">{slot.session_status || "pending"}</span>
+                    Ngày {slot.day_index + 1}: {slot.workout_title}
+                    <span className="ml-2 text-xs text-zinc-600">{slotStatusLabel(slot.session_status)}</span>
                   </span>
                   <button
                     type="button"
@@ -316,7 +343,7 @@ export function EnrollmentDetailPage({ enrollmentId }: { enrollmentId: number })
                     onClick={() => void logSlot(slot)}
                     className="rounded-md border border-white/14 px-3 py-1 text-xs text-zinc-300 hover:border-[#da1f27]/35 disabled:opacity-40"
                   >
-                    {slot.session_id ? "Open" : "Log"}
+                    {slot.session_id ? "Mở" : "Ghi nhận"}
                   </button>
                 </li>
               ))}
@@ -327,14 +354,14 @@ export function EnrollmentDetailPage({ enrollmentId }: { enrollmentId: number })
 
       {compare && compare.weeks.some((w) => w.exercises.length > 0) ? (
         <section className="mt-12">
-          <h2 className="font-display text-2xl text-white">Week-over-week volume</h2>
-          <p className="mt-1 text-sm text-zinc-500">Volume = Σ (kg × reps) on completed sets.</p>
+          <h2 className="font-display text-2xl text-white">Khối lượng tập theo từng tuần</h2>
+          <p className="mt-1 text-sm text-zinc-500">Khối lượng = Σ (kg × số lần lặp) trên các set đã hoàn thành.</p>
           <div className="mt-4 space-y-4">
             {compare.weeks.map((w) => (
               <div key={w.week_index} className="rounded-xl border border-white/8 bg-[#111] p-4">
                 <div className="flex justify-between text-sm">
-                  <span className="text-white">Week {w.week_index}</span>
-                  <span className="text-zinc-500">{Math.round(w.total_volume)} kg volume</span>
+                  <span className="text-white">Tuần {w.week_index}</span>
+                  <span className="text-zinc-500">{Math.round(w.total_volume)} kg khối lượng</span>
                 </div>
                 <ul className="mt-2 space-y-1">
                   {w.exercises.map((ex) => (
@@ -349,7 +376,7 @@ export function EnrollmentDetailPage({ enrollmentId }: { enrollmentId: number })
                             {Math.round(ex.delta_volume)})
                           </span>
                         ) : null}
-                        {ex.best_weight != null ? ` · best ${ex.best_weight}kg×${ex.best_reps ?? "—"}` : null}
+                        {ex.best_weight != null ? ` · tốt nhất ${ex.best_weight}kg×${ex.best_reps ?? "—"}` : null}
                       </span>
                     </li>
                   ))}

@@ -1,7 +1,7 @@
 import ChangePasswordPage from "@/components/profile/ChangePasswordPage";
 
 export const metadata = {
-  title: "Change password",
+  title: "Đổi mật khẩu",
 };
 
 export default function Page() {

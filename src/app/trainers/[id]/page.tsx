@@ -1,6 +1,6 @@
 import TrainerProfilePage from "@/components/trainers/TrainerProfilePage";
 
-export const metadata = { title: "Trainer" };
+export const metadata = { title: "Huấn luyện viên" };
 
 type Props = { params: Promise<{ id: string }> };
 

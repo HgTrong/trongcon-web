@@ -1,6 +1,6 @@
 import MyMealPlansPage from "@/components/coach/MyMealPlansPage";
 
-export const metadata = { title: "My meal plans" };
+export const metadata = { title: "Thực đơn của tôi" };
 
 export default function Page() {
   return <MyMealPlansPage />;

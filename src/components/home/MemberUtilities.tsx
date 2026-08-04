@@ -4,11 +4,11 @@ import Link from "next/link";
 import UtilityCard from "@/components/member/UtilityCard";
 import { useAuth } from "@/context/AuthProvider";
 import { memberUtilities } from "@/lib/site";
-import { isPremium } from "@/lib/user-utils";
+import { isPremium, isPTUser } from "@/lib/user-utils";
 
 export default function MemberUtilities() {
   const { user, loading } = useAuth();
-  const premium = isPremium(user);
+  const premium = isPremium(user) || isPTUser(user);
 
   if (!loading && user) {
     return (
@@ -34,7 +34,7 @@ export default function MemberUtilities() {
                 key={item.href}
                 {...item}
                 locked={item.membershipTier && !premium}
-                lockReason="Gym membership"
+                lockReason="Premium"
               />
             ))}
           </div>
@@ -54,8 +54,8 @@ export default function MemberUtilities() {
             DIGITAL TOOLS AFTER YOU SIGN UP
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
-            Public pages introduce the gym. Create an account to access the lookup area. Advanced
-            features may require an active gym membership later.
+            Browse workouts, programs, and coaches for free. Create an account to save favorites —
+            Premium unlocks logging, AI coach, and food diary.
           </p>
         </div>
 
@@ -69,11 +69,11 @@ export default function MemberUtilities() {
                 <h3 className="font-semibold text-white">{item.label}</h3>
                 {item.membershipTier ? (
                   <span className="rounded bg-[#da1f27]/15 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-[#ff8a90]">
-                    Membership
+                    Premium
                   </span>
                 ) : (
                   <span className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-zinc-500">
-                    Account
+                    Free browse
                   </span>
                 )}
               </div>

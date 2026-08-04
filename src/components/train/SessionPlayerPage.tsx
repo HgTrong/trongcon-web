@@ -49,7 +49,7 @@ export default function SessionPlayerPage({ sessionId }: Props) {
       setSession(s);
       setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not load session");
+      setError(err instanceof ApiError ? err.message : "Không tải được buổi tập");
     }
   }, [sessionId]);
 
@@ -106,7 +106,7 @@ export default function SessionPlayerPage({ sessionId }: Props) {
       setSession(s);
       setShowRecap(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not complete");
+      setError(err instanceof ApiError ? err.message : "Không thể hoàn thành buổi tập");
     } finally {
       setSaving(false);
     }
@@ -124,7 +124,7 @@ export default function SessionPlayerPage({ sessionId }: Props) {
       setShowAdd(false);
       setExQuery("");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not add exercise");
+      setError(err instanceof ApiError ? err.message : "Không thể thêm bài tập");
     } finally {
       setSaving(false);
     }
@@ -132,10 +132,10 @@ export default function SessionPlayerPage({ sessionId }: Props) {
 
   if (error && !session) {
     return (
-      <MemberPageShell title="SESSION" subtitle="Error">
+      <MemberPageShell title="BUỔI TẬP" subtitle="Lỗi">
         <p className="text-sm text-[#ff8a90]">{error}</p>
         <Link href="/train/history" className="mt-4 inline-block text-sm text-[#da1f27]">
-          ← History
+          ← Lịch sử tập
         </Link>
       </MemberPageShell>
     );
@@ -143,8 +143,8 @@ export default function SessionPlayerPage({ sessionId }: Props) {
 
   if (!session) {
     return (
-      <MemberPageShell title="SESSION" subtitle="Loading…">
-        <p className="text-sm text-zinc-500">Loading session…</p>
+      <MemberPageShell title="BUỔI TẬP" subtitle="Đang tải…">
+        <p className="text-sm text-zinc-500">Đang tải buổi tập…</p>
       </MemberPageShell>
     );
   }
@@ -152,14 +152,18 @@ export default function SessionPlayerPage({ sessionId }: Props) {
   const inProgress = session.status === "in_progress";
 
   return (
-    <MemberPageShell wide title={session.title} subtitle={`${session.source} · ${session.status}`}>
+    <MemberPageShell
+      wide
+      title={session.title}
+      subtitle={`${sessionSourceLabel(session.source)} · ${sessionStatusLabel(session.status)}`}
+    >
       {showRecap ? (
         <SessionFinishRecap session={session} onClose={() => setShowRecap(false)} />
       ) : null}
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/train/this-week" className="text-xs uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]">
-            ← This week
+            ← Tuần này
           </Link>
           {inProgress ? (
             <button
@@ -168,12 +172,12 @@ export default function SessionPlayerPage({ sessionId }: Props) {
               onClick={() => void onComplete()}
               className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d] disabled:opacity-50"
             >
-              Finish workout
+              Hoàn thành buổi tập
             </button>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md border border-white/10 px-3 py-1.5 text-xs uppercase text-zinc-400">
-                {session.status}
+                {sessionStatusLabel(session.status)}
               </span>
               {session.status === "completed" ? (
                 <button
@@ -181,7 +185,7 @@ export default function SessionPlayerPage({ sessionId }: Props) {
                   onClick={() => setShowRecap(true)}
                   className="rounded-md border border-[#da1f27]/35 bg-[#da1f27]/10 px-3 py-1.5 text-xs font-semibold text-[#ff8a90] hover:bg-[#da1f27]/20"
                 >
-                  View comparison
+                  Xem so sánh
                 </button>
               ) : null}
             </div>
@@ -212,14 +216,14 @@ export default function SessionPlayerPage({ sessionId }: Props) {
                 onClick={() => setShowAdd(true)}
                 className="text-sm font-medium text-[#ff8a90] hover:text-white"
               >
-                + Add exercise
+                + Thêm bài tập
               </button>
             ) : (
               <div className="space-y-2">
                 <input
                   value={exQuery}
                   onChange={(e) => setExQuery(e.target.value)}
-                  placeholder="Search exercises…"
+                  placeholder="Tìm bài tập…"
                   className="w-full rounded-md border border-white/12 bg-black/40 px-3 py-2 text-sm text-white outline-none focus:border-[#da1f27]/50"
                 />
                 <ul className="space-y-1">
@@ -236,7 +240,7 @@ export default function SessionPlayerPage({ sessionId }: Props) {
                   ))}
                 </ul>
                 <button type="button" onClick={() => setShowAdd(false)} className="text-xs text-zinc-500">
-                  Cancel
+                  Hủy
                 </button>
               </div>
             )}
@@ -263,11 +267,11 @@ function ExerciseBlock({
       <div className="border-b border-white/8 px-4 py-3 sm:px-5">
         <h2 className="font-display text-xl text-white">{item.exercise_name}</h2>
         <p className="text-xs text-zinc-500">
-          Target {item.target_sets} × {item.target_reps || "—"}
+          Mục tiêu {item.target_sets} × {item.target_reps || "—"}
         </p>
         {item.previous && item.previous.length > 0 ? (
           <p className="mt-1 text-xs text-zinc-600">
-            Previous:{" "}
+            Lần trước:{" "}
             {item.previous
               .map((s) => `${s.weight_kg ?? "—"}kg × ${s.reps ?? "—"}`)
               .join(" · ")}
@@ -278,7 +282,7 @@ function ExerciseBlock({
         <div className="grid grid-cols-[2.5rem_1fr_1fr_3rem] gap-2 px-4 py-2 text-[10px] uppercase tracking-wide text-zinc-600 sm:px-5">
           <span>#</span>
           <span>kg</span>
-          <span>reps</span>
+          <span>số lần</span>
           <span>✓</span>
         </div>
         {item.sets.map((set) => (
@@ -387,10 +391,34 @@ function SetRow({
             ? "bg-[#da1f27] text-white"
             : "border border-white/15 text-zinc-500 hover:border-[#da1f27]/40"
         } disabled:opacity-40`}
-        aria-label={set.completed ? "Mark incomplete" : "Mark complete"}
+        aria-label={set.completed ? "Đánh dấu chưa hoàn thành" : "Đánh dấu hoàn thành"}
       >
         ✓
       </button>
     </div>
   );
+}
+
+function sessionStatusLabel(status: string) {
+  switch (status) {
+    case "completed":
+      return "Đã hoàn thành";
+    case "in_progress":
+      return "Đang diễn ra";
+    default:
+      return status;
+  }
+}
+
+function sessionSourceLabel(source: string) {
+  switch (source) {
+    case "routine":
+      return "Từ lịch trình";
+    case "workout":
+      return "Từ bài tập";
+    case "manual":
+      return "Tự tạo";
+    default:
+      return source;
+  }
 }

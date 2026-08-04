@@ -15,6 +15,11 @@ import {
   sortEquipmentsFeaturedFirst,
 } from "@/lib/body-map-filters";
 
+const genderLabels: Record<BodyMapFilterState["gender"], string> = {
+  male: "Nam",
+  female: "Nữ",
+};
+
 function GenderToggle({
   gender,
   onChange,
@@ -24,20 +29,20 @@ function GenderToggle({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-xs font-medium text-zinc-400">Gender</span>
+      <span className="text-xs font-medium text-zinc-400">Giới tính</span>
       <div className="flex rounded-md border border-white/10 p-0.5">
         {(["male", "female"] as const).map((g) => (
           <button
             key={g}
             type="button"
             onClick={() => onChange(g)}
-            className={`rounded px-2.5 py-0.5 text-[11px] font-semibold capitalize transition ${
+            className={`rounded px-2.5 py-0.5 text-[11px] font-semibold transition ${
               gender === g
                 ? "bg-[#da1f27] text-white"
                 : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            {g}
+            {genderLabels[g]}
           </button>
         ))}
       </div>
@@ -135,7 +140,7 @@ export default function BodyMapFilters({ filters, onChange }: Props) {
         <GenderToggle gender={filters.gender} onChange={(gender) => patch({ gender })} />
 
         <div>
-          <p className="text-xs font-medium text-zinc-400">Difficulty</p>
+          <p className="text-xs font-medium text-zinc-400">Độ khó</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {bodyMapDifficultyOptions.map((opt) => (
               <button
@@ -156,7 +161,7 @@ export default function BodyMapFilters({ filters, onChange }: Props) {
       </div>
 
       <div className="mt-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-300">Equipment</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-300">Dụng cụ</h2>
         <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5">
           {sortedEquipments.map((eq) => {
             const isFeatured = isFeaturedEquipment(eq.name);
@@ -189,7 +194,7 @@ export default function BodyMapFilters({ filters, onChange }: Props) {
           })}
         </div>
         {equipments.length === 0 ? (
-          <p className="mt-2 text-[11px] text-zinc-600">Loading…</p>
+          <p className="mt-2 text-[11px] text-zinc-600">Đang tải…</p>
         ) : null}
         {!featuredOnly ? (
           <button
@@ -197,7 +202,7 @@ export default function BodyMapFilters({ filters, onChange }: Props) {
             onClick={resetToFeatured}
             className="mt-2 text-[11px] text-zinc-500 hover:text-[#da1f27]"
           >
-            Reset to Featured (all equipment)
+            Đặt lại về dụng cụ nổi bật (mọi dụng cụ)
           </button>
         ) : null}
       </div>

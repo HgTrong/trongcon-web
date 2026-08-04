@@ -39,7 +39,7 @@ function DemoSlot({
               ▶
             </span>
             <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-600">
-              No demo yet
+              Chưa có demo
             </span>
           </div>
         )}
@@ -103,7 +103,7 @@ export default function ExerciseListRow({ exercise }: ExerciseListRowProps) {
         </ol>
       ) : (
         <p className="border-t border-white/8 px-4 py-4 text-sm text-zinc-600 sm:px-5">
-          No steps yet — open the full guide for more detail.
+          Chưa có các bước — mở hướng dẫn đầy đủ để xem chi tiết.
         </p>
       )}
 
@@ -112,7 +112,7 @@ export default function ExerciseListRow({ exercise }: ExerciseListRowProps) {
           href={`/exercises/${exercise.slug}`}
           className="text-xs font-medium text-[#da1f27] transition hover:text-[#ff8a90]"
         >
-          Full guide →
+          Hướng dẫn đầy đủ →
         </Link>
       </div>
     </article>

@@ -19,17 +19,17 @@ function splitCSV(s: string): string[] {
 }
 
 const GEN_STAGES = [
-  "Scanning TrongCon food catalog…",
-  "Matching macros to your brief…",
-  "Balancing calories ±8%…",
-  "Assembling meals…",
+  "Đang quét danh mục món ăn TrongCon…",
+  "Khớp macro theo yêu cầu của bạn…",
+  "Cân đối calo trong khoảng ±8%…",
+  "Sắp xếp các bữa ăn…",
 ];
 
 const ROUTINE_STAGES = [
-  "Pulling exercise library…",
-  "Fitting split to your week…",
-  "Mapping muscle focus…",
-  "Saving personal workouts…",
+  "Đang lấy dữ liệu thư viện bài tập…",
+  "Sắp lịch tập theo số ngày trong tuần…",
+  "Phân bổ nhóm cơ tập trung…",
+  "Đang lưu các buổi tập cá nhân…",
 ];
 
 function AIThinking({ stages, active }: { stages: string[]; active: boolean }) {
@@ -46,7 +46,7 @@ function AIThinking({ stages, active }: { stages: string[]; active: boolean }) {
   return (
     <div className="coach-ai-panel flex flex-col items-center gap-4 rounded-xl border border-[#da1f27]/25 bg-gradient-to-b from-[#da1f27]/10 to-transparent px-6 py-12 text-center">
       <div className="coach-ai-orb" aria-hidden />
-      <p className="font-display text-2xl tracking-wide text-white">AI COACH WORKING</p>
+      <p className="font-display text-2xl tracking-wide text-white">AI COACH ĐANG XỬ LÝ</p>
       <p className="coach-ai-stage text-sm text-zinc-400">{stages[i]}</p>
       <div className="flex gap-1.5">
         {[0, 1, 2].map((d) => (
@@ -109,7 +109,7 @@ export default function CoachPage() {
       });
       setPreview(res.preview);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not generate meal plan");
+      setError(err instanceof ApiError ? err.message : "Không thể tạo thực đơn");
     } finally {
       setBusy(false);
     }
@@ -127,7 +127,7 @@ export default function CoachPage() {
       });
       setSavedId(saved.id);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save meal plan");
+      setError(err instanceof ApiError ? err.message : "Không thể lưu thực đơn");
     } finally {
       setBusy(false);
     }
@@ -150,7 +150,7 @@ export default function CoachPage() {
       });
       setRoutineOut(res);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not generate routine");
+      setError(err instanceof ApiError ? err.message : "Không thể tạo lịch tập");
     } finally {
       setBusy(false);
     }
@@ -164,14 +164,14 @@ export default function CoachPage() {
   return (
     <MemberPageShell
       title="AI COACH"
-      subtitle="Catalog-grounded meal plans & training splits — generated from live TrongCon foods & exercises."
+      subtitle="Thực đơn & lịch tập tạo tự động — dựa trên dữ liệu món ăn và bài tập thực tế của TrongCon."
     >
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {(
             [
-              { id: "meal" as const, label: "Meal plan" },
-              { id: "routine" as const, label: "Routine" },
+              { id: "meal" as const, label: "Thực đơn" },
+              { id: "routine" as const, label: "Lịch tập" },
             ] as const
           ).map((t) => (
             <button
@@ -193,13 +193,13 @@ export default function CoachPage() {
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-zinc-500 sm:inline-flex">
-            <span className="coach-live-dot" /> Powered by catalog AI
+            <span className="coach-live-dot" /> Chạy bằng AI trên danh mục thực tế
           </span>
           <Link
             href="/coach/meal-plans"
             className="text-xs uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]"
           >
-            My meal plans →
+            Thực đơn của tôi →
           </Link>
         </div>
       </div>
@@ -215,10 +215,10 @@ export default function CoachPage() {
           <div className="coach-card space-y-4 rounded-xl border border-white/8 bg-white/[0.02] p-5">
             <div className="flex items-center gap-2">
               <span className="coach-badge">AI</span>
-              <h2 className="font-display text-xl text-white">Requirements</h2>
+              <h2 className="font-display text-xl text-white">Yêu cầu</h2>
             </div>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
-              Title (optional)
+              Tiêu đề (tuỳ chọn)
               <input
                 value={mealTitle}
                 onChange={(e) => setMealTitle(e.target.value)}
@@ -227,7 +227,7 @@ export default function CoachPage() {
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
-                Calories
+                Calo
                 <input
                   type="number"
                   value={calories}
@@ -236,7 +236,7 @@ export default function CoachPage() {
                 />
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
-                Protein (g)
+                Đạm (g)
                 <input
                   type="number"
                   value={proteinG}
@@ -245,7 +245,7 @@ export default function CoachPage() {
                 />
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
-                Meals / day
+                Số bữa / ngày
                 <input
                   type="number"
                   min={2}
@@ -256,42 +256,42 @@ export default function CoachPage() {
                 />
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
-                Goal
+                Mục tiêu
                 <select
                   value={mealGoal}
                   onChange={(e) => setMealGoal(e.target.value as typeof mealGoal)}
                   className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
                 >
-                  <option value="cut">Cut</option>
-                  <option value="maintain">Maintain</option>
-                  <option value="bulk">Bulk</option>
+                  <option value="cut">Giảm mỡ</option>
+                  <option value="maintain">Duy trì</option>
+                  <option value="bulk">Tăng cân</option>
                 </select>
               </label>
               <label className="col-span-2 block text-xs uppercase tracking-wide text-zinc-500">
-                Diet
+                Chế độ ăn
                 <select
                   value={diet}
                   onChange={(e) => setDiet(e.target.value)}
                   className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
                 >
-                  <option value="none">No restriction</option>
-                  <option value="high_protein">High protein</option>
-                  <option value="vegetarian">Vegetarian</option>
-                  <option value="vegan">Vegan</option>
+                  <option value="none">Không hạn chế</option>
+                  <option value="high_protein">Nhiều đạm</option>
+                  <option value="vegetarian">Ăn chay</option>
+                  <option value="vegan">Thuần chay</option>
                 </select>
               </label>
             </div>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
-              Allergies (comma-separated)
+              Dị ứng (phân tách bằng dấu phẩy)
               <input
                 value={allergies}
                 onChange={(e) => setAllergies(e.target.value)}
-                placeholder="peanut, shrimp…"
+                placeholder="đậu phộng, tôm…"
                 className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
               />
             </label>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
-              Dislikes
+              Món không thích
               <input
                 value={dislikes}
                 onChange={(e) => setDislikes(e.target.value)}
@@ -299,16 +299,16 @@ export default function CoachPage() {
               />
             </label>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
-              Cuisine lean
+              Phong cách ẩm thực
               <input
                 value={cuisine}
                 onChange={(e) => setCuisine(e.target.value)}
-                placeholder="Vietnamese, Mediterranean…"
+                placeholder="Việt Nam, Địa Trung Hải…"
                 className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
               />
             </label>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
-              Notes
+              Ghi chú
               <textarea
                 value={mealNotes}
                 onChange={(e) => setMealNotes(e.target.value)}
@@ -322,7 +322,7 @@ export default function CoachPage() {
               onClick={() => void onGenerateMeal()}
               className="coach-cta w-full rounded-md bg-[#da1f27] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#e8353d] disabled:opacity-50"
             >
-              {busy && tab === "meal" ? "Generating…" : "Generate meal plan"}
+              {busy && tab === "meal" ? "Đang tạo…" : "Tạo thực đơn"}
             </button>
           </div>
 
@@ -332,7 +332,7 @@ export default function CoachPage() {
               <div className="coach-empty flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-5 py-16 text-center">
                 <div className="coach-ai-orb coach-ai-orb--idle mb-4" aria-hidden />
                 <p className="text-sm text-zinc-500">
-                  Preview appears here — foods mapped from live catalog IDs, calories auto-scaled to your target.
+                  Bản xem trước sẽ hiện ở đây — món ăn được ánh xạ từ danh mục thực tế, calo tự động cân theo mục tiêu của bạn.
                 </p>
               </div>
             ) : null}
@@ -341,7 +341,7 @@ export default function CoachPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#da1f27]">
-                      Generated plan
+                      Thực đơn đã tạo
                     </p>
                     <h2 className="font-display text-2xl text-white">{preview.title}</h2>
                     <p className="mt-1 text-sm text-zinc-400">
@@ -354,7 +354,7 @@ export default function CoachPage() {
                           }`}
                         >
                           ({kcalDelta >= 0 ? "+" : ""}
-                          {kcalDelta}% vs {calories})
+                          {kcalDelta}% so với {calories})
                         </span>
                       ) : null}
                     </p>
@@ -366,14 +366,14 @@ export default function CoachPage() {
                       onClick={() => void onSaveMeal()}
                       className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                     >
-                      {savedId ? "Saved" : "Save meal plan"}
+                      {savedId ? "Đã lưu" : "Lưu thực đơn"}
                     </button>
                     {savedId ? (
                       <Link
                         href={`/coach/meal-plans/${savedId}`}
                         className="rounded-md border border-white/15 px-4 py-2 text-sm text-zinc-300 hover:text-white"
                       >
-                        Open
+                        Mở
                       </Link>
                     ) : null}
                   </div>
@@ -412,10 +412,10 @@ export default function CoachPage() {
           <div className="coach-card space-y-4 rounded-xl border border-white/8 bg-white/[0.02] p-5">
             <div className="flex items-center gap-2">
               <span className="coach-badge">AI</span>
-              <h2 className="font-display text-xl text-white">Program brief</h2>
+              <h2 className="font-display text-xl text-white">Yêu cầu lịch tập</h2>
             </div>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
-              Title (optional)
+              Tiêu đề (tuỳ chọn)
               <input
                 value={routineTitle}
                 onChange={(e) => setRoutineTitle(e.target.value)}
@@ -424,7 +424,7 @@ export default function CoachPage() {
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
-                Days / week
+                Số ngày / tuần
                 <input
                   type="number"
                   min={3}
@@ -435,7 +435,7 @@ export default function CoachPage() {
                 />
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
-                Session (min)
+                Thời gian buổi tập (phút)
                 <input
                   type="number"
                   value={minutes}
@@ -444,32 +444,32 @@ export default function CoachPage() {
                 />
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
-                Goal
+                Mục tiêu
                 <select
                   value={routineGoal}
                   onChange={(e) => setRoutineGoal(e.target.value as typeof routineGoal)}
                   className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
                 >
-                  <option value="gain_muscle">Gain muscle</option>
-                  <option value="gain_strength">Gain strength</option>
-                  <option value="lose_weight">Lose weight</option>
+                  <option value="gain_muscle">Tăng cơ</option>
+                  <option value="gain_strength">Tăng sức mạnh</option>
+                  <option value="lose_weight">Giảm cân</option>
                 </select>
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
-                Difficulty
+                Độ khó
                 <select
                   value={difficulty}
                   onChange={(e) => setDifficulty(e.target.value as typeof difficulty)}
                   className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
                 >
-                  <option value="novice">Novice</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
+                  <option value="novice">Cơ bản</option>
+                  <option value="intermediate">Trung cấp</option>
+                  <option value="advanced">Nâng cao</option>
                 </select>
               </label>
             </div>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
-              Equipment prefs
+              Dụng cụ ưu tiên
               <input
                 value={equipment}
                 onChange={(e) => setEquipment(e.target.value)}
@@ -477,7 +477,7 @@ export default function CoachPage() {
               />
             </label>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
-              Focus muscles
+              Nhóm cơ tập trung
               <input
                 value={muscles}
                 onChange={(e) => setMuscles(e.target.value)}
@@ -485,7 +485,7 @@ export default function CoachPage() {
               />
             </label>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
-              Notes
+              Ghi chú
               <textarea
                 value={routineNotes}
                 onChange={(e) => setRoutineNotes(e.target.value)}
@@ -499,7 +499,7 @@ export default function CoachPage() {
               onClick={() => void onGenerateRoutine()}
               className="coach-cta w-full rounded-md bg-[#da1f27] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#e8353d] disabled:opacity-50"
             >
-              {busy && tab === "routine" ? "Building…" : "Generate & save routine"}
+              {busy && tab === "routine" ? "Đang tạo…" : "Tạo & lưu lịch tập"}
             </button>
           </div>
 
@@ -508,13 +508,13 @@ export default function CoachPage() {
             {!busy && !routineOut ? (
               <div className="coach-empty flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-5 py-16 text-center">
                 <div className="coach-ai-orb coach-ai-orb--idle mb-4" aria-hidden />
-                <p className="text-sm text-zinc-500">Split + workouts appear here with catalog exercise IDs.</p>
+                <p className="text-sm text-zinc-500">Lịch chia buổi + bài tập sẽ hiện ở đây, lấy từ danh mục bài tập thực tế.</p>
               </div>
             ) : null}
             {routineOut ? (
               <div className="coach-reveal space-y-4 rounded-xl border border-white/8 p-5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#da1f27]">
-                  Program saved
+                  Đã lưu lịch tập
                 </p>
                 <h2 className="font-display text-2xl text-white">{routineOut.title}</h2>
                 <p className="text-sm text-zinc-400">{routineOut.description}</p>
@@ -530,7 +530,7 @@ export default function CoachPage() {
                         href={`/train/workouts/${routineOut.workout_ids[i]}`}
                         className="text-[#da1f27] hover:underline"
                       >
-                        Edit
+                        Sửa
                       </Link>
                     </li>
                   ))}
@@ -539,7 +539,7 @@ export default function CoachPage() {
                   href={`/train/routines/${routineOut.routine_id}`}
                   className="inline-flex rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white"
                 >
-                  Open program
+                  Mở lịch tập
                 </Link>
               </div>
             ) : null}

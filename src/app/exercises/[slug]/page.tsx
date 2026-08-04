@@ -10,14 +10,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const res = await fetch(`${siteConfig.apiUrl}/exercises/${slug}`, {
       next: { revalidate: 300 },
     });
-    if (!res.ok) return { title: "Exercise" };
+    if (!res.ok) return { title: "Bài tập" };
     const data = (await res.json()) as { exercise: { name: string; summary: string } };
     return {
       title: data.exercise.name,
-      description: data.exercise.summary || `How to perform ${data.exercise.name}`,
+      description: data.exercise.summary || `Cách thực hiện ${data.exercise.name}`,
     };
   } catch {
-    return { title: "Exercise" };
+    return { title: "Bài tập" };
   }
 }
 

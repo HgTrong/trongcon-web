@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, Heebo } from "next/font/google";
+import { Barlow_Condensed, Be_Vietnam_Pro } from "next/font/google";
 import Providers from "@/app/providers";
-import CoachChatFab from "@/components/coach/CoachChatFab";
-import SiteFooter from "@/components/layout/SiteFooter";
-import SiteHeader from "@/components/layout/SiteHeader";
+import AppShell from "@/components/layout/AppShell";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
-const heebo = Heebo({
-  variable: "--font-heebo",
-  subsets: ["latin", "latin-ext"],
+/** Body — full Vietnamese glyph coverage. */
+const beVietnam = Be_Vietnam_Pro({
+  variable: "--font-sans-face",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
 });
 
-const bebas = Bebas_Neue({
-  variable: "--font-bebas",
-  weight: "400",
-  subsets: ["latin"],
+/**
+ * Display headings — condensed gym look with Vietnamese support.
+ * (Bebas Neue has no VN diacritics → broken fallback glyphs.)
+ */
+const display = Barlow_Condensed({
+  variable: "--font-display-face",
+  weight: ["600", "700", "800"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
 });
 
 export const metadata: Metadata = {
@@ -32,13 +36,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${heebo.variable} ${bebas.variable} h-full antialiased`}>
+    <html lang="vi" className={`${beVietnam.variable} ${display.variable} h-full antialiased`}>
       <body suppressHydrationWarning className="flex min-h-full flex-col bg-[#0a0a0a] text-zinc-100">
         <Providers>
-          <SiteHeader />
-          <main className="flex-1">{children}</main>
-          <SiteFooter />
-          <CoachChatFab />
+          <AppShell>{children}</AppShell>
         </Providers>
       </body>
     </html>

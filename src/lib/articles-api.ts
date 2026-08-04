@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api";
+import type { Author } from "@/lib/catalog-types";
 
 export type ArticleListItem = {
   id: number;
@@ -11,9 +12,11 @@ export type ArticleListItem = {
   user_email?: string;
   author_name?: string;
   author_profile_picture?: string;
+  author?: Author | null;
   category_id: number;
   category_name?: string;
   featured: boolean;
+  views?: number;
   created_at: string;
   updated_at: string;
 };

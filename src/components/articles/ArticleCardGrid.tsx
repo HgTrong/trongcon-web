@@ -1,8 +1,8 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import type { ArticleListItem } from "@/lib/articles-api";
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-US", {
+  return new Date(value).toLocaleDateString("vi-VN", {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -19,7 +19,7 @@ export default function ArticleCardGrid({ articles, emptyMessage, gridClassName 
   if (!articles.length) {
     return (
       <p className="rounded-xl border border-dashed border-white/12 bg-[#111] px-4 py-12 text-center text-sm text-zinc-500">
-        {emptyMessage ?? "No articles in this category yet."}
+        {emptyMessage ?? "Chưa có bài viết trong danh mục này."}
       </p>
     );
   }

@@ -18,11 +18,13 @@ export const defaultBodyMapFilters: BodyMapFilterState = {
   featuredEquipmentId: null,
 };
 
+// Labels match the wording used on /exercises (ExercisesPage's difficultyLabels)
+// so the same difficulty reads identically across the app.
 export const bodyMapDifficultyOptions: { value: BodyMapDifficulty; label: string }[] = [
-  { value: "", label: "All levels" },
-  { value: "novice", label: "Novice" },
-  { value: "intermediate", label: "Intermediate" },
-  { value: "advanced", label: "Advanced" },
+  { value: "", label: "Mọi cấp độ" },
+  { value: "novice", label: "Cơ bản" },
+  { value: "intermediate", label: "Trung cấp" },
+  { value: "advanced", label: "Nâng cao" },
 ];
 
 export function isFeaturedEquipment(name: string): boolean {

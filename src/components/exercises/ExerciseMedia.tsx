@@ -33,7 +33,7 @@ export default function ExerciseMedia({
       <div
         className={`flex items-center justify-center bg-[#111] text-xs text-zinc-600 ${className}`}
       >
-        YouTube guide on detail page
+        Video YouTube ở trang chi tiết
       </div>
     );
   }

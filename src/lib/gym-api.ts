@@ -6,12 +6,16 @@ export type GymBranch = {
   name: string;
   slug: string;
   address: string;
+  district?: string;
   city: string;
   phone: string;
   email: string;
   hours: string;
   description: string;
   image_url: string;
+  gallery?: string[];
+  latitude?: number | null;
+  longitude?: number | null;
   is_active: boolean;
   sort_order: number;
 };
@@ -31,6 +35,7 @@ export type Trainer = {
   certifications: string;
   years_experience: number;
   is_public: boolean;
+  views?: number;
 };
 
 export async function fetchBranches(params?: { page?: number; limit?: number; city?: string }) {

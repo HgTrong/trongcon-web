@@ -73,20 +73,21 @@ export default function BodyMapPage() {
     : null;
 
   const hoverDesc = hoveredMuscle
-    ? `Click to browse ${muscleNames[hoveredMuscle.muscleSlug] || hoveredMuscle.label} exercises`
-    : "Front on the left, back on the right — click any muscle or pick from the list below";
+    ? `Nhấn để xem bài tập cho ${muscleNames[hoveredMuscle.muscleSlug] || hoveredMuscle.label}`
+    : "Mặt trước bên trái, mặt sau bên phải — nhấn vào một nhóm cơ hoặc chọn từ danh sách dưới đây";
 
   return (
     <MemberPageShell
       wide
-      title="BODY MAP"
-      subtitle="Interactive muscle map — tap a muscle or pick from the index."
+      requireAuth={false}
+      title="BẢN ĐỒ CƠ"
+      subtitle="Chọn nhóm cơ trên sơ đồ hoặc danh sách để tìm bài tập phù hợp."
     >
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,22rem)] lg:items-start">
         <div className="overflow-hidden rounded-xl border border-white/10 bg-[#111]">
           <div className="border-b border-white/8 bg-[#141414] px-3 py-3 sm:px-4">
             <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-[#da1f27]">
-              {hoverTitle ?? "Select a muscle"}
+              {hoverTitle ?? "Chọn một nhóm cơ"}
             </p>
             <p className="mt-2 text-center text-sm text-zinc-500">{hoverDesc}</p>
           </div>
@@ -111,7 +112,7 @@ export default function BodyMapPage() {
               onClick={() => router.push("/exercises")}
               className="text-sm font-medium text-[#da1f27] hover:text-[#ff8a90]"
             >
-              Browse full exercise library →
+              Xem toàn bộ thư viện bài tập →
             </button>
           </div>
         </div>

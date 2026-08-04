@@ -27,7 +27,7 @@ export default function MyRoutinesPage() {
   function reload() {
     listMyRoutines()
       .then((r) => setList(r.data))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Failed to load"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Không tải được dữ liệu"));
   }
 
   useEffect(() => {
@@ -41,49 +41,49 @@ export default function MyRoutinesPage() {
   }, []);
 
   async function remove(id: number) {
-    if (!confirm("Delete this program?")) return;
+    if (!confirm("Xóa lịch tập này?")) return;
     try {
       await deleteMyRoutine(id);
       setList((prev) => prev.filter((r) => r.id !== id));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Delete failed");
+      setError(err instanceof ApiError ? err.message : "Xóa thất bại");
     }
   }
 
   return (
     <MemberPageShell
-      title="MY PROGRAMS"
-      subtitle="Build your own, or apply a public program / workout for N weeks."
+      title="LỊCH TẬP CỦA TÔI"
+      subtitle="Tự tạo lịch tập của riêng bạn, hoặc áp dụng một lịch tập / buổi tập công khai trong N tuần."
     >
       <div className="flex flex-wrap gap-3">
         <Link
           href="/train/routines/new"
           className="inline-flex rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d]"
         >
-          New program
+          Tạo lịch tập mới
         </Link>
         <Link
           href="/workouts"
           className="inline-flex rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35"
         >
-          Browse public workouts
+          Xem buổi tập công khai
         </Link>
         <Link
           href="/routines"
           className="inline-flex rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35"
         >
-          Browse public programs
+          Xem lịch tập công khai
         </Link>
       </div>
 
       {error ? <p className="mt-4 text-sm text-[#ff8a90]">{error}</p> : null}
 
       <section className="mt-10">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Yours</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Của bạn</h2>
         <ul className="mt-4 space-y-3">
           {list.length === 0 ? (
             <li className="rounded-xl border border-white/8 bg-[#111] px-5 py-8 text-center text-sm text-zinc-500">
-              No personal programs yet. Create one, or apply from the catalog below.
+              Bạn chưa có lịch tập cá nhân nào. Hãy tạo mới, hoặc áp dụng từ danh mục dưới đây.
             </li>
           ) : (
             list.map((r) => (
@@ -97,7 +97,7 @@ export default function MyRoutinesPage() {
                       {r.title}
                     </Link>
                     <p className="mt-1 text-xs text-zinc-500">
-                      {r.workout_count} days · {r.exercise_count} exercises · {r.difficulty}
+                      {r.workout_count} buổi · {r.exercise_count} bài tập · {r.difficulty}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -106,14 +106,14 @@ export default function MyRoutinesPage() {
                       href={`/train/routines/${r.id}`}
                       className="rounded-md border border-white/14 px-3 py-1.5 text-sm text-zinc-300"
                     >
-                      Edit
+                      Sửa
                     </Link>
                     <button
                       type="button"
                       onClick={() => void remove(r.id)}
                       className="rounded-md px-3 py-1.5 text-sm text-zinc-500 hover:text-[#ff8a90]"
                     >
-                      Delete
+                      Xóa
                     </button>
                   </div>
                 </div>
@@ -127,17 +127,17 @@ export default function MyRoutinesPage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
-              Public programs
+              Lịch tập công khai
             </h2>
-            <p className="mt-1 text-sm text-zinc-500">Multi-day routines from the catalog — apply as-is.</p>
+            <p className="mt-1 text-sm text-zinc-500">Lịch tập nhiều buổi từ danh mục — áp dụng ngay.</p>
           </div>
           <Link href="/routines" className="text-xs text-[#ff8a90] hover:text-white">
-            See all →
+            Xem tất cả →
           </Link>
         </div>
         <ul className="mt-4 space-y-2">
           {publicRoutines.length === 0 ? (
-            <li className="text-sm text-zinc-600">No public programs published yet.</li>
+            <li className="text-sm text-zinc-600">Chưa có lịch tập công khai nào được đăng.</li>
           ) : (
             publicRoutines.map((r) => (
               <li
@@ -149,10 +149,10 @@ export default function MyRoutinesPage() {
                     {r.title}
                   </Link>
                   <p className="text-xs text-zinc-500">
-                    {r.workout_count} days · {r.exercise_count} exercises · {r.difficulty}
+                    {r.workout_count} buổi · {r.exercise_count} bài tập · {r.difficulty}
                   </p>
                 </div>
-                <ApplyEnrollmentButton routineId={r.id} onError={setError} label="Apply" />
+                <ApplyEnrollmentButton routineId={r.id} onError={setError} label="Áp dụng" />
               </li>
             ))
           )}
@@ -163,19 +163,19 @@ export default function MyRoutinesPage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
-              Public workouts
+              Buổi tập công khai
             </h2>
             <p className="mt-1 text-sm text-zinc-500">
-              Single sessions — applying schedules that workout once per week for N weeks.
+              Buổi tập đơn — áp dụng theo lịch tập 1 lần/tuần trong N tuần.
             </p>
           </div>
           <Link href="/workouts" className="text-xs text-[#ff8a90] hover:text-white">
-            See all →
+            Xem tất cả →
           </Link>
         </div>
         <ul className="mt-4 space-y-2">
           {publicWorkouts.length === 0 ? (
-            <li className="text-sm text-zinc-600">No public workouts yet.</li>
+            <li className="text-sm text-zinc-600">Chưa có buổi tập công khai nào.</li>
           ) : (
             publicWorkouts.map((w) => (
               <li
@@ -187,10 +187,10 @@ export default function MyRoutinesPage() {
                     {w.title}
                   </Link>
                   <p className="text-xs text-zinc-500">
-                    {w.exercise_count} exercises · {w.total_sets} sets · {w.difficulty} · {w.goal}
+                    {w.exercise_count} bài tập · {w.total_sets} set · {w.difficulty} · {w.goal}
                   </p>
                 </div>
-                <ApplyEnrollmentButton workoutId={w.id} onError={setError} label="Apply" />
+                <ApplyEnrollmentButton workoutId={w.id} onError={setError} label="Áp dụng" />
               </li>
             ))
           )}
@@ -251,7 +251,7 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
         setDifficulty(r.difficulty);
         setWorkoutIds(r.items.map((i) => i.workout_id));
       })
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Load failed"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Tải dữ liệu thất bại"));
   }, [routineId]);
 
   function toggleWorkout(id: number) {
@@ -272,11 +272,11 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
 
   async function save() {
     if (!title.trim()) {
-      setError("Title is required");
+      setError("Vui lòng nhập tiêu đề");
       return;
     }
     if (workoutIds.length === 0) {
-      setError("Add at least one workout");
+      setError("Thêm ít nhất một buổi tập");
       return;
     }
     setSaving(true);
@@ -293,7 +293,7 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
       else await createMyRoutine(body);
       router.push("/train/routines");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Save failed");
+      setError(err instanceof ApiError ? err.message : "Lưu thất bại");
     } finally {
       setSaving(false);
     }
@@ -304,15 +304,15 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
   const pub = pickers.filter((w) => w.source === "public");
 
   return (
-    <MemberPageShell title={isEdit ? "EDIT PROGRAM" : "NEW PROGRAM"} subtitle="Mix your workouts and public catalog days.">
+    <MemberPageShell title={isEdit ? "SỬA LỊCH TẬP" : "TẠO LỊCH TẬP MỚI"} subtitle="Kết hợp buổi tập của bạn với các buổi tập trong danh mục công khai.">
       <div className="mx-auto max-w-2xl space-y-5">
         <Link href="/train/routines" className="text-xs uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]">
-          ← My programs
+          ← Lịch tập của tôi
         </Link>
         {error ? <p className="text-sm text-[#ff8a90]">{error}</p> : null}
 
         <label className="block text-sm text-zinc-400">
-          Title
+          Tiêu đề
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -320,7 +320,7 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
           />
         </label>
         <label className="block text-sm text-zinc-400">
-          Description
+          Mô tả
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -329,28 +329,28 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
           />
         </label>
         <label className="block text-sm text-zinc-400">
-          Difficulty
+          Độ khó
           <select
             value={difficulty}
             onChange={(e) => setDifficulty(e.target.value)}
             className="mt-1 w-full rounded-md border border-white/12 bg-black/40 px-3 py-2 text-white"
           >
-            <option value="novice">Novice</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
+            <option value="novice">Mới bắt đầu</option>
+            <option value="intermediate">Trung bình</option>
+            <option value="advanced">Nâng cao</option>
           </select>
         </label>
 
         <div>
-          <p className="text-sm text-zinc-400">Selected days (order = day index)</p>
+          <p className="text-sm text-zinc-400">Các buổi đã chọn (thứ tự = số thứ tự buổi)</p>
           <ul className="mt-2 space-y-2">
             {workoutIds.map((id, i) => (
               <li key={`${id}-${i}`} className="flex items-center gap-2 rounded-lg border border-white/8 bg-[#111] px-3 py-2">
-                <span className="text-xs text-zinc-500">Day {i + 1}</span>
+                <span className="text-xs text-zinc-500">Buổi {i + 1}</span>
                 <span className="flex-1 text-sm text-white">
                   {byId.get(id)?.title ?? `#${id}`}
                   {byId.get(id)?.source === "public" ? (
-                    <span className="ml-2 text-[10px] uppercase text-zinc-600">public</span>
+                    <span className="ml-2 text-[10px] uppercase text-zinc-600">công khai</span>
                   ) : null}
                 </span>
                 <button type="button" onClick={() => move(id, -1)} className="text-xs text-zinc-500">
@@ -360,7 +360,7 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
                   ↓
                 </button>
                 <button type="button" onClick={() => toggleWorkout(id)} className="text-xs text-[#ff8a90]">
-                  Remove
+                  Xóa
                 </button>
               </li>
             ))}
@@ -368,14 +368,14 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
         </div>
 
         <div>
-          <p className="text-sm text-zinc-400">Your workouts</p>
+          <p className="text-sm text-zinc-400">Buổi tập của bạn</p>
           {mine.length === 0 ? (
             <p className="mt-2 text-sm text-zinc-600">
-              None yet.{" "}
+              Chưa có buổi tập nào.{" "}
               <Link href="/train/workouts/new" className="text-[#da1f27]">
-                Create one
+                Tạo mới
               </Link>{" "}
-              or pick public workouts below.
+              hoặc chọn buổi tập công khai dưới đây.
             </p>
           ) : (
             <ul className="mt-2 max-h-40 space-y-1 overflow-auto">
@@ -387,7 +387,7 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
                     onClick={() => toggleWorkout(w.id)}
                     className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-300 hover:bg-white/5 disabled:opacity-40"
                   >
-                    {w.title} · {w.exercise_count} exercises
+                    {w.title} · {w.exercise_count} bài tập
                   </button>
                 </li>
               ))}
@@ -396,9 +396,9 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
         </div>
 
         <div>
-          <p className="text-sm text-zinc-400">Public catalog workouts</p>
+          <p className="text-sm text-zinc-400">Buổi tập công khai trong danh mục</p>
           {pub.length === 0 ? (
-            <p className="mt-2 text-sm text-zinc-600">Catalog empty.</p>
+            <p className="mt-2 text-sm text-zinc-600">Danh mục trống.</p>
           ) : (
             <ul className="mt-2 max-h-56 space-y-1 overflow-auto">
               {pub.map((w) => (
@@ -409,7 +409,7 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
                     onClick={() => toggleWorkout(w.id)}
                     className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-300 hover:bg-white/5 disabled:opacity-40"
                   >
-                    {w.title} · {w.exercise_count} exercises
+                    {w.title} · {w.exercise_count} bài tập
                   </button>
                 </li>
               ))}
@@ -423,7 +423,7 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
           onClick={() => void save()}
           className="rounded-md bg-[#da1f27] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#e8353d] disabled:opacity-50"
         >
-          {saving ? "Saving…" : "Save program"}
+          {saving ? "Đang lưu…" : "Lưu lịch tập"}
         </button>
       </div>
     </MemberPageShell>

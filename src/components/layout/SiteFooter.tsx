@@ -15,7 +15,7 @@ export default function SiteFooter() {
 
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
-            The gym
+            Phòng tập
           </p>
           <ul className="mt-4 space-y-2">
             {footerLinks.gym.map((item) => (
@@ -30,14 +30,14 @@ export default function SiteFooter() {
 
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
-            Members
+            Hội viên
           </p>
           <ul className="mt-4 space-y-2">
             {footerLinks.members.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-sm text-zinc-400 transition hover:text-[#da1f27]">
                   {item.label}
-                  {"membersOnly" in item && item.membersOnly ? " (sign in)" : ""}
+                  {"membersOnly" in item && item.membersOnly ? " (cần đăng nhập)" : ""}
                 </Link>
               </li>
             ))}
@@ -46,7 +46,7 @@ export default function SiteFooter() {
       </div>
 
       <div className="border-t border-white/6 px-4 py-4 text-center text-xs text-zinc-600 sm:px-6">
-        © {new Date().getFullYear()} {siteConfig.name}. Staff & content admin: separate CMS portal.
+        © {new Date().getFullYear()} {siteConfig.name}. Quản trị nội dung: cổng CMS riêng.
       </div>
     </footer>
   );

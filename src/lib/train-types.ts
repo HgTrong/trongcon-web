@@ -13,8 +13,10 @@ export type MyWorkout = {
   difficulty: string;
   goal: string;
   image_url?: string;
-  owner_user_id?: number;
+  user_id?: number;
+  owner_user_id?: number | null;
   is_public?: boolean;
+  views?: number;
   items: MyWorkoutItem[];
   exercise_count: number;
   total_sets: number;

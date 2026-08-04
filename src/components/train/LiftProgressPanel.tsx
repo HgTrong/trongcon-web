@@ -7,11 +7,11 @@ import { useAuth } from "@/context/AuthProvider";
 import { ApiError, friendlyApiMessage, isPremiumRequiredError } from "@/lib/api";
 import { compareEnrollment, getThisWeekEnrollment, listSessions } from "@/lib/train-api";
 import type { EnrollmentCompare, TrainingEnrollment, WorkoutSession } from "@/lib/train-types";
-import { isPremium } from "@/lib/user-utils";
+import { hasPremiumAccess } from "@/lib/user-utils";
 
 export default function LiftProgressPanel() {
   const { user } = useAuth();
-  const premium = isPremium(user);
+  const premium = hasPremiumAccess(user);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [enrollment, setEnrollment] = useState<TrainingEnrollment | null>(null);
   const [compare, setCompare] = useState<EnrollmentCompare | null>(null);

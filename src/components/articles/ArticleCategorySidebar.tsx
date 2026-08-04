@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { ArticleCategory } from "@/lib/articles-api";
 
@@ -20,7 +20,7 @@ export default function ArticleCategorySidebar({
       className={`flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#111] ${className}`}
     >
       <div className="shrink-0 border-b border-white/8 bg-[#141414] px-4 py-3">
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#da1f27]">Categories</h2>
+        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#da1f27]">Danh mục</h2>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2.5">
         <button
@@ -32,7 +32,7 @@ export default function ArticleCategorySidebar({
               : "bg-white/5 text-zinc-400 hover:bg-white/8 hover:text-zinc-200"
           }`}
         >
-          All articles
+          Tất cả bài viết
         </button>
         {categories.map((cat) => (
           <button

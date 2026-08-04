@@ -1,7 +1,7 @@
 import RequirePremium from "@/components/premium/RequirePremium";
 import CoachPage from "@/components/coach/CoachPage";
 
-export const metadata = { title: "AI Coach" };
+export const metadata = { title: "Trợ lý AI" };
 
 export default function Page() {
   return (

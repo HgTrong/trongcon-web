@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { Author } from "@/lib/catalog-types";
+import { savePTAttribution } from "@/lib/pt-attribution";
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -15,13 +16,23 @@ type Props = {
   /** "dark" for use over dark hero, "light" for light backgrounds. */
   tone?: "dark" | "light";
   size?: "sm" | "md";
+  contentType?: string;
+  contentId?: number;
+  contentTitle?: string;
 };
 
 /**
  * Author / posted-by badge. Links to the trainer profile when trainer_id > 0;
  * otherwise shows name/avatar without a link.
  */
-export default function AuthorBadge({ author, tone = "dark", size = "sm" }: Props) {
+export default function AuthorBadge({
+  author,
+  tone = "dark",
+  size = "sm",
+  contentType,
+  contentId,
+  contentTitle,
+}: Props) {
   if (!author) return null;
   const dim = size === "md" ? "h-8 w-8" : "h-6 w-6";
   const nameCls =
@@ -57,7 +68,17 @@ export default function AuthorBadge({ author, tone = "dark", size = "sm" }: Prop
     return (
       <Link
         href={`/trainers/${author.trainer_id}`}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (contentType && contentId) {
+            savePTAttribution({
+              trainer_profile_id: author.trainer_id,
+              content_type: contentType,
+              content_id: contentId,
+              title: contentTitle,
+            });
+          }
+        }}
         className="group/author inline-flex items-center gap-2"
         title={title}
       >

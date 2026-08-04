@@ -94,6 +94,7 @@ export type Routine = {
   exercise_count: number;
   total_sets: number;
   is_public?: boolean;
+  views?: number;
   author?: Author;
 };
 
@@ -118,10 +119,12 @@ export type Workout = {
   goal: string;
   image_url?: string;
   user_id?: number;
+  owner_user_id?: number | null;
   items: WorkoutItem[];
   exercise_count: number;
   total_sets: number;
   is_public?: boolean;
+  views?: number;
   author?: Author;
 };
 
@@ -218,6 +221,7 @@ export type MealPlan = {
   total_carb: number;
   total_fat: number;
   total_calories: number;
+  views?: number;
   created_at: string;
   updated_at: string;
 };

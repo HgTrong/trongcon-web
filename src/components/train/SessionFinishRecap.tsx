@@ -63,13 +63,13 @@ function buildCompares(items: SessionItem[]): ExerciseCompare[] {
           nowBest!.weight > prevBest.weight ||
           (nowBest!.weight === prevBest.weight && nowBest!.reps > prevBest.reps));
 
-      let headline = "Logged";
-      if (!item.previous?.length) headline = "First tracked session";
-      else if (isPr) headline = "Personal best set";
-      else if (deltaPct != null && deltaPct >= 8) headline = "Solid overload";
-      else if (deltaPct != null && deltaPct > 0) headline = "Edge up";
-      else if (deltaPct != null && deltaPct > -5) headline = "Holding steady";
-      else if (deltaPct != null) headline = "Lighter day";
+      let headline = "Đã ghi nhận";
+      if (!item.previous?.length) headline = "Buổi đầu theo dõi";
+      else if (isPr) headline = "Mức tạ tốt nhất cá nhân";
+      else if (deltaPct != null && deltaPct >= 8) headline = "Tăng tải rõ rệt";
+      else if (deltaPct != null && deltaPct > 0) headline = "Nhích lên nhẹ";
+      else if (deltaPct != null && deltaPct > -5) headline = "Giữ ổn định";
+      else if (deltaPct != null) headline = "Buổi nhẹ hơn";
 
       return {
         name: item.exercise_name,
@@ -85,26 +85,26 @@ function buildCompares(items: SessionItem[]): ExerciseCompare[] {
 
 function coachLine(overallPct: number | null, prCount: number, hasHistory: boolean): string {
   if (!hasHistory) {
-    return "Baseline locked in. Next time we measure the climb.";
+    return "Đã ghi mốc khởi điểm. Lần sau sẽ đo được mức tiến bộ.";
   }
   if (prCount > 0 && (overallPct ?? 0) >= 0) {
     return prCount === 1
-      ? "One lift hit a new peak — progressive overload is working."
-      : `${prCount} lifts hit new peaks. You’re stacking overload.`;
+      ? "Có 1 bài đạt mức tạ mới — tăng tải đang hiệu quả."
+      : `${prCount} bài đạt mức tạ mới. Bạn đang tăng tải rất tốt.`;
   }
   if (overallPct != null && overallPct >= 10) {
-    return "Big jump in total volume. Recover well tonight.";
+    return "Tổng khối lượng tăng mạnh. Nhớ nghỉ ngơi phục hồi tối nay.";
   }
   if (overallPct != null && overallPct >= 3) {
-    return "Quiet progress — this is how PRs are built.";
+    return "Tiến bộ âm thầm — đây là cách để đạt mức tạ mới.";
   }
   if (overallPct != null && overallPct >= -3) {
-    return "Matched last time. Consistency keeps the streak alive.";
+    return "Ngang bằng lần trước. Sự đều đặn giúp giữ chuỗi tập.";
   }
   if (overallPct != null && overallPct > -12) {
-    return "Slightly down vs last session — fine if it was intentional (deloads count).";
+    return "Giảm nhẹ so với lần trước — không sao nếu đây là buổi giảm tải có chủ đích.";
   }
-  return "Lighter session logged. Use it, then push next time.";
+  return "Buổi tập nhẹ hơn đã được ghi nhận. Coi đây là buổi hồi phục, đẩy mạnh lần sau.";
 }
 
 type Props = {
@@ -161,14 +161,14 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
           }`}
         >
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#da1f27]">
-            Session complete
+            Đã hoàn thành buổi tập
           </p>
           <h2 id="recap-title" className="mt-2 font-display text-3xl text-white">
             {session.title}
           </h2>
           <div className="mt-6 flex items-end gap-4">
             <div>
-              <p className="text-[10px] uppercase tracking-wide text-zinc-500">Volume vs last</p>
+              <p className="text-[10px] uppercase tracking-wide text-zinc-500">Khối lượng so với lần trước</p>
               <p
                 className={`font-display text-5xl leading-none ${
                   tone === "up"
@@ -182,9 +182,13 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
               </p>
             </div>
             <div className="pb-1 text-sm text-zinc-500">
-              <p>{Math.round(totals.now)} kg volume now</p>
-              {totals.prev > 0 ? <p>{Math.round(totals.prev)} kg last time</p> : <p>No prior volume</p>}
-              <p className="mt-1 text-zinc-600">{totals.completedSets} sets checked</p>
+              <p>{Math.round(totals.now)} kg khối lượng lần này</p>
+              {totals.prev > 0 ? (
+                <p>{Math.round(totals.prev)} kg lần trước</p>
+              ) : (
+                <p>Chưa có dữ liệu trước đó</p>
+              )}
+              <p className="mt-1 text-zinc-600">{totals.completedSets} set đã hoàn thành</p>
             </div>
           </div>
           <p className="mt-5 text-sm leading-relaxed text-zinc-300">
@@ -237,7 +241,7 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
 
         {compares.length === 0 ? (
           <p className="px-6 py-6 text-center text-sm text-zinc-500">
-            No completed sets with weight × reps — tick sets next time for overload math.
+            Chưa có set nào ghi đủ kg × số lần — tick hoàn thành set ở lần sau để tính được mức tăng tải.
           </p>
         ) : null}
 
@@ -246,20 +250,20 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
             href="/train/this-week"
             className="flex-1 rounded-lg bg-[#da1f27] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#e8353d]"
           >
-            This week
+            Tuần này
           </Link>
           <Link
             href="/train/history"
             className="flex-1 rounded-lg border border-white/12 px-4 py-2.5 text-center text-sm text-zinc-300 hover:border-white/25"
           >
-            History
+            Lịch sử tập
           </Link>
           <button
             type="button"
             onClick={onClose}
             className="w-full rounded-lg px-4 py-2 text-sm text-zinc-500 hover:text-white sm:w-auto"
           >
-            Stay on session
+            Ở lại buổi tập
           </button>
         </div>
       </div>

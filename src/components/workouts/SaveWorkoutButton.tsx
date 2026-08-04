@@ -49,7 +49,7 @@ export default function SaveWorkoutButton({ workoutId, className = "", variant =
         } ${className}`}
       >
         <BookmarkIcon filled={saved} />
-        {saved ? "Saved" : "Save workout"}
+        {saved ? "Đã lưu" : "Lưu buổi tập"}
       </button>
     );
   }
@@ -59,8 +59,8 @@ export default function SaveWorkoutButton({ workoutId, className = "", variant =
       type="button"
       onClick={handleClick}
       disabled={pending}
-      title={saved ? "Remove from saved" : "Save workout"}
-      aria-label={saved ? "Remove from saved" : "Save workout"}
+      title={saved ? "Bỏ khỏi đã lưu" : "Lưu buổi tập"}
+      aria-label={saved ? "Bỏ khỏi đã lưu" : "Lưu buổi tập"}
       className={`flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur transition hover:bg-black/65 disabled:opacity-60 ${className}`}
     >
       <BookmarkIcon filled={saved} />
@@ -94,9 +94,9 @@ export function SaveWorkoutLoginHint() {
   return (
     <p className="text-xs text-zinc-500">
       <Link href="/login" className="text-[#da1f27] hover:underline">
-        Sign in
+        Đăng nhập
       </Link>{" "}
-      to save workouts to your library.
+      để lưu buổi tập vào thư viện của bạn.
     </p>
   );
 }

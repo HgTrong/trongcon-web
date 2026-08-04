@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -7,8 +7,12 @@ import ExerciseMedia, { exercisePoster } from "@/components/exercises/ExerciseMe
 import ExerciseMuscleMap from "@/components/exercises/ExerciseMuscleMap";
 import MemberPageShell from "@/components/member/MemberPageShell";
 import { DifficultyBadge, GoalBadge } from "@/components/member/UtilityCard";
+import AuthorBadge from "@/components/common/AuthorBadge";
 import SaveWorkoutButton, { SaveWorkoutLoginHint } from "@/components/workouts/SaveWorkoutButton";
+import LikeContentButton from "@/components/common/LikeContentButton";
+import { savePTAttribution } from "@/lib/pt-attribution";
 import ApplyEnrollmentButton from "@/components/train/ApplyEnrollmentButton";
+import PremiumActionGate from "@/components/premium/PremiumActionGate";
 import { useAuth } from "@/context/AuthProvider";
 import { ApiError } from "@/lib/api";
 import {
@@ -30,7 +34,8 @@ import {
   sortedSteps,
   workoutGoalLabels,
 } from "@/lib/exercise-utils";
-import { cloneCatalogWorkout, createSession } from "@/lib/train-api";
+import { cloneCatalogWorkout, createSession, updateMyWorkout } from "@/lib/train-api";
+import { hasPremiumAccess } from "@/lib/user-utils";
 
 type Props = {
   id: string;
@@ -88,6 +93,14 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
         if (cancelled) return;
         setWorkout(w);
         setMuscles(muscleRes.data);
+        if (w.author?.trainer_id) {
+          savePTAttribution({
+            trainer_profile_id: w.author.trainer_id,
+            content_type: "workout",
+            content_id: w.id,
+            title: w.title,
+          });
+        }
 
         const details = await Promise.all(
           w.items.map(async (item) => {
@@ -101,7 +114,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
         );
         if (!cancelled) setLoaded(details);
       } catch {
-        if (!cancelled) setError("Workout not found.");
+        if (!cancelled) setError("Không tìm thấy buổi tập.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -162,7 +175,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
       const session = await createSession({ workout_id: workout.id });
       router.push(`/train/sessions/${session.id}`);
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : "Could not start session");
+      setActionError(err instanceof ApiError ? err.message : "Không bắt đầu được buổi tập");
       setBusy(false);
     }
   }
@@ -175,14 +188,42 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
       const w = await cloneCatalogWorkout(workout.id);
       router.push(`/train/workouts/${w.id}`);
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : "Could not clone");
+      setActionError(err instanceof ApiError ? err.message : "Không sao chép được");
+      setBusy(false);
+    }
+  }
+
+  async function togglePublish(next: boolean) {
+    if (!workout || !user) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      const updated = await updateMyWorkout(workout.id, { is_public: next });
+      if (!next && updated.owner_user_id != null && !updated.is_public) {
+        router.push(`/train/workouts/${workout.id}`);
+        return;
+      }
+      setWorkout((prev) =>
+        prev
+          ? {
+              ...prev,
+              is_public: updated.is_public,
+              owner_user_id: updated.owner_user_id,
+              user_id: updated.user_id,
+              views: updated.views ?? prev.views,
+            }
+          : prev,
+      );
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : "Không cập nhật được trạng thái đăng");
+    } finally {
       setBusy(false);
     }
   }
 
   if (loading) {
     return (
-      <MemberPageShell title="WORKOUT" subtitle="Loading…">
+      <MemberPageShell requireAuth={false} title="BUỔI TẬP" subtitle="Đang tải…">
         <div className="mx-auto max-w-6xl animate-pulse space-y-4">
           <div className="h-8 w-48 rounded bg-white/5" />
           <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
@@ -196,10 +237,10 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
 
   if (error || !workout) {
     return (
-      <MemberPageShell title="WORKOUT" subtitle="Not found">
+      <MemberPageShell requireAuth={false} title="BUỔI TẬP" subtitle="Không tìm thấy">
         <p className="text-sm text-red-300">{error}</p>
         <Link href="/workouts" className="mt-4 inline-block text-sm text-[#da1f27] hover:underline">
-          ← Back to workouts
+          ← Về danh sách buổi tập
         </Link>
       </MemberPageShell>
     );
@@ -209,19 +250,35 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
   const video2 = exercise?.demo_video_2;
   const poster = exercise ? exercisePoster(exercise) : "";
   const fallbackImg = exercise ? exerciseImage(exercise) : "";
+  const uid = user?.id != null ? Number(user.id) : null;
+  const isOwner =
+    uid != null &&
+    (workout.owner_user_id != null
+      ? Number(workout.owner_user_id) === uid
+      : workout.user_id != null && Number(workout.user_id) === uid);
+  const isPublished = Boolean(workout.is_public) || workout.owner_user_id == null;
+  const views = workout.views ?? 0;
 
   return (
-    <MemberPageShell wide title={workout.title} subtitle="Browse exercises · preview muscles">
+    <MemberPageShell wide requireAuth={false} title={workout.title} subtitle="Duyệt bài tập · xem nhóm cơ">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
           <Link href="/workouts" className="font-medium uppercase tracking-wide hover:text-[#da1f27]">
-            ← All workouts
+            ← Tất cả buổi tập
           </Link>
+          {isOwner ? (
+            <>
+              <span>·</span>
+              <Link href="/pt" className="font-medium uppercase tracking-wide hover:text-[#da1f27]">
+                Studio PT
+              </Link>
+            </>
+          ) : null}
           {routineId ? (
             <>
               <span>·</span>
               <Link href={`/routines/${routineId}`} className="font-medium uppercase tracking-wide hover:text-[#da1f27]">
-                {routineTitle || "Program"}
+                {routineTitle || "Giáo án"}
               </Link>
             </>
           ) : null}
@@ -240,42 +297,128 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
           <div className="flex flex-wrap items-center gap-3">
             <GoalBadge value={workout.goal} />
             <DifficultyBadge value={workout.difficulty} />
+            {isOwner ? (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                  isPublished ? "bg-emerald-500/15 text-emerald-300" : "bg-white/5 text-zinc-400"
+                }`}
+              >
+                {isPublished ? "Đã đăng" : "Bản nháp"}
+              </span>
+            ) : null}
             <span className="text-xs text-zinc-500">
               {label(workoutGoalLabels, workout.goal)} · {label(difficultyLabels, workout.difficulty)}
             </span>
           </div>
           <h1 className="mt-3 font-display text-3xl tracking-wide text-white sm:text-4xl">{workout.title}</h1>
+          {workout.author ? (
+            <div className="mt-3">
+              <AuthorBadge
+                author={workout.author}
+                tone="dark"
+                size="md"
+                contentType="workout"
+                contentId={workout.id}
+                contentTitle={workout.title}
+              />
+            </div>
+          ) : null}
+          {isOwner ? (
+            <p className="mt-3 text-sm text-zinc-400">
+              Bạn quản lý buổi tập này. Sửa nội dung, đăng lên catalog và theo dõi hội viên tìm thấy bạn.
+            </p>
+          ) : null}
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            {user ? (
+            {isOwner ? (
               <>
+                <Link
+                  href={`/train/workouts/${workout.id}`}
+                  className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d]"
+                >
+                  Sửa buổi tập
+                </Link>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void togglePublish(!isPublished)}
+                  className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35 disabled:opacity-50"
+                >
+                  {busy ? "…" : isPublished ? "Gỡ đăng" : "Đăng lên catalog"}
+                </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void startSession()}
-                  className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d] disabled:opacity-50"
+                  className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-400 hover:border-white/30 disabled:opacity-50"
                 >
-                  Start & log sets
+                  Bắt đầu & ghi hiệp
                 </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void cloneAndEdit()}
-                  className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35 disabled:opacity-50"
-                >
-                  Clone to my workouts
-                </button>
-                <ApplyEnrollmentButton workoutId={workout.id} onError={setActionError} label="Apply N weeks" />
+              </>
+            ) : (
+              <PremiumActionGate label="Thao tác tập luyện">
+                {({ run }) => (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => run(() => startSession())}
+                      className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d] disabled:opacity-50"
+                    >
+                      Bắt đầu & ghi hiệp
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => run(() => cloneAndEdit())}
+                      className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35 disabled:opacity-50"
+                    >
+                      Sao chép vào buổi tập của tôi
+                    </button>
+                    <ApplyEnrollmentButton
+                      workoutId={workout.id}
+                      onError={setActionError}
+                      label="Áp dụng N tuần"
+                      requirePremium
+                    />
+                  </>
+                )}
+              </PremiumActionGate>
+            )}
+            {!isOwner ? (
+              <>
+                <SaveWorkoutButton workoutId={workout.id} variant="button" />
+                {workout.author?.trainer_id ? (
+                  <LikeContentButton
+                    trainerProfileId={workout.author.trainer_id}
+                    contentType="workout"
+                    contentId={workout.id}
+                    title={workout.title}
+                  />
+                ) : null}
+                <SaveWorkoutLoginHint />
               </>
             ) : null}
-            <SaveWorkoutButton workoutId={workout.id} variant="button" />
-            <SaveWorkoutLoginHint />
           </div>
+          {!isOwner && user && !hasPremiumAccess(user) ? (
+            <p className="mt-3 text-xs text-zinc-500">
+              Xem miễn phí. Ghi hiệp, sao chép và kế hoạch nhiều tuần cần{" "}
+              <Link href="/premium" className="text-[#ff8a90] hover:underline">
+                Premium
+              </Link>
+              .
+            </p>
+          ) : null}
           {actionError ? <p className="mt-3 text-sm text-[#ff8a90]">{actionError}</p> : null}
           <div className="mt-4 flex flex-wrap gap-4 text-sm text-zinc-500">
-            <span>{workout.exercise_count} exercises</span>
-            <span>{workout.total_sets} total sets</span>
+            <span>{workout.exercise_count} bài tập</span>
+            <span>{workout.total_sets} hiệp tổng</span>
+            {isOwner || views > 0 ? (
+              <span>
+                {views} lượt xem
+              </span>
+            ) : null}
             <span>
-              Viewing {index + 1} / {loaded.length || workout.items.length}
+              Đang xem {index + 1} / {loaded.length || workout.items.length}
             </span>
           </div>
           </div>
@@ -317,15 +460,15 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
-                        Exercise {index + 1} of {loaded.length}
+                        Bài tập {index + 1} / {loaded.length}
                       </p>
                       <h2 className="mt-1 font-display text-2xl tracking-wide text-white sm:text-3xl">
                         {item.exercise_name}
                       </h2>
                       <p className="mt-2 text-sm text-zinc-400">
-                        Prescription:{" "}
+                        Khối lượng:{" "}
                         <span className="font-semibold text-white">
-                          {item.sets} sets × {item.reps} reps
+                          {item.sets} hiệp × {item.reps} lần
                         </span>
                       </p>
                     </div>
@@ -334,7 +477,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                         href={`/exercises/${exercise.slug}`}
                         className="text-xs text-[#ff8a90] hover:text-white"
                       >
-                        Full guide →
+                        Hướng dẫn đầy đủ →
                       </Link>
                     ) : null}
                   </div>
@@ -362,33 +505,33 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                 <div className="space-y-6 px-5 py-5 sm:px-6">
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                      Movement demo
+                      Demo chuyển động
                     </h3>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       {video1 ? (
                         <PhaseDemo
                           src={video1}
                           alt={`${item.exercise_name} phase 1`}
-                          caption="Start position"
+                          caption="Tư thế bắt đầu"
                           poster={poster}
                         />
                       ) : fallbackImg ? (
-                        <PhaseDemo src={fallbackImg} alt={item.exercise_name} caption="Demonstration" />
+                        <PhaseDemo src={fallbackImg} alt={item.exercise_name} caption="Minh họa" />
                       ) : (
                         <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 text-sm text-zinc-600">
-                          No demo media
+                          Chưa có media demo
                         </div>
                       )}
                       {video2 ? (
                         <PhaseDemo
                           src={video2}
                           alt={`${item.exercise_name} phase 2`}
-                          caption="Mid / end position"
+                          caption="Tư thế giữa / kết thúc"
                           poster={poster}
                         />
                       ) : video1 ? (
                         <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 text-sm text-zinc-600">
-                          Single-phase demo
+                          Demo một pha
                         </div>
                       ) : null}
                     </div>
@@ -397,7 +540,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                   {steps.length > 0 ? (
                     <div>
                       <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                        How to perform
+                        Cách thực hiện
                       </h3>
                       <ol className="mt-3 space-y-2">
                         {steps.map((step, i) => (
@@ -422,23 +565,23 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                       disabled={loaded.length < 2}
                       className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35 disabled:opacity-40"
                     >
-                      ← Previous
+                      ← Trước
                     </button>
-                    <p className="text-[10px] uppercase tracking-wide text-zinc-600">← → keys</p>
+                    <p className="text-[10px] uppercase tracking-wide text-zinc-600">Phím ← →</p>
                     <button
                       type="button"
                       onClick={() => go(index + 1)}
                       disabled={loaded.length < 2}
                       className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d] disabled:opacity-40"
                     >
-                      Next exercise →
+                      Bài tiếp theo →
                     </button>
                   </div>
                 </div>
               </section>
             ) : (
               <p className="rounded-xl border border-white/8 bg-[#111] px-5 py-8 text-center text-sm text-zinc-500">
-                This workout has no exercises yet.
+                Buổi tập này chưa có bài tập.
               </p>
             )}
           </div>
@@ -446,10 +589,10 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
           <aside className="space-y-4 lg:sticky lg:top-24">
             <div className="rounded-2xl border border-white/10 bg-[#111] p-5">
               <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                Muscles for this move
+                Nhóm cơ cho động tác này
               </h3>
               <p className="mt-1 text-xs text-zinc-600">
-                Highlighted from the current exercise — not the whole workout.
+                Tô sáng theo bài tập hiện tại — không phải cả buổi.
               </p>
               <div className="mt-4">
                 <ExerciseMuscleMap highlights={regionHighlights} />
@@ -459,13 +602,13 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
             {roleGroups && (roleGroups.primary.length > 0 || roleGroups.secondary.length > 0) ? (
               <div className="rounded-2xl border border-white/10 bg-[#111] p-5">
                 <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                  Target muscles
+                  Nhóm cơ mục tiêu
                 </h3>
                 <div className="mt-3 space-y-3 text-sm">
                   {roleGroups.primary.length > 0 ? (
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#da1f27]">
-                        Primary
+                        Cơ chính
                       </p>
                       <ul className="mt-1 space-y-1 text-zinc-300">
                         {roleGroups.primary.map((m) => (
@@ -477,7 +620,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                   {roleGroups.secondary.length > 0 ? (
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#f59e0b]">
-                        Secondary
+                        Cơ phụ
                       </p>
                       <ul className="mt-1 space-y-1 text-zinc-300">
                         {roleGroups.secondary.map((m) => (
@@ -489,7 +632,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                   {roleGroups.tertiary.length > 0 ? (
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#fbbf24]">
-                        Tertiary
+                        Cơ hỗ trợ
                       </p>
                       <ul className="mt-1 space-y-1 text-zinc-300">
                         {roleGroups.tertiary.map((m) => (
@@ -507,7 +650,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
               </div>
             ) : (
               <div className="rounded-2xl border border-white/10 bg-[#111] p-5 text-sm text-zinc-600">
-                Muscle data unavailable for this exercise.
+                Chưa có dữ liệu nhóm cơ cho bài này.
               </div>
             )}
           </aside>

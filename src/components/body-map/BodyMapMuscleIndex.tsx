@@ -38,7 +38,7 @@ export default function BodyMapMuscleIndex({ muscles, onSelect, activeMuscleId }
   return (
     <div className="max-h-[280px] overflow-y-auto rounded-lg border border-white/8 bg-[#111] p-2">
       <p className="px-1 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
-        All muscles
+        Tất cả nhóm cơ
       </p>
       <div className="mt-2 space-y-3">
         {regionKeys.map((region) => {
@@ -46,7 +46,7 @@ export default function BodyMapMuscleIndex({ muscles, onSelect, activeMuscleId }
           if (!list.length) return null;
           const label =
             region === "other"
-              ? "Other"
+              ? "Khác"
               : bodyRegionMeta[region as BodyRegionId].label;
           return (
             <div key={region}>

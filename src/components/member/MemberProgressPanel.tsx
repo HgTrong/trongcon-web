@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { hasPremiumAccess } from "@/lib/user-utils";
 import PremiumLockedCard from "@/components/premium/PremiumLockedCard";
 import { useAuth } from "@/context/AuthProvider";
 import { friendlyApiMessage, isPremiumRequiredError } from "@/lib/api";
 import { fetchMemberStats, macroPct } from "@/lib/food-log-api";
 import type { MemberStats } from "@/lib/food-log-types";
-import { isPremium } from "@/lib/user-utils";
 
 type Props = {
   compact?: boolean;
@@ -15,7 +15,7 @@ type Props = {
 
 export default function MemberProgressPanel({ compact = false }: Props) {
   const { user } = useAuth();
-  const premium = isPremium(user);
+  const premium = hasPremiumAccess(user);
   const [stats, setStats] = useState<MemberStats | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
@@ -44,7 +44,7 @@ export default function MemberProgressPanel({ compact = false }: Props) {
           setError(null);
           return;
         }
-        setError(friendlyApiMessage(err, "Could not load progress"));
+        setError(friendlyApiMessage(err, "Không tải được tiến độ"));
       }
     }
     load();
@@ -57,8 +57,8 @@ export default function MemberProgressPanel({ compact = false }: Props) {
     return (
       <PremiumLockedCard
         compact={compact}
-        title="Track your progress"
-        description="Food-log streaks, daily calorie targets, and training history unlock with Premium."
+        title="Theo dõi tiến độ"
+        description="Streak nhật ký ăn, mục tiêu kcal mỗi ngày và lịch sử tập mở khóa với Premium."
       />
     );
   }
@@ -87,23 +87,23 @@ export default function MemberProgressPanel({ compact = false }: Props) {
     return (
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-white/8 bg-[#111]/80 px-5 py-4 backdrop-blur-sm">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">Food log streak</p>
+          <p className="text-xs uppercase tracking-wide text-zinc-500">Streak nhật ký</p>
           <p className="mt-1 font-display text-3xl text-white">{streak.current}</p>
           <p className="text-xs text-zinc-600">
-            {streak.logged_today ? "Logged today" : "Log today to keep it"} · best {streak.longest}
+            {streak.logged_today ? "Đã ghi hôm nay" : "Ghi hôm nay để giữ streak"} · kỷ lục {streak.longest}
           </p>
         </div>
         <div className="rounded-xl border border-white/8 bg-[#111]/80 px-5 py-4 backdrop-blur-sm">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">Today&apos;s calories</p>
+          <p className="text-xs uppercase tracking-wide text-zinc-500">Kcal hôm nay</p>
           <p className="mt-1 font-display text-3xl text-white">{Math.round(today.calories)}</p>
           <p className="text-xs text-zinc-600">
-            {caloriePct}% of {Math.round(today.goal_calories)} kcal goal
+            {caloriePct}% mục tiêu {Math.round(today.goal_calories)} kcal
           </p>
         </div>
         <div className="rounded-xl border border-white/8 bg-[#111]/80 px-5 py-4 backdrop-blur-sm">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">This week</p>
+          <p className="text-xs uppercase tracking-wide text-zinc-500">Tuần này</p>
           <p className="mt-1 font-display text-3xl text-white">{streak.days_this_week}/7</p>
-          <p className="text-xs text-zinc-600">days with food logged</p>
+          <p className="text-xs text-zinc-600">ngày đã ghi nhật ký ăn</p>
         </div>
       </div>
     );
@@ -113,24 +113,24 @@ export default function MemberProgressPanel({ compact = false }: Props) {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Current streak"
-          value={`${streak.current} day${streak.current === 1 ? "" : "s"}`}
-          hint={streak.logged_today ? "Nice — logged today" : "Log a meal to extend streak"}
+          label="Streak hiện tại"
+          value={`${streak.current} ngày`}
+          hint={streak.logged_today ? "Đã ghi hôm nay" : "Ghi một bữa để kéo dài streak"}
           accent
         />
-        <StatCard label="Best streak" value={`${streak.longest} days`} hint="Personal record" />
+        <StatCard label="Kỷ lục" value={`${streak.longest} ngày`} hint="Thành tích cá nhân" />
         <StatCard
-          label="This week"
+          label="Tuần này"
           value={`${streak.days_this_week} / 7`}
-          hint="Days with at least one entry"
+          hint="Ngày có ít nhất một mục"
         />
         <StatCard
-          label="Daily goal"
-          value={goalsSaved ? `${Math.round(goals.daily_calories)} kcal` : "Not set"}
+          label="Mục tiêu ngày"
+          value={goalsSaved ? `${Math.round(goals.daily_calories)} kcal` : "Chưa đặt"}
           hint={
             goalsSaved
               ? `${Math.round(goals.daily_protein_g)}g P · ${Math.round(goals.daily_carb_g)}g C · ${Math.round(goals.daily_fat_g)}g F`
-              : "Use TDEE calculator to set targets"
+              : "Dùng máy tính TDEE để đặt mục tiêu"
           }
         />
       </div>
@@ -138,11 +138,11 @@ export default function MemberProgressPanel({ compact = false }: Props) {
       <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#141414] to-[#111] p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Today</p>
-            <h3 className="mt-1 font-display text-2xl text-white">Nutrition progress</h3>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Hôm nay</p>
+            <h3 className="mt-1 font-display text-2xl text-white">Tiến độ dinh dưỡng</h3>
             <p className="mt-1 text-sm text-zinc-500">
               {Math.round(today.calories)} / {Math.round(today.goal_calories)} kcal ·{" "}
-              {Math.round(today.protein_g)} / {Math.round(today.goal_protein_g)}g protein
+              {Math.round(today.protein_g)} / {Math.round(today.goal_protein_g)}g đạm
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -150,14 +150,14 @@ export default function MemberProgressPanel({ compact = false }: Props) {
               href="/food-log"
               className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d]"
             >
-              {streak.logged_today ? "View food diary" : "Log a meal"}
+              {streak.logged_today ? "Xem nhật ký ăn" : "Ghi một bữa"}
             </Link>
             {!goalsSaved ? (
               <Link
                 href="/tools"
                 className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35"
               >
-                Set goals from TDEE
+                Đặt mục tiêu từ TDEE
               </Link>
             ) : null}
           </div>
@@ -165,7 +165,7 @@ export default function MemberProgressPanel({ compact = false }: Props) {
 
         <div className="mt-5">
           <div className="mb-2 flex justify-between text-xs text-zinc-500">
-            <span>Calories</span>
+            <span>Calo</span>
             <span>{caloriePct}%</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-white/8">

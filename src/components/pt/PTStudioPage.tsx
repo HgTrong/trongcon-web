@@ -3,17 +3,31 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import RequireAuth from "@/components/auth/RequireAuth";
-import MemberPageShell from "@/components/member/MemberPageShell";
 import { useAuth } from "@/context/AuthProvider";
 import {
   listMyWorkouts,
   listMyRoutines,
   updateMyWorkout,
   updateMyRoutine,
+  deleteMyWorkout,
+  deleteMyRoutine,
 } from "@/lib/train-api";
 import { listMyMealPlans, updateMyMealPlan } from "@/lib/ai-api";
+import {
+  createMyPTPackage,
+  deleteMyPTPackage,
+  fetchMyPTEarnings,
+  fetchMyPTPackagesStudio,
+  fetchSoldPTPackages,
+  updateMyPTPackage,
+  type EarningsSummary,
+  type PTPackage,
+  type UserPTPackage,
+} from "@/lib/gym-commerce-api";
+import PTSchedulePanel from "@/components/pt/PTSchedulePanel";
 import type { MyRoutine, MyWorkout } from "@/lib/train-types";
 import type { MealPlan } from "@/lib/catalog-types";
+import { displayName, isPTUser } from "@/lib/user-utils";
 
 function PublishToggle({
   published,
@@ -35,7 +49,7 @@ function PublishToggle({
           : "bg-white/5 text-zinc-400 hover:bg-white/10"
       }`}
     >
-      {busy ? "…" : published ? "Published" : "Publish"}
+      {busy ? "…" : published ? "Đã đăng" : "Đăng công khai"}
     </button>
   );
 }
@@ -43,49 +57,87 @@ function PublishToggle({
 function StudioRow({
   title,
   meta,
-  href,
+  editHref,
+  viewHref,
   imageUrl,
   published,
   busy,
   onToggle,
-  locked,
+  onDelete,
+  onEdit,
 }: {
   title: string;
   meta: string;
-  href: string;
+  editHref?: string;
+  viewHref?: string;
   imageUrl?: string | null;
   published: boolean;
   busy: boolean;
-  onToggle?: (next: boolean) => void;
-  /** Catalog items are always live — no toggle. */
-  locked?: boolean;
+  onToggle: (next: boolean) => void;
+  onDelete?: () => void;
+  onEdit?: () => void;
 }) {
+  const thumb = imageUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={imageUrl} alt="" className="h-full w-full object-cover" />
+  ) : (
+    <span className="flex h-full w-full items-center justify-center text-[10px] uppercase tracking-wide text-zinc-700">
+      Chưa có ảnh
+    </span>
+  );
+
   return (
     <div className="flex items-center gap-3 overflow-hidden rounded-xl border border-white/8 bg-[#141414]">
-      <Link href={href} className="relative h-[4.5rem] w-24 shrink-0 self-stretch bg-[#0c0c0c] sm:w-28">
-        {imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <span className="flex h-full w-full items-center justify-center text-[10px] uppercase tracking-wide text-zinc-700">
-            No image
-          </span>
-        )}
-      </Link>
-      <div className="min-w-0 flex-1 py-3 pr-1">
-        <Link href={href} className="block truncate font-semibold text-white hover:text-[#ff8a90]">
-          {title}
+      {editHref ? (
+        <Link href={editHref} className="relative h-[4.5rem] w-24 shrink-0 self-stretch bg-[#0c0c0c] sm:w-28">
+          {thumb}
         </Link>
+      ) : (
+        <div className="relative h-[4.5rem] w-24 shrink-0 self-stretch bg-[#0c0c0c] sm:w-28">{thumb}</div>
+      )}
+      <div className="min-w-0 flex-1 py-3 pr-1">
+        {editHref ? (
+          <Link href={editHref} className="block truncate font-semibold text-white hover:text-[#ff8a90]">
+            {title}
+          </Link>
+        ) : (
+          <p className="truncate font-semibold text-white">{title}</p>
+        )}
         <p className="mt-0.5 truncate text-xs text-zinc-600">{meta}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {onEdit ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onEdit}
+              className="text-[11px] font-semibold uppercase tracking-wide text-[#ff8a90] hover:text-white disabled:opacity-50"
+            >
+              Sửa
+            </button>
+          ) : editHref ? (
+            <Link href={editHref} className="text-[11px] font-semibold uppercase tracking-wide text-[#ff8a90] hover:text-white">
+              Sửa
+            </Link>
+          ) : null}
+          {viewHref ? (
+            <Link href={viewHref} className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 hover:text-white">
+              Xem công khai
+            </Link>
+          ) : null}
+          {onDelete ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onDelete}
+              className="text-[11px] font-semibold uppercase tracking-wide text-zinc-600 hover:text-[#ff8a90] disabled:opacity-50"
+            >
+              Xóa
+            </button>
+          ) : null}
+        </div>
       </div>
       <div className="shrink-0 pr-4">
-        {locked ? (
-          <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-            Live
-          </span>
-        ) : (
-          <PublishToggle published={published} busy={busy} onToggle={onToggle ?? (() => {})} />
-        )}
+        <PublishToggle published={published} busy={busy} onToggle={onToggle} />
       </div>
     </div>
   );
@@ -127,37 +179,106 @@ function StudioBody() {
   const [workouts, setWorkouts] = useState<MyWorkout[]>([]);
   const [routines, setRoutines] = useState<MyRoutine[]>([]);
   const [mealPlans, setMealPlans] = useState<MealPlan[]>([]);
+  const [packages, setPackages] = useState<PTPackage[]>([]);
+  const [sold, setSold] = useState<UserPTPackage[]>([]);
+  const [earnings, setEarnings] = useState<EarningsSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [pkgTitle, setPkgTitle] = useState("");
+  const [pkgSessions, setPkgSessions] = useState(8);
+  const [pkgPrice, setPkgPrice] = useState(1_500_000);
+  const [editingPkgId, setEditingPkgId] = useState<number | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
+    setError(null);
     Promise.all([
-      listMyWorkouts({ limit: 50 }).then((r) => setWorkouts(r.data)).catch(() => {}),
-      listMyRoutines({ limit: 50 }).then((r) => setRoutines(r.data)).catch(() => {}),
-      listMyMealPlans({ limit: 50 }).then((r) => setMealPlans(r.data)).catch(() => {}),
-    ]).finally(() => setLoading(false));
+      listMyWorkouts({ limit: 50 }),
+      listMyRoutines({ limit: 50 }),
+      listMyMealPlans({ limit: 50 }),
+      fetchMyPTPackagesStudio().catch(() => ({ data: [] as PTPackage[] })),
+      fetchSoldPTPackages({ status: "active", limit: 50 }).catch(() => ({ data: [] as UserPTPackage[] })),
+      fetchMyPTEarnings().catch(() => null),
+    ])
+      .then(([w, r, m, p, s, e]) => {
+        setWorkouts(w.data || []);
+        setRoutines(r.data || []);
+        setMealPlans(m.data || []);
+        setPackages(p.data || []);
+        setSold(s.data || []);
+        setEarnings(e);
+      })
+      .catch((err) => {
+        setWorkouts([]);
+        setRoutines([]);
+        setMealPlans([]);
+        setError(err instanceof Error ? err.message : "Không tải được nội dung studio");
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
 
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      fetchSoldPTPackages({ status: "active", limit: 50 })
+        .then((s) => setSold(s.data || []))
+        .catch(() => {});
+    }, 12000);
+    return () => window.clearInterval(t);
+  }, []);
+
   const toggleWorkout = useCallback(async (w: MyWorkout, next: boolean) => {
     setBusyId(`w-${w.id}`);
     try {
-      await updateMyWorkout(w.id, { is_public: next });
-      setWorkouts((prev) => prev.map((x) => (x.id === w.id ? { ...x, is_public: next } : x)));
+      const updated = await updateMyWorkout(w.id, { is_public: next });
+      setWorkouts((prev) => prev.map((x) => (x.id === w.id ? { ...x, ...updated } : x)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không cập nhật được buổi tập");
     } finally {
       setBusyId(null);
     }
   }, []);
+
+  const removeWorkout = useCallback(
+    async (w: MyWorkout) => {
+      if (!window.confirm(`Xóa “${w.title}”? Thao tác này không hoàn tác được.`)) return;
+      setBusyId(`w-${w.id}`);
+      try {
+        await deleteMyWorkout(w.id);
+        setWorkouts((prev) => prev.filter((x) => x.id !== w.id));
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Không xóa được buổi tập");
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [],
+  );
 
   const toggleRoutine = useCallback(async (r: MyRoutine, next: boolean) => {
     setBusyId(`r-${r.id}`);
     try {
       await updateMyRoutine(r.id, { is_public: next });
       setRoutines((prev) => prev.map((x) => (x.id === r.id ? { ...x, is_public: next } : x)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không cập nhật được giáo án");
+    } finally {
+      setBusyId(null);
+    }
+  }, []);
+
+  const removeRoutine = useCallback(async (r: MyRoutine) => {
+    if (!window.confirm(`Xóa “${r.title}”? Thao tác này không hoàn tác được.`)) return;
+    setBusyId(`r-${r.id}`);
+    try {
+      await deleteMyRoutine(r.id);
+      setRoutines((prev) => prev.filter((x) => x.id !== r.id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không xóa được giáo án");
     } finally {
       setBusyId(null);
     }
@@ -168,10 +289,87 @@ function StudioBody() {
     try {
       await updateMyMealPlan(m.id, { is_public: next });
       setMealPlans((prev) => prev.map((x) => (x.id === m.id ? { ...x, is_public: next } : x)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không cập nhật được thực đơn");
     } finally {
       setBusyId(null);
     }
   }, []);
+
+  const resetPackageForm = useCallback(() => {
+    setEditingPkgId(null);
+    setPkgTitle("");
+    setPkgSessions(8);
+    setPkgPrice(1_500_000);
+  }, []);
+
+  const startEditPackage = useCallback((p: PTPackage) => {
+    setEditingPkgId(p.id);
+    setPkgTitle(p.title);
+    setPkgSessions(p.session_count);
+    setPkgPrice(p.price);
+    setError(null);
+  }, []);
+
+  const createPackage = useCallback(async () => {
+    if (!pkgTitle.trim()) return;
+    setBusyId("pkg-new");
+    try {
+      if (editingPkgId) {
+        const updated = await updateMyPTPackage(editingPkgId, {
+          title: pkgTitle.trim(),
+          session_count: pkgSessions,
+          price: pkgPrice,
+        });
+        setPackages((prev) => prev.map((x) => (x.id === editingPkgId ? { ...x, ...updated.package } : x)));
+        resetPackageForm();
+      } else {
+        const res = await createMyPTPackage({
+          title: pkgTitle.trim(),
+          session_count: pkgSessions,
+          price: pkgPrice,
+          currency: "VND",
+          valid_days: 90,
+          is_public: true,
+        });
+        setPackages((prev) => [res.package, ...prev]);
+        resetPackageForm();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : editingPkgId ? "Không cập nhật được gói" : "Không tạo được gói");
+    } finally {
+      setBusyId(null);
+    }
+  }, [pkgTitle, pkgSessions, pkgPrice, editingPkgId, resetPackageForm]);
+
+  const togglePackage = useCallback(async (p: PTPackage, next: boolean) => {
+    setBusyId(`p-${p.id}`);
+    try {
+      const updated = await updateMyPTPackage(p.id, { is_public: next });
+      setPackages((prev) => prev.map((x) => (x.id === p.id ? updated.package : x)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không cập nhật được gói");
+    } finally {
+      setBusyId(null);
+    }
+  }, []);
+
+  const removePackage = useCallback(
+    async (p: PTPackage) => {
+      if (!window.confirm(`Xóa “${p.title}”?`)) return;
+      setBusyId(`p-${p.id}`);
+      try {
+        await deleteMyPTPackage(p.id);
+        setPackages((prev) => prev.filter((x) => x.id !== p.id));
+        if (editingPkgId === p.id) resetPackageForm();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Không xóa được gói");
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [editingPkgId, resetPackageForm],
+  );
 
   if (loading) {
     return (
@@ -184,64 +382,84 @@ function StudioBody() {
   }
 
   const publishedCount =
-    workouts.filter((w) => w.is_public || w.owner_user_id == null).length +
+    workouts.filter((w) => Boolean(w.is_public) || w.owner_user_id == null).length +
     routines.filter((r) => r.is_public).length +
     mealPlans.filter((m) => m.is_public).length;
 
   return (
     <>
+      {error ? (
+        <div className="mb-4 rounded-xl border border-[#da1f27]/30 bg-[#da1f27]/10 px-4 py-3 text-sm text-[#ff8a90]">
+          {error}{" "}
+          <button type="button" onClick={load} className="underline hover:text-white">
+            Thử lại
+          </button>
+        </div>
+      ) : null}
+
       <div className="rounded-xl border border-[#da1f27]/20 bg-[#da1f27]/8 px-5 py-4">
         <p className="text-sm text-zinc-300">
-          Publish your workouts, programs, and meal plans to the public catalog. Published content shows
-          your coach card and links back to your profile.
+          Bạn sở hữu nội dung này. Sửa bất cứ lúc nào, đăng lên catalog công khai để hội viên tìm thấy qua thẻ HLV,
+          và theo dõi lượt xem trên các buổi tập đã đăng.
         </p>
-        <p className="mt-1 text-xs text-zinc-500">{publishedCount} item(s) currently live.</p>
+        <p className="mt-1 text-xs text-zinc-500">
+          {publishedCount} mục đang hiển thị trên catalog.
+        </p>
       </div>
 
       <Section
-        title="Programs"
-        subtitle="Multi-day training programs"
-        action={{ href: "/train", label: "Build a program" }}
+        title="Giáo án"
+        subtitle="Kế hoạch nhiều ngày bạn quản lý"
+        action={{ href: "/train/routines/new", label: "Tạo giáo án" }}
       >
         {routines.length === 0 ? (
-          <p className="text-sm text-zinc-600">No programs yet.</p>
+          <p className="text-sm text-zinc-600">
+            Chưa có giáo án. Tạo một kế hoạch nhiều ngày và đăng dưới tên của bạn.
+          </p>
         ) : (
           routines.map((r) => (
             <StudioRow
               key={r.id}
               title={r.title}
-              meta={`${r.workout_count} workouts · ${r.exercise_count} exercises`}
-              href={`/routines/${r.id}`}
+              meta={`${r.workout_count} buổi tập · ${r.exercise_count} bài tập`}
+              editHref={`/train/routines/${r.id}`}
+              viewHref={r.is_public ? `/routines/${r.id}` : undefined}
               imageUrl={r.image_url}
               published={Boolean(r.is_public)}
               busy={busyId === `r-${r.id}`}
               onToggle={(next) => toggleRoutine(r, next)}
+              onDelete={() => void removeRoutine(r)}
             />
           ))
         )}
       </Section>
 
       <Section
-        title="Workouts"
-        subtitle="Single training sessions"
-        action={{ href: "/train", label: "Build a workout" }}
+        title="Buổi tập"
+        subtitle="Buổi tập bạn soạn — đăng catalog · sửa · xóa · lượt xem"
+        action={{ href: "/train/workouts/new", label: "Tạo buổi tập" }}
       >
         {workouts.length === 0 ? (
-          <p className="text-sm text-zinc-600">No workouts yet.</p>
+          <p className="text-sm text-zinc-600">
+            Chưa có buổi tập. Tạo tại đây, hoặc nhờ admin gắn{" "}
+            <span className="text-zinc-400">Người đăng</span> là tài khoản của bạn trên mẫu có sẵn.
+          </p>
         ) : (
           workouts.map((w) => {
-            const catalog = w.owner_user_id == null;
+            const live = Boolean(w.is_public) || w.owner_user_id == null;
+            const views = w.views ?? 0;
             return (
               <StudioRow
                 key={w.id}
                 title={w.title}
-                meta={`${w.exercise_count} exercises · ${w.total_sets} sets`}
-                href={`/workouts/${w.id}`}
+                meta={`${w.exercise_count} bài tập · ${w.total_sets} hiệp · ${views} lượt xem`}
+                editHref={`/train/workouts/${w.id}`}
+                viewHref={live ? `/workouts/${w.id}` : undefined}
                 imageUrl={w.image_url}
-                published={catalog || Boolean(w.is_public)}
-                locked={catalog}
+                published={live}
                 busy={busyId === `w-${w.id}`}
-                onToggle={catalog ? undefined : (next) => toggleWorkout(w, next)}
+                onToggle={(next) => toggleWorkout(w, next)}
+                onDelete={() => void removeWorkout(w)}
               />
             );
           })
@@ -249,19 +467,20 @@ function StudioBody() {
       </Section>
 
       <Section
-        title="Meal plans"
-        subtitle="Full-day nutrition plans"
-        action={{ href: "/coach", label: "Build a meal plan" }}
+        title="Thực đơn"
+        subtitle="Thực đơn dinh dưỡng bạn quản lý"
+        action={{ href: "/coach", label: "Tạo thực đơn" }}
       >
         {mealPlans.length === 0 ? (
-          <p className="text-sm text-zinc-600">No meal plans yet.</p>
+          <p className="text-sm text-zinc-600">Chưa có thực đơn.</p>
         ) : (
           mealPlans.map((m) => (
             <StudioRow
               key={m.id}
               title={m.title}
-              meta={`${m.meal_count} meals · ${Math.round(m.total_calories)} kcal`}
-              href={`/meal-plans/${m.id}`}
+              meta={`${m.meal_count} bữa · ${Math.round(m.total_calories)} kcal`}
+              editHref={`/coach/meal-plans/${m.id}`}
+              viewHref={m.is_public ? `/meal-plans/${m.id}` : undefined}
               published={Boolean(m.is_public)}
               busy={busyId === `m-${m.id}`}
               onToggle={(next) => toggleMealPlan(m, next)}
@@ -269,33 +488,241 @@ function StudioBody() {
           ))
         )}
       </Section>
+
+      <Section
+        title="Lịch nhận khách"
+        subtitle="Mở giờ làm việc → hệ thống tạo slot → học viên tự đặt. Có thể đóng slot, tạm ngừng nhận mới, hoặc tạm dừng toàn bộ."
+      >
+        <PTSchedulePanel />
+      </Section>
+
+      <Section title="Gói PT" subtitle="Gói buổi tập 1-1 — bạn tự đặt giá">
+        <div className="mb-3 flex flex-wrap items-end gap-2 rounded-xl border border-white/8 bg-[#141414] p-3">
+          <label className="text-xs text-zinc-500">
+            Tên gói
+            <input
+              value={pkgTitle}
+              onChange={(e) => setPkgTitle(e.target.value)}
+              className="mt-1 block w-40 rounded border border-white/10 bg-black/40 px-2 py-1.5 text-sm text-white"
+              placeholder="8 buổi sức mạnh"
+            />
+          </label>
+          <label className="text-xs text-zinc-500">
+            Số buổi
+            <input
+              type="number"
+              min={1}
+              value={pkgSessions}
+              onChange={(e) => setPkgSessions(Number(e.target.value) || 1)}
+              className="mt-1 block w-20 rounded border border-white/10 bg-black/40 px-2 py-1.5 text-sm text-white"
+            />
+          </label>
+          <label className="text-xs text-zinc-500">
+            Giá (VND)
+            <input
+              type="number"
+              min={0}
+              value={pkgPrice}
+              onChange={(e) => setPkgPrice(Number(e.target.value) || 0)}
+              className="mt-1 block w-32 rounded border border-white/10 bg-black/40 px-2 py-1.5 text-sm text-white"
+            />
+          </label>
+          <button
+            type="button"
+            disabled={busyId === "pkg-new"}
+            onClick={() => void createPackage()}
+            className="rounded-md bg-[#da1f27] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+          >
+            {editingPkgId ? "Lưu" : "Thêm gói"}
+          </button>
+          {editingPkgId ? (
+            <button
+              type="button"
+              disabled={busyId === "pkg-new"}
+              onClick={resetPackageForm}
+              className="rounded-md border border-white/12 px-3 py-2 text-xs font-semibold text-zinc-400 hover:text-white disabled:opacity-50"
+            >
+              Hủy
+            </button>
+          ) : null}
+        </div>
+        {packages.length === 0 ? (
+          <p className="text-sm text-zinc-600">Chưa có gói. Tạo gói để hội viên mua buổi tập 1-1.</p>
+        ) : (
+          packages.map((p) => (
+            <StudioRow
+              key={p.id}
+              title={p.title}
+              meta={`${p.session_count} buổi · ${Number(p.price || 0).toLocaleString("vi-VN")} ₫`}
+              published={Boolean(p.is_public)}
+              busy={busyId === `p-${p.id}`}
+              onToggle={(next) => void togglePackage(p, next)}
+              onEdit={() => startEditPackage(p)}
+              onDelete={() => void removePackage(p)}
+            />
+          ))
+        )}
+      </Section>
+
+      <Section
+        title="Học viên"
+        subtitle="Gói đã bán còn hiệu lực — chat, nhận lịch, hoàn thành buổi kèm bằng chứng"
+      >
+        {sold.length === 0 ? (
+          <p className="text-sm text-zinc-600">
+            Chưa có gói đã bán. Khi hội viên mua gói, họ sẽ hiện ở đây.
+          </p>
+        ) : (
+          sold.map((p) => {
+            const name = p.student_name || p.student_email || `Học viên #${p.user_id}`;
+            const unread = Number(p.unread_count || 0);
+            const pending = Number(p.pending_offers || 0);
+            const pct = p.session_total ? Math.min(100, (p.session_used / p.session_total) * 100) : 0;
+            const parts = name.trim().split(/\s+/).filter(Boolean);
+            const avatar =
+              parts.length >= 2
+                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                : name.slice(0, 2).toUpperCase();
+            return (
+              <Link
+                key={p.id}
+                href={`/packages/${p.id}${unread > 0 ? "#chat" : ""}`}
+                className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition ${
+                  unread > 0
+                    ? "border-[#da1f27]/40 bg-[#da1f27]/[0.06] hover:border-[#da1f27]/60"
+                    : "border-white/8 bg-[#141414] hover:border-[#da1f27]/40"
+                }`}
+              >
+                <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#da1f27]/20 text-xs font-semibold text-[#ff8a90]">
+                  {avatar}
+                  {unread > 0 ? (
+                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#da1f27] px-1 text-[10px] font-bold text-white">
+                      {unread > 99 ? "99+" : unread}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="truncate font-semibold text-white">{name}</p>
+                    {pending > 0 ? (
+                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-300">
+                        {pending} chờ xử lý
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-zinc-500">
+                    {p.package_title || "Gói PT"} · {p.session_used}/{p.session_total} buổi
+                  </p>
+                  {p.last_message ? (
+                    <p className={`mt-1 truncate text-xs ${unread > 0 ? "font-medium text-zinc-200" : "text-zinc-500"}`}>
+                      {p.last_message}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-zinc-600">Chưa có tin nhắn</p>
+                  )}
+                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full rounded-full bg-[#da1f27]" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+                <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[#ff8a90]">
+                  {unread > 0 ? "Trả lời" : "Mở"}
+                </span>
+              </Link>
+            );
+          })
+        )}
+      </Section>
+
+      <Section title="Thu nhập" subtitle="Phần chia của bạn từ gói PT đã bán (đối soát tại phòng tập)">
+        <div className="rounded-xl border border-white/8 bg-[#141414] px-5 py-4">
+          <p className="text-sm text-zinc-400">Tổng đã ghi nhận</p>
+          <p className="mt-1 font-display text-3xl text-white">
+            {(earnings?.total_pt_amount ?? 0).toLocaleString("vi-VN")}{" "}
+            <span className="text-sm text-zinc-500">{earnings?.currency || "VND"}</span>
+          </p>
+          {(earnings?.data?.length ?? 0) > 0 ? (
+            <ul className="mt-4 space-y-2 border-t border-white/8 pt-3">
+              {earnings!.data.slice(0, 8).map((row) => (
+                <li key={row.id} className="flex justify-between gap-3 text-xs text-zinc-500">
+                  <span>{new Date(row.created_at).toLocaleString("vi-VN")}</span>
+                  <span className="text-zinc-300">
+                    +{row.pt_amount.toLocaleString("vi-VN")} ({row.pt_percent}%)
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-xs text-zinc-600">Chưa có doanh số.</p>
+          )}
+        </div>
+      </Section>
     </>
   );
 }
 
 export default function PTStudioPage() {
   const { user } = useAuth();
-  const isPT = (user?.roles ?? []).includes("pt");
+  const isPT = isPTUser(user);
 
   return (
     <RequireAuth>
-      <MemberPageShell
-        title="PT STUDIO"
-        subtitle="Manage and publish coaching content for the TrongCon catalog."
-      >
+      <div className="relative overflow-hidden border-b border-[#da1f27]/20 bg-gradient-to-b from-[#da1f27]/10 to-transparent">
+        <div className="pointer-events-none absolute -right-16 top-0 h-48 w-48 rounded-full bg-[#da1f27]/15 blur-3xl" />
+        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#da1f27]">Khu vực HLV</p>
+              <h1 className="mt-2 font-display text-4xl tracking-wide text-white sm:text-5xl">
+                STUDIO PT
+              </h1>
+              <p className="mt-2 max-w-xl text-sm text-zinc-400">
+                {isPT
+                  ? `${user ? `Xin chào, ${displayName(user)} — ` : ""}tạo buổi tập & giáo án, rồi đăng lên catalog công khai dưới thẻ HLV của bạn.`
+                  : "Khu vực dành riêng cho huấn luyện viên của phòng tập."}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {isPT ? (
+                <>
+                  <Link
+                    href="/train/workouts/new"
+                    className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d]"
+                  >
+                    Buổi tập mới
+                  </Link>
+                  <Link
+                    href="/train/routines/new"
+                    className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/40"
+                  >
+                    Giáo án mới
+                  </Link>
+                </>
+              ) : null}
+              <Link href="/trainers" className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300">
+                Danh sách HLV
+              </Link>
+              <Link href="/" className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-500">
+                ← Trang chủ
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         {isPT ? (
           <StudioBody />
         ) : (
           <div className="rounded-xl border border-white/10 bg-white/[0.02] px-6 py-16 text-center">
             <p className="text-sm text-zinc-400">
-              PT Studio is available to gym trainers. Ask an admin to set up your trainer profile.
+              Studio PT dành cho HLV phòng tập. Liên hệ admin để tạo hồ sơ trainer.
             </p>
             <Link href="/member" className="mt-4 inline-block text-sm text-[#da1f27] hover:underline">
-              ← Back to member hub
+              ← Về khu vực hội viên
             </Link>
           </div>
         )}
-      </MemberPageShell>
+      </div>
     </RequireAuth>
   );
 }

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -121,7 +121,7 @@ function ArticlesContent() {
     } catch (err) {
       if (signal.aborted) return;
       if (err instanceof Error && err.name === "AbortError") return;
-      setError("Could not load articles.");
+      setError("Không tải được bài viết.");
       setArticles([]);
       setTotal(0);
     } finally {
@@ -147,16 +147,17 @@ function ArticlesContent() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const listTitle = searchQ
-    ? "SEARCH RESULTS"
+    ? "KẾT QUẢ TÌM KIẾM"
     : categoryId
-      ? categories.find((c) => c.id === categoryId)?.name?.toUpperCase() ?? "ARTICLES"
-      : "LATEST";
+      ? categories.find((c) => c.id === categoryId)?.name?.toUpperCase() ?? "BÀI VIẾT"
+      : "MỚI NHẤT";
 
   return (
     <MemberPageShell
       wide
-      title="ARTICLES"
-      subtitle="Training tips, nutrition, and gym know-how — curated by our team."
+      requireAuth={false}
+      title="BÀI VIẾT"
+      subtitle="Mẹo tập luyện, dinh dưỡng và kiến thức phòng gym — biên tập bởi đội ngũ TrongCon."
     >
       <div className="space-y-6">
         <div className="grid gap-4 lg:h-[380px] lg:grid-cols-[minmax(0,1fr)_220px]">
@@ -177,12 +178,12 @@ function ArticlesContent() {
                 type="search"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder="Search articles…"
+                placeholder="Tìm bài viết…"
                 className="w-full rounded-md border border-white/12 bg-[#111] px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-[#da1f27]/50 focus:outline-none sm:w-64"
               />
               {!loading ? (
                 <span className="text-xs text-zinc-500 sm:whitespace-nowrap">
-                  {total} article{total === 1 ? "" : "s"}
+                  {total} bài viết
                 </span>
               ) : null}
             </div>
@@ -193,9 +194,9 @@ function ArticlesContent() {
               {error}
             </p>
           ) : loading ? (
-            <p className="text-sm text-zinc-500">Loading articles…</p>
+            <p className="text-sm text-zinc-500">Đang tải bài viết…</p>
           ) : (
-            <ArticleCardGrid articles={articles} emptyMessage="No articles match your search." />
+            <ArticleCardGrid articles={articles} emptyMessage="Không có bài viết khớp tìm kiếm." />
           )}
 
           {totalPages > 1 ? (
@@ -206,10 +207,10 @@ function ArticlesContent() {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="rounded-md border border-white/12 px-3 py-1.5 text-sm text-zinc-300 disabled:opacity-40"
               >
-                Previous
+                Trước
               </button>
               <span className="text-xs text-zinc-500">
-                Page {page} / {totalPages}
+                Trang {page} / {totalPages}
               </span>
               <button
                 type="button"
@@ -217,7 +218,7 @@ function ArticlesContent() {
                 onClick={() => setPage((p) => p + 1)}
                 className="rounded-md border border-white/12 px-3 py-1.5 text-sm text-zinc-300 disabled:opacity-40"
               >
-                Next
+                Sau
               </button>
             </div>
           ) : null}
@@ -229,7 +230,7 @@ function ArticlesContent() {
 
 export default function ArticlesPage() {
   return (
-    <Suspense fallback={<p className="px-4 py-16 text-center text-zinc-500">Loading…</p>}>
+    <Suspense fallback={<p className="px-4 py-16 text-center text-zinc-500">Đang tải…</p>}>
       <ArticlesContent />
     </Suspense>
   );

@@ -32,14 +32,20 @@ type Props = {
 const PANEL_BG = "#E7ECEF";
 const MUSCLE_HOVER = "#fe5b7f";
 const OUTLINE_STROKE = "#484a68";
-const HALF_WIDTH = mapData.halfWidth;
-const HALF_HEIGHT = mapData.height;
-const HALF_ASPECT = HALF_WIDTH / HALF_HEIGHT;
+// The outline/muscle paths in musclewiki-map.json already draw the FULL body
+// silhouette (both left and right sides) at 0..width — `halfWidth` is just
+// metadata (width/2), not the drawing's real extent. Using it as the SVG
+// viewBox width clips off roughly the right half of every figure, which is
+// the "only shows half a body" bug.
+const BODY_WIDTH = mapData.width;
+const BODY_HEIGHT = mapData.height;
+const BODY_VIEWBOX = `0 0 ${BODY_WIDTH} ${BODY_HEIGHT}`;
+const BODY_ASPECT = BODY_WIDTH / BODY_HEIGHT;
 
 function halfPanelStyle() {
   return {
     height: "min(60vh, 520px)",
-    width: `calc(min(60vh, 520px) * ${HALF_ASPECT})`,
+    width: `calc(min(60vh, 520px) * ${BODY_ASPECT})`,
   } as const;
 }
 
@@ -219,7 +225,7 @@ export default function MuscleWikiBodyMap({
       <div className="flex flex-col items-center">
         <div style={panelStyle}>
           <BodyHalfMap
-            viewBox={mapData.front.viewBox}
+            viewBox={BODY_VIEWBOX}
             muscles={mapData.front.muscles as Record<string, string[]>}
             bodyOutline={mapData.front.bodyOutline as OutlineEl[]}
             layerKey="front"
@@ -232,14 +238,14 @@ export default function MuscleWikiBodyMap({
           />
         </div>
         <p className="pointer-events-none mt-2 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-[#484a68]/70">
-          Front
+          Mặt trước
         </p>
       </div>
 
       <div className="flex flex-col items-center">
         <div style={panelStyle}>
           <BodyHalfMap
-            viewBox={mapData.back.viewBox}
+            viewBox={BODY_VIEWBOX}
             muscles={mapData.back.muscles as Record<string, string[]>}
             bodyOutline={mapData.back.bodyOutline as OutlineEl[]}
             layerKey="back"
@@ -252,7 +258,7 @@ export default function MuscleWikiBodyMap({
           />
         </div>
         <p className="pointer-events-none mt-2 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-[#484a68]/70">
-          Back
+          Mặt sau
         </p>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import MyMealPlanDetailPage from "@/components/coach/MyMealPlanDetailPage";
 
-export const metadata = { title: "Meal plan" };
+export const metadata = { title: "Thực đơn" };
 
 type Props = { params: Promise<{ id: string }> };
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -9,7 +9,7 @@ const AUTO_PLAY_MS = 5000;
 const TRANSITION_MS = 700;
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-US", {
+  return new Date(value).toLocaleDateString("vi-VN", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -78,7 +78,7 @@ function FeaturedSlide({ article, active, reducedMotion, showNav, onPrev, onNext
                 onClick={onPrev}
                 tabIndex={active ? 0 : -1}
                 className="rounded-md bg-black/20 px-2 py-0.5 text-sm text-white transition hover:bg-black/35"
-                aria-label="Previous featured article"
+                aria-label="Bài nổi bật trước"
               >
                 ‹
               </button>
@@ -87,7 +87,7 @@ function FeaturedSlide({ article, active, reducedMotion, showNav, onPrev, onNext
                 onClick={onNext}
                 tabIndex={active ? 0 : -1}
                 className="rounded-md bg-black/20 px-2 py-0.5 text-sm text-white transition hover:bg-black/35"
-                aria-label="Next featured article"
+                aria-label="Bài nổi bật sau"
               >
                 ›
               </button>
@@ -102,7 +102,7 @@ function FeaturedSlide({ article, active, reducedMotion, showNav, onPrev, onNext
         className="relative block min-h-[200px] overflow-hidden bg-zinc-900 sm:min-h-0 sm:h-full"
       >
         <span className="absolute left-3 top-3 z-10 rounded-md bg-[#da1f27] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-[0_4px_16px_rgba(218,31,39,0.4)]">
-          Featured
+          Nổi bật
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -178,7 +178,7 @@ export default function FeaturedArticleSlider({ articles, className = "" }: Prop
       <section
         className={`flex h-full min-h-[280px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/12 bg-[#111] lg:min-h-0 ${className}`}
       >
-        <p className="px-6 text-center text-sm text-zinc-500">No featured articles yet.</p>
+        <p className="px-6 text-center text-sm text-zinc-500">Chưa có bài viết nổi bật.</p>
       </section>
     );
   }
@@ -223,7 +223,7 @@ export default function FeaturedArticleSlider({ articles, className = "" }: Prop
               className={`h-2 w-2 rounded-full transition-all duration-300 ${
                 i === index ? "scale-110 bg-[#da1f27] ring-2 ring-white/30" : "bg-white/40 hover:bg-white/60"
               }`}
-              aria-label={`Show featured article ${i + 1}`}
+              aria-label={`Xem bài nổi bật ${i + 1}`}
               aria-current={i === index ? "true" : undefined}
             />
           ))}

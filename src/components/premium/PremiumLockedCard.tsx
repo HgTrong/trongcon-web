@@ -9,8 +9,8 @@ type Props = {
 };
 
 export default function PremiumLockedCard({
-  title = "Premium feature",
-  description = "Unlock streaks, nutrition targets, and training history with Premium.",
+  title = "Tính năng Premium",
+  description = "Mở khóa streak, mục tiêu dinh dưỡng và lịch sử tập với Premium.",
   compact = false,
 }: Props) {
   return (
@@ -26,7 +26,7 @@ export default function PremiumLockedCard({
         href="/premium"
         className="mt-4 inline-flex rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d]"
       >
-        View plans
+        Xem gói
       </Link>
     </div>
   );

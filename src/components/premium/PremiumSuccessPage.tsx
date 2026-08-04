@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthProvider";
-import { capturePremium, confirmStripePremium } from "@/lib/subscription-api";
+import { confirmStripePremium, confirmVNPayPremium } from "@/lib/subscription-api";
 import RequireAuth from "@/components/auth/RequireAuth";
 
 function SuccessBody() {
@@ -16,17 +16,29 @@ function SuccessBody() {
   const doneKey = useRef("");
 
   const sessionId = params.get("session_id") || "";
-  const token = params.get("token") || params.get("order_id") || "";
-  const orderId = params.get("order_id") || "";
-  const paymentKey = sessionId || token || orderId;
+  const queryString = params.toString();
+
+  const vnpParams = useMemo(() => {
+    const out: Record<string, string> = {};
+    let hasTxn = false;
+    const sp = new URLSearchParams(queryString);
+    sp.forEach((value, key) => {
+      if (key.startsWith("vnp_")) {
+        out[key] = value;
+        if (key === "vnp_TxnRef") hasTxn = true;
+      }
+    });
+    return hasTxn ? out : null;
+  }, [queryString]);
+
+  const paymentKey = sessionId || vnpParams?.vnp_TxnRef || "";
 
   useEffect(() => {
     if (!paymentKey) {
       setStatus("err");
-      setMessage("Missing payment reference (session_id or PayPal token).");
+      setMessage("Missing payment reference (VNPay return or Stripe session_id).");
       return;
     }
-    // Already finished this payment on this page load
     if (doneKey.current === paymentKey) return;
 
     let cancelled = false;
@@ -36,9 +48,11 @@ function SuccessBody() {
         if (sessionId) {
           setMessage("Confirming Stripe payment…");
           await confirmStripePremium(sessionId);
+        } else if (vnpParams) {
+          setMessage("Confirming VNPay payment…");
+          await confirmVNPayPremium(vnpParams);
         } else {
-          setMessage("Confirming PayPal payment…");
-          await capturePremium(token || orderId, orderId || undefined);
+          throw new Error("Unsupported payment return");
         }
         await refreshProfile();
         if (cancelled) return;
@@ -51,14 +65,14 @@ function SuccessBody() {
       } catch (e) {
         if (cancelled) return;
         setStatus("err");
-        setMessage(e instanceof Error ? e.message : "Capture failed");
+        setMessage(e instanceof Error ? e.message : "Confirm failed");
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [paymentKey, sessionId, token, orderId, refreshProfile, router]);
+  }, [paymentKey, sessionId, vnpParams, refreshProfile, router]);
 
   return (
     <div className="mx-auto max-w-lg px-4 py-20 text-center">

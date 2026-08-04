@@ -10,13 +10,16 @@ import {
   AuthSubmit,
 } from "@/components/auth/AuthForm";
 import { useAuth } from "@/context/AuthProvider";
-import { ApiError } from "@/lib/api";
+import { friendlyApiMessage } from "@/lib/api";
+import { homePathForUser, isPTUser } from "@/lib/user-utils";
+import type { User } from "@/lib/auth-types";
 
-function safeNextPath(next: string | null) {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) {
-    return "/member";
-  }
-  return next;
+function resolveNext(raw: string | null, user: User | null) {
+  const home = homePathForUser(user);
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return home;
+  // Default member hub is wrong for PTs
+  if (raw === "/member" && isPTUser(user)) return home;
+  return raw;
 }
 
 export default function LoginForm() {
@@ -29,23 +32,23 @@ export default function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const next = safeNextPath(searchParams.get("next"));
+  const rawNext = searchParams.get("next");
 
   useEffect(() => {
     if (!authLoading && user) {
-      router.replace(next);
+      router.replace(resolveNext(rawNext, user));
     }
-  }, [authLoading, user, router, next]);
+  }, [authLoading, user, router, rawNext]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
-      await login({ email: email.trim(), password });
-      router.push(next);
+      const session = await login({ email: email.trim(), password });
+      router.push(resolveNext(rawNext, session.user));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Sign in failed. Please try again.");
+      setError(friendlyApiMessage(err, "Đăng nhập thất bại. Vui lòng thử lại."));
     } finally {
       setSubmitting(false);
     }
@@ -54,18 +57,18 @@ export default function LoginForm() {
   if (authLoading) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center text-sm text-zinc-500">
-        Loading…
+        Đang tải…
       </div>
     );
   }
 
   return (
     <AuthShell
-      title="SIGN IN"
-      subtitle="Access the member lookup area — exercises, programs, and nutrition tools."
+      title="ĐĂNG NHẬP"
+      subtitle="Hội viên mở khóa công cụ tra cứu. HLV vào Studio PT sau khi đăng nhập."
       footer={
         <>
-          New here? <AuthLink href="/signup">Create an account</AuthLink>
+          Chưa có tài khoản? <AuthLink href="/signup">Đăng ký</AuthLink>
         </>
       }
     >
@@ -77,21 +80,24 @@ export default function LoginForm() {
           type="email"
           value={email}
           onChange={setEmail}
-          placeholder="you@example.com"
+          placeholder="ban@email.com"
           autoComplete="email"
           required
         />
         <AuthField
           id="password"
-          label="Password"
+          label="Mật khẩu"
           type="password"
           value={password}
           onChange={setPassword}
-          placeholder="Your password"
+          placeholder="Mật khẩu của bạn"
           autoComplete="current-password"
           required
         />
-        <AuthSubmit label="Sign in" loading={submitting} />
+        <div className="-mt-1 text-right">
+          <AuthLink href="/forgot-password">Quên mật khẩu?</AuthLink>
+        </div>
+        <AuthSubmit label="Đăng nhập" loading={submitting} />
       </form>
     </AuthShell>
   );

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthProvider";
-import { mainNav, memberTopNav, type MemberTopNavEntry, type NavLink } from "@/lib/site";
-import { displayName } from "@/lib/user-utils";
+import { mainNav, memberTopNav, ptTopNav, type MemberTopNavEntry, type NavLink } from "@/lib/site";
+import { displayName, homePathForUser, isPTUser } from "@/lib/user-utils";
 import UserAvatar from "@/components/profile/UserAvatar";
 
 function pathActive(pathname: string, href: string) {
@@ -156,12 +156,13 @@ function MobileNavGroup({
   );
 }
 
-function renderMemberNav(
+function renderAppNav(
   pathname: string,
+  nav: MemberTopNavEntry[],
   mode: "desktop" | "mobile",
   onNavigate?: () => void,
 ) {
-  return memberTopNav.map((entry: MemberTopNavEntry) => {
+  return nav.map((entry: MemberTopNavEntry) => {
     if (entry.type === "link") {
       return (
         <NavLinkButton
@@ -213,6 +214,10 @@ function isMemberPath(pathname: string) {
     pathname.startsWith("/my") ||
     pathname.startsWith("/coach") ||
     pathname.startsWith("/trainers") ||
+    pathname.startsWith("/tim-phong-tap") ||
+    pathname.startsWith("/membership") ||
+    pathname.startsWith("/classes") ||
+    pathname.startsWith("/packages") ||
     pathname.startsWith("/pt")
   );
 }
@@ -224,7 +229,9 @@ export default function SiteHeader() {
 
   const isAuthPage = pathname === "/login" || pathname === "/signup";
   const inMemberArea = isMemberPath(pathname);
-  const isPT = (user?.roles ?? []).includes("pt");
+  const isPT = isPTUser(user);
+  const appHome = homePathForUser(user);
+  const appNav = isPT ? ptTopNav : memberTopNav;
 
   return (
     <header
@@ -236,22 +243,33 @@ export default function SiteHeader() {
     >
       {user && inMemberArea ? (
         <div className="border-b border-[#da1f27]/15 bg-[#da1f27]/8">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-1.5 text-[11px] sm:px-6">
-            <Link href="/member" className="font-medium text-[#ff8a90] hover:text-white">
-              Member hub
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 text-[11px] sm:px-6">
+            <Link href={appHome} className="font-medium text-[#ff8a90] hover:text-white">
+              {isPT ? "Studio PT" : "Hub hội viên"}
             </Link>
-            <Link
-              href="/"
-              className="text-zinc-500 transition hover:text-zinc-300"
-            >
-              Gym website →
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link href="/tim-phong-tap" className="text-zinc-400 transition hover:text-white">
+                Tìm CLB
+              </Link>
+              <span className="text-zinc-700" aria-hidden>
+                ·
+              </span>
+              <Link href="/cong-cu" className="text-zinc-400 transition hover:text-white">
+                Công cụ số
+              </Link>
+              <span className="text-zinc-700" aria-hidden>
+                ·
+              </span>
+              <Link href="/" className="text-zinc-500 transition hover:text-zinc-300">
+                Trang gym
+              </Link>
+            </div>
           </div>
         </div>
       ) : null}
 
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href={user ? "/member" : "/"} className="flex shrink-0 items-center gap-3">
+        <Link href={user ? appHome : "/"} className="flex shrink-0 items-center gap-3">
           <Image
             src="/logo-trongcon.png"
             alt="TrongCon"
@@ -263,24 +281,14 @@ export default function SiteHeader() {
           <div className="hidden sm:block">
             <p className="font-display text-lg leading-none tracking-widest text-white">TRONGCON</p>
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#da1f27]">
-              {user ? "Member area" : "Gym & Training"}
+              {user ? (isPT ? "Khu vực PT" : "Khu vực HV") : "Gym & Training"}
             </p>
           </div>
         </Link>
 
         <nav className="hidden items-center gap-0.5 lg:flex">
           {user
-            ? [
-                ...renderMemberNav(pathname, "desktop"),
-                isPT ? (
-                  <NavLinkButton
-                    key="pt-studio"
-                    href="/pt"
-                    label="PT Studio"
-                    active={pathActive(pathname, "/pt")}
-                  />
-                ) : null,
-              ]
+            ? renderAppNav(pathname, appNav, "desktop")
             : mainNav.map((item) => (
                 <NavLinkButton
                   key={item.href}
@@ -308,7 +316,7 @@ export default function SiteHeader() {
                 onClick={logout}
                 className="hidden rounded-md border border-white/12 px-3 py-2 text-sm font-medium text-zinc-300 transition hover:border-[#da1f27]/40 hover:text-white sm:inline-flex"
               >
-                Sign out
+                Đăng xuất
               </button>
             </>
           ) : (
@@ -318,14 +326,20 @@ export default function SiteHeader() {
                   href="/login"
                   className="hidden rounded-md border border-white/12 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:border-[#da1f27]/40 hover:text-white sm:inline-flex"
                 >
-                  Sign in
+                  Đăng nhập
                 </Link>
               ) : null}
               <Link
                 href="/signup"
+                className="hidden rounded-md border border-white/12 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:border-[#da1f27]/40 hover:text-white lg:inline-flex"
+              >
+                Tham gia
+              </Link>
+              <Link
+                href="/premium"
                 className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_20px_rgba(218,31,39,0.35)] transition hover:bg-[#e8353d]"
               >
-                Free trial
+                Premium 7 ngày
               </Link>
             </>
           )}
@@ -350,18 +364,7 @@ export default function SiteHeader() {
         <div className="border-t border-white/8 bg-[#111] px-4 py-3 lg:hidden">
           <nav className="flex flex-col gap-1">
             {user
-              ? [
-                  ...renderMemberNav(pathname, "mobile", () => setOpen(false)),
-                  isPT ? (
-                    <NavLinkButton
-                      key="pt-studio"
-                      href="/pt"
-                      label="PT Studio"
-                      active={pathActive(pathname, "/pt")}
-                      onClick={() => setOpen(false)}
-                    />
-                  ) : null,
-                ]
+              ? renderAppNav(pathname, appNav, "mobile", () => setOpen(false))
               : mainNav.map((item) => (
                   <NavLinkButton
                     key={item.href}
@@ -378,7 +381,7 @@ export default function SiteHeader() {
                   onClick={() => setOpen(false)}
                   className="mt-2 rounded-md border border-white/12 px-3 py-2 text-center text-sm text-zinc-300"
                 >
-                  Profile
+                  Hồ sơ
                 </Link>
                 <button
                   type="button"
@@ -388,17 +391,26 @@ export default function SiteHeader() {
                   }}
                   className="rounded-md border border-white/12 px-3 py-2 text-center text-sm text-zinc-300"
                 >
-                  Sign out
+                  Đăng xuất
                 </button>
               </>
             ) : (
-              <Link
-                href="/login"
-                onClick={() => setOpen(false)}
-                className="mt-2 rounded-md border border-white/12 px-3 py-2 text-center text-sm text-zinc-300"
-              >
-                Sign in
-              </Link>
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 rounded-md border border-white/12 px-3 py-2 text-center text-sm text-zinc-300"
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  href="/premium"
+                  onClick={() => setOpen(false)}
+                  className="rounded-md bg-[#da1f27] px-3 py-2 text-center text-sm font-semibold text-white"
+                >
+                  Premium 7 ngày
+                </Link>
+              </>
             )}
           </nav>
         </div>

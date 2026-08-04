@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -9,9 +9,11 @@ import { useAuth } from "@/context/AuthProvider";
 import { fetchArticleBySlug, fetchArticles, type ArticleDetail, type ArticleListItem } from "@/lib/articles-api";
 import { youtubeEmbedUrl } from "@/lib/exercise-utils";
 import { isVideoUrl } from "@/lib/media-utils";
+import { savePTAttribution } from "@/lib/pt-attribution";
+import LikeContentButton from "@/components/common/LikeContentButton";
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-US", {
+  return new Date(value).toLocaleDateString("vi-VN", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -42,8 +44,18 @@ export default function ArticleDetailPage({ slug }: Props) {
     setError(null);
     setRelated([]);
     fetchArticleBySlug(slug)
-      .then(setArticle)
-      .catch(() => setError("Article not found."))
+      .then((a) => {
+        setArticle(a);
+        if (a.author?.trainer_id) {
+          savePTAttribution({
+            trainer_profile_id: a.author.trainer_id,
+            content_type: "article",
+            content_id: a.id,
+            title: a.title,
+          });
+        }
+      })
+      .catch(() => setError("Không tìm thấy bài viết."))
       .finally(() => setLoading(false));
   }, [slug]);
 
@@ -70,18 +82,18 @@ export default function ArticleDetailPage({ slug }: Props) {
 
   if (loading) {
     return (
-      <MemberPageShell title="ARTICLE" subtitle="Loading…">
-        <p className="text-sm text-zinc-500">Loading article…</p>
+      <MemberPageShell requireAuth={false} title="BÀI VIẾT" subtitle="Đang tải…">
+        <p className="text-sm text-zinc-500">Đang tải bài viết…</p>
       </MemberPageShell>
     );
   }
 
   if (error || !article) {
     return (
-      <MemberPageShell title="ARTICLE" subtitle="Not found">
+      <MemberPageShell requireAuth={false} title="BÀI VIẾT" subtitle="Không tìm thấy">
         <p className="text-sm text-red-300">{error}</p>
         <Link href="/articles" className="mt-4 inline-block text-sm text-[#da1f27] hover:underline">
-          ← Back to articles
+          ← Về danh sách bài viết
         </Link>
       </MemberPageShell>
     );
@@ -93,13 +105,13 @@ export default function ArticleDetailPage({ slug }: Props) {
   const directVideo = videoUrl && isVideoUrl(videoUrl);
 
   return (
-    <MemberPageShell wide title={article.title} subtitle={article.subtitle || article.category_name}>
+    <MemberPageShell wide requireAuth={false} title={article.title} subtitle={article.subtitle || article.category_name}>
       <div className="mx-auto max-w-3xl">
         <Link
           href="/articles"
           className="text-xs font-medium uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]"
         >
-          ← All articles
+          ← Tất cả bài viết
         </Link>
 
         <article className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#111]">
@@ -120,10 +132,47 @@ export default function ArticleDetailPage({ slug }: Props) {
               {article.author_name || article.user_email ? (
                 <>
                   <span aria-hidden>·</span>
-                  <span className="inline-flex items-center gap-2 text-zinc-400">
-                    <ArticleAuthorAvatar article={article} size="sm" className="!rounded-full" />
-                    <span>{article.author_name || article.user_email?.split("@")[0]}</span>
+                  {article.author?.trainer_id ? (
+                    <Link
+                      href={`/trainers/${article.author.trainer_id}`}
+                      onClick={() =>
+                        savePTAttribution({
+                          trainer_profile_id: article.author!.trainer_id,
+                          content_type: "article",
+                          content_id: article.id,
+                          title: article.title,
+                        })
+                      }
+                      className="inline-flex items-center gap-2 text-zinc-400 hover:text-[#ff8a90]"
+                    >
+                      <ArticleAuthorAvatar article={article} size="sm" className="!rounded-full" />
+                      <span>{article.author_name || article.user_email?.split("@")[0]}</span>
+                    </Link>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 text-zinc-400">
+                      <ArticleAuthorAvatar article={article} size="sm" className="!rounded-full" />
+                      <span>{article.author_name || article.user_email?.split("@")[0]}</span>
+                    </span>
+                  )}
+                </>
+              ) : null}
+              {(article.views ?? 0) > 0 ? (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>
+                    {article.views} lượt xem
                   </span>
+                </>
+              ) : null}
+              {article.author?.trainer_id ? (
+                <>
+                  <span aria-hidden>·</span>
+                  <LikeContentButton
+                    trainerProfileId={article.author.trainer_id}
+                    contentType="article"
+                    contentId={article.id}
+                    title={article.title}
+                  />
                 </>
               ) : null}
             </div>
@@ -169,9 +218,9 @@ export default function ArticleDetailPage({ slug }: Props) {
 
       {related.length > 0 ? (
         <section className="mx-auto mt-12 max-w-5xl">
-          <h2 className="font-display text-2xl tracking-wide text-white">RELATED ARTICLES</h2>
+          <h2 className="font-display text-2xl tracking-wide text-white">BÀI VIẾT LIÊN QUAN</h2>
           {article.category_name ? (
-            <p className="mt-1 text-sm text-zinc-500">More in {article.category_name}</p>
+            <p className="mt-1 text-sm text-zinc-500">Thêm trong {article.category_name}</p>
           ) : null}
           <div className="mt-5">
             <ArticleCardGrid articles={related} gridClassName="sm:grid-cols-2 lg:grid-cols-3" />
@@ -186,7 +235,7 @@ export default function ArticleDetailPage({ slug }: Props) {
           className="inline-flex items-center gap-2 rounded-md border border-white/12 bg-[#111] px-5 py-2.5 text-sm font-medium text-zinc-300 transition hover:border-[#da1f27]/40 hover:text-white"
         >
           <span aria-hidden>↑</span>
-          Back to top
+          Về đầu trang
         </button>
       </div>
     </MemberPageShell>

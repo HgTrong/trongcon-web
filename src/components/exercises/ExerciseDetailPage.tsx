@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ExerciseMedia, { exercisePoster } from "@/components/exercises/ExerciseMedia";
 import ExerciseMuscleMap from "@/components/exercises/ExerciseMuscleMap";
-import RequireAuth from "@/components/auth/RequireAuth";
 import { DifficultyBadge } from "@/components/member/UtilityCard";
 import { exerciseImage, fetchExerciseBySlug, fetchMuscles, trackExerciseView } from "@/lib/catalog-api";
 import type { Exercise, Muscle } from "@/lib/catalog-types";
@@ -78,7 +77,7 @@ export default function ExerciseDetailPage() {
         }
       })
       .catch(() => {
-        if (!cancelled) setError("Exercise not found.");
+        if (!cancelled) setError("Không tìm thấy bài tập.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -107,38 +106,33 @@ export default function ExerciseDetailPage() {
 
   if (loading) {
     return (
-      <RequireAuth>
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <div className="h-8 w-48 animate-pulse rounded bg-white/5" />
-          <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_300px]">
-            <div className="h-96 animate-pulse rounded-xl bg-white/5" />
-            <div className="h-96 animate-pulse rounded-xl bg-white/5" />
-          </div>
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="h-8 w-48 animate-pulse rounded bg-white/5" />
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_300px]">
+          <div className="h-96 animate-pulse rounded-xl bg-white/5" />
+          <div className="h-96 animate-pulse rounded-xl bg-white/5" />
         </div>
-      </RequireAuth>
+      </div>
     );
   }
 
   if (error || !exercise) {
     return (
-      <RequireAuth>
-        <div className="mx-auto max-w-lg px-4 py-20 text-center sm:px-6">
-          <p className="text-zinc-400">{error ?? "Not found"}</p>
-          <Link href="/exercises" className="mt-4 inline-block text-[#da1f27] hover:underline">
-            ← Back to library
-          </Link>
-        </div>
-      </RequireAuth>
+      <div className="mx-auto max-w-lg px-4 py-20 text-center sm:px-6">
+        <p className="text-zinc-400">{error ?? "Không tìm thấy bài tập"}</p>
+        <Link href="/exercises" className="mt-4 inline-block text-[#da1f27] hover:underline">
+          ← Về thư viện
+        </Link>
+      </div>
     );
   }
 
   return (
-    <RequireAuth>
       <article className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         {/* Breadcrumb */}
         <nav className="text-xs text-zinc-600">
           <Link href="/exercises" className="hover:text-[#da1f27]">
-            Exercise library
+            Thư viện bài tập
           </Link>
           <span className="mx-2">/</span>
           <span className="text-zinc-400">{exercise.name}</span>
@@ -172,37 +166,37 @@ export default function ExerciseDetailPage() {
             {/* Quick start */}
             <section>
               <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
-                Quick start
+                Bắt đầu nhanh
               </h2>
               <p className="mt-1 text-sm text-zinc-500">
-                Follow the movement phases, then read the numbered steps below.
+                Xem các pha chuyển động, sau đó đọc các bước được đánh số bên dưới.
               </p>
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {video1 ? (
                   <PhaseDemo
                     src={video1}
-                    alt={`${exercise.name} phase 1`}
-                    caption="Start position"
+                    alt={`${exercise.name} pha 1`}
+                    caption="Tư thế bắt đầu"
                     poster={poster}
                   />
                 ) : fallbackImg ? (
-                  <PhaseDemo src={fallbackImg} alt={exercise.name} caption="Demonstration" />
+                  <PhaseDemo src={fallbackImg} alt={exercise.name} caption="Minh họa" />
                 ) : (
                   <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#111] text-sm text-zinc-600">
-                    No demo media
+                    Chưa có media demo
                   </div>
                 )}
                 {video2 ? (
                   <PhaseDemo
                     src={video2}
-                    alt={`${exercise.name} phase 2`}
-                    caption="Mid / end position"
+                    alt={`${exercise.name} pha 2`}
+                    caption="Tư thế giữa / kết thúc"
                     poster={poster}
                   />
                 ) : video1 ? (
                   <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#111] text-sm text-zinc-600">
-                    Single-phase demo
+                    Demo một pha
                   </div>
                 ) : null}
               </div>
@@ -230,7 +224,7 @@ export default function ExerciseDetailPage() {
             {embedUrl ? (
               <section>
                 <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
-                  Video guide
+                  Video hướng dẫn
                 </h2>
                 <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-black">
                   <div className="relative aspect-video">
@@ -250,7 +244,7 @@ export default function ExerciseDetailPage() {
             {exercise.content ? (
               <section>
                 <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
-                  Detailed guide
+                  Hướng dẫn chi tiết
                 </h2>
                 <div
                   className="prose prose-invert mt-4 max-w-none text-sm leading-relaxed text-zinc-300 prose-headings:font-display prose-headings:tracking-wide prose-headings:text-white prose-h2:text-xl prose-h3:text-lg prose-p:my-3 prose-li:my-1 prose-strong:text-zinc-100"
@@ -263,7 +257,7 @@ export default function ExerciseDetailPage() {
             {exercise.muscles?.length ? (
               <section>
                 <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
-                  Muscles worked
+                  Nhóm cơ tác động
                 </h2>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {exercise.muscles.map((m) => (
@@ -287,7 +281,7 @@ export default function ExerciseDetailPage() {
           <aside className="space-y-5 lg:sticky lg:top-24">
             <div className="rounded-xl border border-white/10 bg-[#111] p-5">
               <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                Muscle map
+                Bản đồ cơ
               </h2>
               <div className="mt-4">
                 <ExerciseMuscleMap highlights={regionHighlights} />
@@ -296,27 +290,27 @@ export default function ExerciseDetailPage() {
 
             <div className="rounded-xl border border-white/10 bg-[#111] p-5">
               <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                Exercise data
+                Thông số bài tập
               </h2>
               <dl className="mt-3">
-                <MetaRow k="Difficulty" v={label(difficultyLabels, exercise.difficulty)} />
-                <MetaRow k="Force" v={label(forceLabels, exercise.force)} />
-                <MetaRow k="Equipment" v={exercise.equipment_name || "Bodyweight"} />
-                <MetaRow k="Mechanic" v={label(mechanicLabels, exercise.mechanic)} />
-                <MetaRow k="Grip" v={label(gripLabels, exercise.grips)} />
+                <MetaRow k="Độ khó" v={label(difficultyLabels, exercise.difficulty)} />
+                <MetaRow k="Lực" v={label(forceLabels, exercise.force)} />
+                <MetaRow k="Dụng cụ" v={exercise.equipment_name || "Tự trọng"} />
+                <MetaRow k="Cơ chế" v={label(mechanicLabels, exercise.mechanic)} />
+                <MetaRow k="Kiểu cầm" v={label(gripLabels, exercise.grips)} />
               </dl>
             </div>
 
             {roleGroups && (roleGroups.primary.length > 0 || roleGroups.secondary.length > 0) ? (
               <div className="rounded-xl border border-white/10 bg-[#111] p-5">
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                  Target muscles
+                  Nhóm cơ mục tiêu
                 </h2>
                 <div className="mt-3 space-y-3 text-sm">
                   {roleGroups.primary.length > 0 ? (
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#da1f27]">
-                        Primary
+                        Cơ chính
                       </p>
                       <p className="mt-1 text-zinc-300">
                         {roleGroups.primary.map((m) => m.muscle_name).join(", ")}
@@ -326,7 +320,7 @@ export default function ExerciseDetailPage() {
                   {roleGroups.secondary.length > 0 ? (
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#f59e0b]">
-                        Secondary
+                        Cơ phụ
                       </p>
                       <p className="mt-1 text-zinc-400">
                         {roleGroups.secondary.map((m) => m.muscle_name).join(", ")}
@@ -336,7 +330,7 @@ export default function ExerciseDetailPage() {
                   {roleGroups.tertiary.length > 0 ? (
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#fbbf24]">
-                        Tertiary
+                        Cơ hỗ trợ
                       </p>
                       <p className="mt-1 text-zinc-500">
                         {roleGroups.tertiary.map((m) => m.muscle_name).join(", ")}
@@ -351,11 +345,10 @@ export default function ExerciseDetailPage() {
               href="/exercises"
               className="block rounded-lg border border-white/12 py-2.5 text-center text-sm font-medium text-zinc-400 transition hover:border-[#da1f27]/35 hover:text-white"
             >
-              ← Browse more exercises
+              ← Xem thêm bài tập
             </Link>
           </aside>
         </div>
       </article>
-    </RequireAuth>
   );
 }

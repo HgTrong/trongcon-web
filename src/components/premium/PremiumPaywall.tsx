@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function PremiumPaywall({
   title = "Premium required",
-  description = "Upgrade to unlock this content — AI coach, workout details, programs, and more.",
+  description = "Browse the catalog free. Upgrade to log sets, clone workouts, AI coach, and food diary.",
 }: {
   title?: string;
   description?: string;

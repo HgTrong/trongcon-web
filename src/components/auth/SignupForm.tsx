@@ -11,13 +11,13 @@ import {
   AuthSubmit,
 } from "@/components/auth/AuthForm";
 import { useAuth } from "@/context/AuthProvider";
-import { ApiError } from "@/lib/api";
+import { friendlyApiMessage } from "@/lib/api";
 
 const genderOptions = [
-  { value: "", label: "Prefer not to say" },
-  { value: "male", label: "Male" },
-  { value: "female", label: "Female" },
-  { value: "other", label: "Other" },
+  { value: "", label: "Không muốn nêu" },
+  { value: "male", label: "Nam" },
+  { value: "female", label: "Nữ" },
+  { value: "other", label: "Khác" },
 ];
 
 export default function SignupForm() {
@@ -44,11 +44,11 @@ export default function SignupForm() {
     setError(null);
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setError("Mật khẩu phải có ít nhất 6 ký tự.");
       return;
     }
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError("Mật khẩu xác nhận không khớp.");
       return;
     }
 
@@ -63,7 +63,7 @@ export default function SignupForm() {
       });
       router.push("/member");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Sign up failed. Please try again.");
+      setError(friendlyApiMessage(err, "Đăng ký thất bại. Vui lòng thử lại."));
     } finally {
       setSubmitting(false);
     }
@@ -72,18 +72,18 @@ export default function SignupForm() {
   if (authLoading) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center text-sm text-zinc-500">
-        Loading…
+        Đang tải…
       </div>
     );
   }
 
   return (
     <AuthShell
-      title="CREATE ACCOUNT"
-      subtitle="Free account unlocks the lookup area. Premium gym features may require membership later."
+      title="TẠO TÀI KHOẢN"
+      subtitle="Tài khoản miễn phí mở khu vực tra cứu. Một số tính năng phòng tập có thể cần thẻ hội viên."
       footer={
         <>
-          Already have an account? <AuthLink href="/login">Sign in</AuthLink>
+          Đã có tài khoản? <AuthLink href="/login">Đăng nhập</AuthLink>
         </>
       }
     >
@@ -92,18 +92,18 @@ export default function SignupForm() {
         <div className="grid gap-4 sm:grid-cols-2">
           <AuthField
             id="first_name"
-            label="First name"
+            label="Tên"
             value={firstName}
             onChange={setFirstName}
-            placeholder="Alex"
+            placeholder="An"
             autoComplete="given-name"
           />
           <AuthField
             id="last_name"
-            label="Last name"
+            label="Họ"
             value={lastName}
             onChange={setLastName}
-            placeholder="Nguyen"
+            placeholder="Nguyễn"
             autoComplete="family-name"
           />
         </div>
@@ -113,40 +113,40 @@ export default function SignupForm() {
           type="email"
           value={email}
           onChange={setEmail}
-          placeholder="you@example.com"
+          placeholder="ban@email.com"
           autoComplete="email"
           required
         />
         <AuthSelect
           id="gender"
-          label="Gender"
+          label="Giới tính"
           value={gender}
           onChange={setGender}
           options={genderOptions}
         />
         <AuthField
           id="password"
-          label="Password"
+          label="Mật khẩu"
           type="password"
           value={password}
           onChange={setPassword}
-          placeholder="At least 6 characters"
+          placeholder="Ít nhất 6 ký tự"
           autoComplete="new-password"
           required
           minLength={6}
         />
         <AuthField
           id="confirm_password"
-          label="Confirm password"
+          label="Xác nhận mật khẩu"
           type="password"
           value={confirmPassword}
           onChange={setConfirmPassword}
-          placeholder="Repeat password"
+          placeholder="Nhập lại mật khẩu"
           autoComplete="new-password"
           required
           minLength={6}
         />
-        <AuthSubmit label="Create account" loading={submitting} />
+        <AuthSubmit label="Tạo tài khoản" loading={submitting} />
       </form>
     </AuthShell>
   );
