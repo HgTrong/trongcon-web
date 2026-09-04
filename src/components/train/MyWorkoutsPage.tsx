@@ -31,7 +31,7 @@ function difficultyLabel(v: string) {
 }
 
 function difficultyTone(v: string) {
-  return DIFFICULTY_TONE[v] || "bg-white/8 text-zinc-400 border-white/15";
+  return DIFFICULTY_TONE[v] || "bg-white/8 light:bg-black/5 text-zinc-400 light:text-zinc-600 border-white/15 light:border-black/10";
 }
 
 function goalLabel(v: string) {
@@ -40,9 +40,9 @@ function goalLabel(v: string) {
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/8 bg-[#111] px-4 py-3">
+    <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-4 py-3">
       <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">{label}</p>
-      <p className="mt-1 font-display text-2xl text-white">{value}</p>
+      <p className="mt-1 font-display text-2xl text-white light:text-zinc-900">{value}</p>
     </div>
   );
 }
@@ -136,7 +136,7 @@ export default function MyWorkoutsPage() {
             type="button"
             onClick={() => void startFreestyle()}
             disabled={busy === 0}
-            className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35 disabled:opacity-50"
+            className="rounded-md border border-white/14 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/35 disabled:opacity-50"
           >
             Buổi tập tự do (trống)
           </button>
@@ -146,7 +146,7 @@ export default function MyWorkoutsPage() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Tìm theo tên…"
-            className="w-full max-w-xs rounded-md border border-white/12 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-[#da1f27]/50 sm:w-56"
+            className="w-full max-w-xs rounded-md border border-white/12 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900 placeholder:text-zinc-600 light:placeholder:text-zinc-500 outline-none focus:border-[#da1f27]/50 sm:w-56"
           />
         ) : null}
       </div>
@@ -165,15 +165,15 @@ export default function MyWorkoutsPage() {
         {loading ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-28 animate-pulse rounded-xl border border-white/8 bg-white/5" />
+              <div key={i} className="h-28 animate-pulse rounded-xl border border-white/8 light:border-black/10 bg-white/5 light:bg-black/5" />
             ))}
           </div>
         ) : list.length === 0 ? (
-          <div className="rounded-xl border border-white/8 bg-[#111] px-5 py-8 text-center text-sm text-zinc-500">
+          <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-5 py-8 text-center text-sm text-zinc-500">
             Chưa có bài tập cá nhân nào. Hãy tạo mới hoặc sao chép từ danh mục bài tập.
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-xl border border-white/8 bg-[#111] px-5 py-8 text-center text-sm text-zinc-500">
+          <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-5 py-8 text-center text-sm text-zinc-500">
             Không tìm thấy bài tập nào khớp với &ldquo;{q}&rdquo;.
           </div>
         ) : (
@@ -181,15 +181,15 @@ export default function MyWorkoutsPage() {
             {filtered.map((w) => (
               <div
                 key={w.id}
-                className="flex gap-3 overflow-hidden rounded-xl border border-white/10 bg-[#111] transition hover:border-[#da1f27]/30"
+                className="flex gap-3 overflow-hidden rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white transition hover:border-[#da1f27]/30"
               >
-                <Link href={`/train/workouts/${w.id}`} className="relative h-auto w-24 shrink-0 self-stretch bg-[#0c0c0c] sm:w-28">
+                <Link href={`/train/workouts/${w.id}`} className="relative h-auto w-24 shrink-0 self-stretch bg-[#0c0c0c] light:bg-white sm:w-28">
                   <WorkoutThumb w={w} />
                 </Link>
                 <div className="min-w-0 flex-1 py-3 pr-3">
                   <Link
                     href={`/train/workouts/${w.id}`}
-                    className="block truncate font-display text-lg text-white hover:text-[#ff8a90]"
+                    className="block truncate font-display text-lg text-white light:text-zinc-900 hover:text-[#ff8a90]"
                   >
                     {w.title}
                   </Link>
@@ -202,7 +202,7 @@ export default function MyWorkoutsPage() {
                     >
                       {difficultyLabel(w.difficulty)}
                     </span>
-                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
+                    <span className="rounded-full border border-white/10 light:border-black/10 bg-white/5 light:bg-black/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400 light:text-zinc-600">
                       {goalLabel(w.goal)}
                     </span>
                   </div>
@@ -217,7 +217,7 @@ export default function MyWorkoutsPage() {
                     </button>
                     <Link
                       href={`/train/workouts/${w.id}`}
-                      className="rounded-md border border-white/14 px-3 py-1.5 text-xs text-zinc-300"
+                      className="rounded-md border border-white/14 light:border-black/10 px-3 py-1.5 text-xs text-zinc-300 light:text-zinc-600"
                     >
                       Sửa
                     </Link>

@@ -32,4 +32,5 @@ export type SignupPayload = {
   last_name?: string;
   gender?: string;
   language?: string;
+  otp: string;
 };

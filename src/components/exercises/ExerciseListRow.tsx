@@ -24,7 +24,7 @@ function DemoSlot({
   const demoSrc = exerciseDemoSrc(src);
 
   return (
-    <figure className="overflow-hidden rounded-lg border border-white/10 bg-[#0a0a0a]">
+    <figure className="overflow-hidden rounded-lg border border-white/10 light:border-black/10 bg-[#0a0a0a] light:bg-[#f6f5f3]">
       <div className="relative aspect-[4/3]">
         {demoSrc ? (
           <ExerciseDemoPreview
@@ -35,7 +35,7 @@ function DemoSlot({
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#141414] to-[#0a0a0a]">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#111] text-zinc-600">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 light:border-black/10 bg-[#111] light:bg-white text-zinc-600">
               ▶
             </span>
             <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-600">
@@ -44,7 +44,7 @@ function DemoSlot({
           </div>
         )}
       </div>
-      <figcaption className="border-t border-white/8 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+      <figcaption className="border-t border-white/8 light:border-black/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
         {caption}
       </figcaption>
     </figure>
@@ -58,12 +58,12 @@ export default function ExerciseListRow({ exercise }: ExerciseListRowProps) {
     .slice(0, 3);
 
   return (
-    <article className="overflow-hidden rounded-xl border border-white/8 bg-[#141414] transition hover:border-[#da1f27]/30">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 px-4 py-4 sm:px-5">
+    <article className="overflow-hidden rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white transition hover:border-[#da1f27]/30">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 light:border-black/10 px-4 py-4 sm:px-5">
         <div className="min-w-0">
           <Link
             href={`/exercises/${exercise.slug}`}
-            className="font-display text-lg tracking-wide text-white transition hover:text-[#ff8a90] sm:text-xl"
+            className="font-display text-lg tracking-wide text-white light:text-zinc-900 transition hover:text-[#ff8a90] sm:text-xl"
           >
             {exercise.name}
           </Link>
@@ -91,9 +91,9 @@ export default function ExerciseListRow({ exercise }: ExerciseListRowProps) {
       </div>
 
       {steps.length > 0 ? (
-        <ol className="space-y-2 border-t border-white/8 px-4 py-4 sm:px-5">
+        <ol className="space-y-2 border-t border-white/8 light:border-black/10 px-4 py-4 sm:px-5">
           {steps.map((step, i) => (
-            <li key={step.id} className="flex gap-3 text-sm leading-relaxed text-zinc-300">
+            <li key={step.id} className="flex gap-3 text-sm leading-relaxed text-zinc-300 light:text-zinc-600">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#da1f27]/15 text-xs font-semibold text-[#da1f27]">
                 {i + 1}
               </span>
@@ -102,12 +102,12 @@ export default function ExerciseListRow({ exercise }: ExerciseListRowProps) {
           ))}
         </ol>
       ) : (
-        <p className="border-t border-white/8 px-4 py-4 text-sm text-zinc-600 sm:px-5">
+        <p className="border-t border-white/8 light:border-black/10 px-4 py-4 text-sm text-zinc-600 sm:px-5">
           Chưa có các bước — mở hướng dẫn đầy đủ để xem chi tiết.
         </p>
       )}
 
-      <div className="border-t border-white/8 px-4 py-3 sm:px-5">
+      <div className="border-t border-white/8 light:border-black/10 px-4 py-3 sm:px-5">
         <Link
           href={`/exercises/${exercise.slug}`}
           className="text-xs font-medium text-[#da1f27] transition hover:text-[#ff8a90]"

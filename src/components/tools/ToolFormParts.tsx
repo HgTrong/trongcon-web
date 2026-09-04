@@ -16,11 +16,11 @@ export function ToolFieldLabel({
 }) {
   return (
     <div className="mb-2">
-      <label htmlFor={htmlFor} className="block text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      <label htmlFor={htmlFor} className="block text-xs font-semibold uppercase tracking-wide text-zinc-400 light:text-zinc-600">
         {label}
       </label>
       <p
-        className={`mt-0.5 min-h-[2.5rem] text-xs leading-snug text-zinc-600 sm:min-h-[1.125rem] ${
+        className={`mt-0.5 min-h-[2.5rem] text-xs leading-snug text-zinc-600 light:text-zinc-500 sm:min-h-[1.125rem] ${
           hint ? "" : "invisible select-none"
         }`}
         aria-hidden={!hint}
@@ -39,7 +39,7 @@ export function ToolInput({
     <input
       id={id}
       {...props}
-      className="w-full rounded-lg border border-white/12 bg-[#0d0d0d] px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#da1f27]/50 focus:ring-1 focus:ring-[#da1f27]/25"
+      className="w-full rounded-lg border border-white/12 light:border-black/10 bg-[#0d0d0d] light:bg-white px-3 py-2.5 text-sm text-white light:text-zinc-900 outline-none transition placeholder:text-zinc-600 focus:border-[#da1f27]/50 focus:ring-1 focus:ring-[#da1f27]/25"
     />
   );
 }
@@ -53,7 +53,7 @@ export function ToolSelect({
     <select
       id={id}
       {...props}
-      className="w-full rounded-lg border border-white/12 bg-[#0d0d0d] px-3 py-2.5 text-sm text-white outline-none transition focus:border-[#da1f27]/50 focus:ring-1 focus:ring-[#da1f27]/25"
+      className="w-full rounded-lg border border-white/12 light:border-black/10 bg-[#0d0d0d] light:bg-white px-3 py-2.5 text-sm text-white light:text-zinc-900 outline-none transition focus:border-[#da1f27]/50 focus:ring-1 focus:ring-[#da1f27]/25"
     >
       {children}
     </select>
@@ -87,7 +87,7 @@ export function RadioOptionCards({
             className={`cursor-pointer rounded-xl border p-3.5 transition ${
               selected
                 ? "border-[#da1f27]/50 bg-[#da1f27]/10 shadow-[0_0_0_1px_rgba(218,31,39,0.2)]"
-                : "border-white/8 bg-[#0d0d0d] hover:border-white/16 hover:bg-[#111]"
+                : "border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-white hover:border-white/16 hover:bg-[#111]"
             }`}
           >
             <input
@@ -108,11 +108,11 @@ export function RadioOptionCards({
               </span>
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className={`text-sm font-semibold ${selected ? "text-white" : "text-zinc-200"}`}>
+                  <span className={`text-sm font-semibold ${selected ? "text-white light:text-zinc-900" : "text-zinc-200 light:text-zinc-700"}`}>
                     {opt.title}
                   </span>
                   {opt.frequency ? (
-                    <span className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-400">
+                    <span className="rounded bg-white/8 light:bg-black/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-400 light:text-zinc-600">
                       {opt.frequency}
                     </span>
                   ) : null}
@@ -135,7 +135,7 @@ export function ToolSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-white/8 bg-[#141414] p-5 sm:p-6">
+    <section className="rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white p-5 sm:p-6">
       <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#da1f27]">{title}</h3>
       <div className="mt-4">{children}</div>
     </section>
@@ -156,12 +156,12 @@ export function MacroBar({
   return (
     <div>
       <div className="mb-1 flex justify-between text-xs">
-        <span className="text-zinc-400">{label}</span>
-        <span className="font-medium text-white">
-          {Math.round(grams)}g <span className="text-zinc-600">({pct}%)</span>
+        <span className="text-zinc-400 light:text-zinc-600">{label}</span>
+        <span className="font-medium text-white light:text-zinc-900">
+          {Math.round(grams)}g <span className="text-zinc-600 light:text-zinc-500">({pct}%)</span>
         </span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-white/6">
+      <div className="h-2 overflow-hidden rounded-full bg-white/6 light:bg-black/5">
         <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: color }} />
       </div>
     </div>

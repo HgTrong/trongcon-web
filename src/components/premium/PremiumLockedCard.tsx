@@ -20,8 +20,8 @@ export default function PremiumLockedCard({
       }`}
     >
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Premium</p>
-      <h3 className={`mt-2 font-display text-white ${compact ? "text-xl" : "text-2xl"}`}>{title}</h3>
-      <p className="mt-2 max-w-xl text-sm text-zinc-400">{description}</p>
+      <h3 className={`mt-2 font-display text-white light:text-zinc-900 ${compact ? "text-xl" : "text-2xl"}`}>{title}</h3>
+      <p className="mt-2 max-w-xl text-sm text-zinc-400 light:text-zinc-600">{description}</p>
       <Link
         href="/premium"
         className="mt-4 inline-flex rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d]"

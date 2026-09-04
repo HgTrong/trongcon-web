@@ -24,7 +24,7 @@ export default function UserAvatar({ user, size = "md", className = "" }: Props)
       <img
         src={picture}
         alt=""
-        className={`${box} shrink-0 object-cover bg-[#1a1a1a]`}
+        className={`${box} shrink-0 object-cover bg-[#1a1a1a] light:bg-white`}
       />
     );
   }

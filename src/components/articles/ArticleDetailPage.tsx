@@ -114,13 +114,13 @@ export default function ArticleDetailPage({ slug }: Props) {
           ← Tất cả bài viết
         </Link>
 
-        <article className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#111]">
-          <div className="aspect-[21/9] overflow-hidden bg-zinc-900">
+        <article className="mt-6 overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white">
+          <div className="aspect-[21/9] overflow-hidden bg-zinc-900 light:bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={thumb} alt="" className="h-full w-full object-cover" />
           </div>
 
-          <div className="border-b border-white/8 px-6 py-4 sm:px-8">
+          <div className="border-b border-white/8 light:border-black/10 px-6 py-4 sm:px-8">
             <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
               <span>{formatDate(article.created_at)}</span>
               {article.category_name ? (
@@ -143,13 +143,13 @@ export default function ArticleDetailPage({ slug }: Props) {
                           title: article.title,
                         })
                       }
-                      className="inline-flex items-center gap-2 text-zinc-400 hover:text-[#ff8a90]"
+                      className="inline-flex items-center gap-2 text-zinc-400 light:text-zinc-600 hover:text-[#ff8a90]"
                     >
                       <ArticleAuthorAvatar article={article} size="sm" className="!rounded-full" />
                       <span>{article.author_name || article.user_email?.split("@")[0]}</span>
                     </Link>
                   ) : (
-                    <span className="inline-flex items-center gap-2 text-zinc-400">
+                    <span className="inline-flex items-center gap-2 text-zinc-400 light:text-zinc-600">
                       <ArticleAuthorAvatar article={article} size="sm" className="!rounded-full" />
                       <span>{article.author_name || article.user_email?.split("@")[0]}</span>
                     </span>
@@ -176,17 +176,17 @@ export default function ArticleDetailPage({ slug }: Props) {
                 </>
               ) : null}
             </div>
-            <h1 className="mt-3 font-display text-3xl tracking-wide text-white sm:text-4xl">
+            <h1 className="mt-3 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">
               {article.title}
             </h1>
             {article.subtitle ? (
-              <p className="mt-3 text-base text-zinc-400">{article.subtitle}</p>
+              <p className="mt-3 text-base text-zinc-400 light:text-zinc-600">{article.subtitle}</p>
             ) : null}
           </div>
 
           {embedUrl || directVideo ? (
-            <div className="border-b border-white/8 px-6 py-6 sm:px-8">
-              <div className="overflow-hidden rounded-xl border border-white/10 bg-black">
+            <div className="border-b border-white/8 light:border-black/10 px-6 py-6 sm:px-8">
+              <div className="overflow-hidden rounded-xl border border-white/10 light:border-black/10 bg-black">
                 <div className="relative aspect-video">
                   {embedUrl ? (
                     <iframe
@@ -210,7 +210,7 @@ export default function ArticleDetailPage({ slug }: Props) {
           ) : null}
 
           <div
-            className="article-content px-6 py-8 text-zinc-300 sm:px-8 [&_a]:text-[#ff8a90] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[#da1f27]/40 [&_blockquote]:pl-4 [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:text-white [&_h3]:mt-6 [&_h3]:text-xl [&_h3]:text-white [&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-lg [&_li]:my-1 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-4 [&_p]:leading-relaxed [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6"
+            className="article-content px-6 py-8 text-zinc-300 light:text-zinc-600 sm:px-8 [&_a]:text-[#ff8a90] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[#da1f27]/40 [&_blockquote]:pl-4 [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:text-white [&_h2]:light:text-zinc-900 [&_h3]:mt-6 [&_h3]:text-xl [&_h3]:text-white [&_h3]:light:text-zinc-900 [&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-lg [&_li]:my-1 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-4 [&_p]:leading-relaxed [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6"
             dangerouslySetInnerHTML={{ __html: article.content }}
           />
         </article>
@@ -218,7 +218,7 @@ export default function ArticleDetailPage({ slug }: Props) {
 
       {related.length > 0 ? (
         <section className="mx-auto mt-12 max-w-5xl">
-          <h2 className="font-display text-2xl tracking-wide text-white">BÀI VIẾT LIÊN QUAN</h2>
+          <h2 className="font-display text-2xl tracking-wide text-white light:text-zinc-900">BÀI VIẾT LIÊN QUAN</h2>
           {article.category_name ? (
             <p className="mt-1 text-sm text-zinc-500">Thêm trong {article.category_name}</p>
           ) : null}
@@ -232,7 +232,7 @@ export default function ArticleDetailPage({ slug }: Props) {
         <button
           type="button"
           onClick={scrollToTop}
-          className="inline-flex items-center gap-2 rounded-md border border-white/12 bg-[#111] px-5 py-2.5 text-sm font-medium text-zinc-300 transition hover:border-[#da1f27]/40 hover:text-white"
+          className="inline-flex items-center gap-2 rounded-md border border-white/12 light:border-black/10 bg-[#111] light:bg-white px-5 py-2.5 text-sm font-medium text-zinc-300 light:text-zinc-600 transition hover:border-[#da1f27]/40 hover:text-white"
         >
           <span aria-hidden>↑</span>
           Về đầu trang

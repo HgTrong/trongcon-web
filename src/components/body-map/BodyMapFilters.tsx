@@ -29,8 +29,8 @@ function GenderToggle({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-xs font-medium text-zinc-400">Giới tính</span>
-      <div className="flex rounded-md border border-white/10 p-0.5">
+      <span className="text-xs font-medium text-zinc-400 light:text-zinc-600">Giới tính</span>
+      <div className="flex rounded-md border border-white/10 light:border-black/10 p-0.5">
         {(["male", "female"] as const).map((g) => (
           <button
             key={g}
@@ -39,7 +39,7 @@ function GenderToggle({
             className={`rounded px-2.5 py-0.5 text-[11px] font-semibold transition ${
               gender === g
                 ? "bg-[#da1f27] text-white"
-                : "text-zinc-400 hover:text-zinc-200"
+                : "text-zinc-400 light:text-zinc-600 hover:text-zinc-200 light:hover:text-zinc-900"
             }`}
           >
             {genderLabels[g]}
@@ -135,12 +135,12 @@ export default function BodyMapFilters({ filters, onChange }: Props) {
   const featuredOnly = isFeaturedOnlySelection(filters);
 
   return (
-    <aside className="rounded-xl border border-white/10 bg-[#141414] p-3 sm:p-4">
-      <div className="space-y-3 border-b border-white/8 pb-3">
+    <aside className="rounded-xl border border-white/10 light:border-black/10 bg-[#141414] light:bg-white p-3 sm:p-4">
+      <div className="space-y-3 border-b border-white/8 light:border-black/10 pb-3">
         <GenderToggle gender={filters.gender} onChange={(gender) => patch({ gender })} />
 
         <div>
-          <p className="text-xs font-medium text-zinc-400">Độ khó</p>
+          <p className="text-xs font-medium text-zinc-400 light:text-zinc-600">Độ khó</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {bodyMapDifficultyOptions.map((opt) => (
               <button
@@ -150,7 +150,7 @@ export default function BodyMapFilters({ filters, onChange }: Props) {
                 className={`rounded-full px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide transition ${
                   filters.difficulty === opt.value
                     ? "bg-[#da1f27] text-white"
-                    : "border border-white/10 text-zinc-500 hover:border-[#da1f27]/30 hover:text-zinc-300"
+                    : "border border-white/10 light:border-black/10 text-zinc-500 hover:border-[#da1f27]/30 hover:text-zinc-300 light:hover:text-zinc-600"
                 }`}
               >
                 {opt.label}
@@ -161,7 +161,7 @@ export default function BodyMapFilters({ filters, onChange }: Props) {
       </div>
 
       <div className="mt-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-300">Dụng cụ</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-300 light:text-zinc-600">Dụng cụ</h2>
         <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5">
           {sortedEquipments.map((eq) => {
             const isFeatured = isFeaturedEquipment(eq.name);
@@ -172,19 +172,19 @@ export default function BodyMapFilters({ filters, onChange }: Props) {
               <label
                 key={eq.id}
                 className={`flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-1 transition ${
-                  checked ? "bg-[#da1f27]/12" : "hover:bg-white/5"
+                  checked ? "bg-[#da1f27]/12" : "hover:bg-white/5 light:hover:bg-black/5"
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleEquipment(eq)}
-                  className="h-3 w-3 shrink-0 rounded border-white/20 bg-transparent accent-[#da1f27]"
+                  className="h-3 w-3 shrink-0 rounded border-white/20 light:border-black/10 bg-transparent accent-[#da1f27]"
                 />
                 <EquipmentIcon eq={eq} />
                 <span
                   className={`min-w-0 flex-1 text-[11px] leading-tight ${
-                    checked ? "text-[#ff8a90]" : "text-zinc-400"
+                    checked ? "text-[#ff8a90]" : "text-zinc-400 light:text-zinc-600"
                   }`}
                 >
                   {eq.name}
@@ -194,7 +194,7 @@ export default function BodyMapFilters({ filters, onChange }: Props) {
           })}
         </div>
         {equipments.length === 0 ? (
-          <p className="mt-2 text-[11px] text-zinc-600">Đang tải…</p>
+          <p className="mt-2 text-[11px] text-zinc-600 light:text-zinc-500">Đang tải…</p>
         ) : null}
         {!featuredOnly ? (
           <button

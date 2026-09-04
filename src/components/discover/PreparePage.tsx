@@ -12,7 +12,7 @@ export default function PreparePage() {
       subtitle="Checklist lần đầu tại TrongCon — đồ cá nhân, thẻ hội viên, và cách mở công cụ số trên web để tập đúng form."
     >
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
-        <div className="relative min-h-[18rem] overflow-hidden rounded-2xl border border-white/10">
+        <div className="relative min-h-[18rem] overflow-hidden rounded-2xl border border-white/10 light:border-black/10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={HIGHLIGHT_IMAGES[1]}
@@ -21,8 +21,8 @@ export default function PreparePage() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/40 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-6">
-            <p className="font-display text-2xl tracking-wide text-white">LẦN ĐẦU TẠI TRONGCON</p>
-            <p className="mt-1 text-sm text-zinc-300">Đến sớm 10–15 phút để làm quen sàn & HLV</p>
+            <p className="font-display text-2xl tracking-wide text-white light:text-zinc-900">LẦN ĐẦU TẠI TRONGCON</p>
+            <p className="mt-1 text-sm text-zinc-300 light:text-zinc-600">Đến sớm 10–15 phút để làm quen sàn & HLV</p>
           </div>
         </div>
 
@@ -69,7 +69,7 @@ export default function PreparePage() {
                     <Link href="/body-map" className="rounded-md bg-[#da1f27] px-3 py-1.5 text-xs font-semibold text-white">
                       Bản đồ cơ
                     </Link>
-                    <Link href="/exercises" className="rounded-md border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-200">
+                    <Link href="/exercises" className="rounded-md border border-white/15 light:border-black/10 px-3 py-1.5 text-xs font-semibold text-zinc-200 light:text-zinc-900">
                       Bài tập
                     </Link>
                   </div>
@@ -110,8 +110,8 @@ export default function PreparePage() {
         />
       </div>
 
-      <section className="mt-16 rounded-2xl border border-white/10 bg-[#141414] p-6 sm:p-8">
-        <h2 className="font-display text-2xl tracking-wide text-white">BA BƯỚC NHANH</h2>
+      <section className="mt-16 rounded-2xl border border-white/10 light:border-black/10 bg-[#141414] light:bg-white p-6 sm:p-8">
+        <h2 className="font-display text-2xl tracking-wide text-white light:text-zinc-900">BA BƯỚC NHANH</h2>
         <ol className="mt-6 grid gap-4 sm:grid-cols-3">
           {[
             { n: "01", t: "Chọn chi nhánh & gói", href: "/tim-phong-tap" },
@@ -121,10 +121,10 @@ export default function PreparePage() {
             <Link
               key={s.n}
               href={s.href}
-              className="rounded-xl border border-white/8 bg-[#0a0a0a] p-4 transition hover:border-[#da1f27]/40"
+              className="rounded-xl border border-white/8 light:border-black/10 bg-[#0a0a0a] light:bg-[#f6f5f3] p-4 transition hover:border-[#da1f27]/40"
             >
               <p className="font-display text-2xl text-[#da1f27]">{s.n}</p>
-              <p className="mt-2 font-semibold text-white">{s.t}</p>
+              <p className="mt-2 font-semibold text-white light:text-zinc-900">{s.t}</p>
             </Link>
           ))}
         </ol>

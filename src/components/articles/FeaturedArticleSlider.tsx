@@ -44,16 +44,16 @@ function FeaturedSlide({ article, active, reducedMotion, showNav, onPrev, onNext
           style={reducedMotion ? undefined : { transitionDuration: `${TRANSITION_MS}ms` }}
         >
           <Link href={`/articles/${article.slug}`} className="group min-h-0" tabIndex={active ? 0 : -1}>
-            <h2 className="line-clamp-4 font-display text-xl leading-tight tracking-wide text-white transition-colors group-hover:text-[#ff8a90] sm:text-2xl lg:text-[1.65rem]">
+            <h2 className="line-clamp-4 font-display text-xl leading-tight tracking-wide text-white light:text-zinc-900 transition-colors group-hover:text-[#ff8a90] sm:text-2xl lg:text-[1.65rem]">
               {article.title}
             </h2>
             {article.subtitle ? (
-              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-zinc-400">{article.subtitle}</p>
+              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-zinc-400 light:text-zinc-600">{article.subtitle}</p>
             ) : null}
           </Link>
         </div>
 
-        <div className="flex shrink-0 items-center justify-between border-t border-white/8 bg-[#0d0d0d]/80 px-5 py-2 text-xs text-zinc-500 sm:px-6">
+        <div className="flex shrink-0 items-center justify-between border-t border-white/8 light:border-black/10 bg-[#0d0d0d]/80 light:bg-white/80 px-5 py-2 text-xs text-zinc-500 sm:px-6">
           <span className="truncate">{formatDate(article.created_at)}</span>
           {article.category_name ? (
             <span className="ml-2 shrink-0 text-[#ff8a90]">{article.category_name}</span>
@@ -99,7 +99,7 @@ function FeaturedSlide({ article, active, reducedMotion, showNav, onPrev, onNext
       <Link
         href={`/articles/${article.slug}`}
         tabIndex={active ? 0 : -1}
-        className="relative block min-h-[200px] overflow-hidden bg-zinc-900 sm:min-h-0 sm:h-full"
+        className="relative block min-h-[200px] overflow-hidden bg-zinc-900 light:bg-white sm:min-h-0 sm:h-full"
       >
         <span className="absolute left-3 top-3 z-10 rounded-md bg-[#da1f27] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-[0_4px_16px_rgba(218,31,39,0.4)]">
           Nổi bật
@@ -176,7 +176,7 @@ export default function FeaturedArticleSlider({ articles, className = "" }: Prop
   if (!articles.length) {
     return (
       <section
-        className={`flex h-full min-h-[280px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/12 bg-[#111] lg:min-h-0 ${className}`}
+        className={`flex h-full min-h-[280px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/12 light:border-black/10 bg-[#111] light:bg-white lg:min-h-0 ${className}`}
       >
         <p className="px-6 text-center text-sm text-zinc-500">Chưa có bài viết nổi bật.</p>
       </section>
@@ -187,7 +187,7 @@ export default function FeaturedArticleSlider({ articles, className = "" }: Prop
 
   return (
     <section
-      className={`relative flex h-full min-h-[280px] flex-col overflow-hidden rounded-xl border border-white/10 bg-[#111] lg:min-h-0 ${className}`}
+      className={`relative flex h-full min-h-[280px] flex-col overflow-hidden rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white lg:min-h-0 ${className}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => {
         if (!reducedMotion) setPaused(false);

@@ -24,7 +24,7 @@ export default function KnowledgePage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Blog</p>
-          <h2 className="mt-2 font-display text-3xl tracking-wide text-white">BÀI VIẾT MỚI</h2>
+          <h2 className="mt-2 font-display text-3xl tracking-wide text-white light:text-zinc-900">BÀI VIẾT MỚI</h2>
         </div>
         <Link href="/articles" className="text-sm font-medium text-[#ff8a90] hover:text-white">
           Xem tất cả →
@@ -34,12 +34,12 @@ export default function KnowledgePage() {
       {!loaded ? (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-64 animate-pulse rounded-2xl bg-white/5" />
+            <div key={i} className="h-64 animate-pulse rounded-2xl bg-white/5 light:bg-black/5" />
           ))}
         </div>
       ) : articles.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-white/10 bg-[#141414] p-8 text-center">
-          <p className="text-zinc-400">Chưa có bài viết công khai. Thêm trong admin CMS.</p>
+        <div className="mt-10 rounded-2xl border border-white/10 light:border-black/10 bg-[#141414] light:bg-white p-8 text-center">
+          <p className="text-zinc-400 light:text-zinc-600">Chưa có bài viết công khai. Thêm trong admin CMS.</p>
           <Link href="/exercises" className="mt-4 inline-block text-sm font-semibold text-[#da1f27]">
             Xem thư viện bài tập thay thế →
           </Link>
@@ -50,9 +50,9 @@ export default function KnowledgePage() {
             <Link
               key={a.id}
               href={`/articles/${a.slug}`}
-              className="group overflow-hidden rounded-2xl border border-white/10 bg-[#141414] transition hover:border-[#da1f27]/40"
+              className="group overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[#141414] light:bg-white transition hover:border-[#da1f27]/40"
             >
-              <div className="aspect-[16/10] overflow-hidden bg-[#1a1a1a]">
+              <div className="aspect-[16/10] overflow-hidden bg-[#1a1a1a] light:bg-white">
                 {a.thumbnail ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -67,7 +67,7 @@ export default function KnowledgePage() {
                 )}
               </div>
               <div className="p-5">
-                <h3 className="line-clamp-2 font-semibold text-white group-hover:text-[#ff8a90]">{a.title}</h3>
+                <h3 className="line-clamp-2 font-semibold text-white light:text-zinc-900 group-hover:text-[#ff8a90]">{a.title}</h3>
                 {a.subtitle ? (
                   <p className="mt-2 line-clamp-2 text-sm text-zinc-500">{a.subtitle}</p>
                 ) : null}
@@ -87,9 +87,9 @@ export default function KnowledgePage() {
           <Link
             key={item.href}
             href={item.href}
-            className="rounded-xl border border-white/10 bg-[#141414] p-5 transition hover:border-[#da1f27]/40"
+            className="rounded-xl border border-white/10 light:border-black/10 bg-[#141414] light:bg-white p-5 transition hover:border-[#da1f27]/40"
           >
-            <h3 className="font-semibold text-white">{item.title}</h3>
+            <h3 className="font-semibold text-white light:text-zinc-900">{item.title}</h3>
             <p className="mt-1 text-sm text-zinc-500">{item.desc}</p>
           </Link>
         ))}

@@ -73,7 +73,7 @@ export default function WorkoutCard({ workout, exerciseById, muscleCatalog, equi
 
   return (
     <article
-      className={`overflow-hidden rounded-xl border border-t-4 bg-[#111] shadow-lg transition hover:shadow-[0_12px_40px_rgba(0,0,0,0.45)] ${accent}`}
+      className={`overflow-hidden rounded-xl border border-t-4 bg-[#111] light:bg-white shadow-lg transition hover:shadow-[0_12px_40px_rgba(0,0,0,0.45)] ${accent}`}
     >
       <Link href={`/workouts/${workout.id}`} className="group relative block h-36 overflow-hidden">
         <div className={`absolute inset-0 bg-gradient-to-br ${heroGradient}`} />
@@ -90,7 +90,7 @@ export default function WorkoutCard({ workout, exerciseById, muscleCatalog, equi
         <div className="absolute inset-0 bg-gradient-to-t from-[#111] via-[#111]/50 to-transparent" />
         <div className="relative flex h-full flex-col justify-between p-4">
           <div className="flex items-start justify-between gap-2">
-            <h2 className="line-clamp-2 flex-1 font-semibold leading-snug text-white group-hover:text-[#ff8a90]">
+            <h2 className="line-clamp-2 flex-1 font-semibold leading-snug text-white light:text-zinc-900 group-hover:text-[#ff8a90]">
               {workout.title}
             </h2>
             <SaveWorkoutButton workoutId={workout.id} />
@@ -103,19 +103,19 @@ export default function WorkoutCard({ workout, exerciseById, muscleCatalog, equi
       </Link>
 
       {workout.author ? (
-        <div className="flex items-center justify-between gap-2 border-t border-white/6 bg-white/[0.02] px-4 py-2">
+        <div className="flex items-center justify-between gap-2 border-t border-white/6 light:border-black/10 bg-white/[0.02] light:bg-black/5 px-4 py-2">
           <AuthorBadge author={workout.author} tone="dark" />
           <span className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">HLV</span>
         </div>
       ) : null}
 
-      <div className="border-t border-white/6">
+      <div className="border-t border-white/6 light:border-black/10">
         <button
           type="button"
           onClick={() => setEquipmentOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition hover:bg-white/[0.02]"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition hover:bg-white/[0.02] light:hover:bg-black/5"
         >
-          <span className="font-medium text-zinc-300">Dụng cụ</span>
+          <span className="font-medium text-zinc-300 light:text-zinc-600">Dụng cụ</span>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
             {!equipmentOpen && equipmentItems.length > 0 ? (
               <div className="flex flex-wrap justify-end gap-1">
@@ -137,13 +137,13 @@ export default function WorkoutCard({ workout, exerciseById, muscleCatalog, equi
           </div>
         </button>
         {equipmentOpen ? (
-          <div className="border-t border-white/6 px-4 py-3">
+          <div className="border-t border-white/6 light:border-black/10 px-4 py-3">
             {equipmentItems.length > 0 ? (
               <div className="flex flex-wrap gap-2">
                 {equipmentItems.map((eq) => (
-                  <div key={eq.id} className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-2 py-1.5">
+                  <div key={eq.id} className="flex items-center gap-2 rounded-lg bg-white/[0.03] light:bg-black/5 px-2 py-1.5">
                     <EquipmentChip eq={eq} />
-                    <span className="text-xs text-zinc-400">{eq.name}</span>
+                    <span className="text-xs text-zinc-400 light:text-zinc-600">{eq.name}</span>
                   </div>
                 ))}
               </div>
@@ -156,25 +156,25 @@ export default function WorkoutCard({ workout, exerciseById, muscleCatalog, equi
         ) : null}
       </div>
 
-      <div className="border-t border-white/6 px-3 py-3">
+      <div className="border-t border-white/6 light:border-black/10 px-3 py-3">
         <ExerciseMuscleMap highlights={highlights} />
       </div>
 
-      <div className="border-t border-white/6">
+      <div className="border-t border-white/6 light:border-black/10">
         <button
           type="button"
           onClick={() => setDetailsOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition hover:bg-white/[0.02]"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition hover:bg-white/[0.02] light:hover:bg-black/5"
         >
-          <span className="font-medium text-zinc-300">Mô tả</span>
+          <span className="font-medium text-zinc-300 light:text-zinc-600">Mô tả</span>
           <span className="shrink-0 text-zinc-500">{detailsOpen ? "−" : "+"}</span>
         </button>
         {detailsOpen ? (
-          <div className="space-y-3 border-t border-white/6 px-4 py-3">
+          <div className="space-y-3 border-t border-white/6 light:border-black/10 px-4 py-3">
             <p className="text-xs leading-relaxed text-zinc-500">
               Buổi {label(workoutGoalLabels, workout.goal)} · cấp {label(difficultyLabels, workout.difficulty)}
             </p>
-            <p className="text-sm text-zinc-400">{workoutSummary(workout)}</p>
+            <p className="text-sm text-zinc-400 light:text-zinc-600">{workoutSummary(workout)}</p>
             <div className="flex flex-wrap gap-3 text-xs text-zinc-600">
               <span>{workout.exercise_count} bài tập</span>
               <span>{workout.total_sets} hiệp</span>

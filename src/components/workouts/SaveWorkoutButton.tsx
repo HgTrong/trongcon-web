@@ -45,7 +45,7 @@ export default function SaveWorkoutButton({ workoutId, className = "", variant =
         className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${
           saved
             ? "border-[#da1f27]/50 bg-[#da1f27]/15 text-[#ff8a90]"
-            : "border-white/10 bg-white/5 text-zinc-300 hover:border-[#da1f27]/40 hover:text-white"
+            : "border-white/10 light:border-black/10 bg-white/5 light:bg-black/5 text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/40 hover:text-white"
         } ${className}`}
       >
         <BookmarkIcon filled={saved} />

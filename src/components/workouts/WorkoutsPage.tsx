@@ -37,7 +37,7 @@ function FilterSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-md border border-white/10 bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#da1f27]/50 focus:outline-none"
+        className="rounded-md border border-white/10 light:border-black/10 bg-[#141414] light:bg-white px-3 py-2 text-sm text-white light:text-zinc-900 focus:border-[#da1f27]/50 focus:outline-none"
       >
         {options.map((opt) => (
           <option key={opt.value || "all"} value={opt.value}>
@@ -283,7 +283,7 @@ function WorkoutsContent() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Tìm buổi tập…"
-                className="w-full rounded-md border border-white/10 bg-[#141414] px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:border-[#da1f27]/50 focus:outline-none"
+                className="w-full rounded-md border border-white/10 light:border-black/10 bg-[#141414] light:bg-white px-3 py-2 text-sm text-white light:text-zinc-900 placeholder:text-zinc-600 light:placeholder:text-zinc-400 focus:border-[#da1f27]/50 focus:outline-none"
               />
               <button
                 type="submit"
@@ -306,7 +306,7 @@ function WorkoutsContent() {
                 key={chip.key}
                 type="button"
                 onClick={chip.clear}
-                className="rounded-full bg-white/8 px-2.5 py-0.5 text-zinc-300 transition hover:bg-white/12 hover:text-white"
+                className="rounded-full bg-white/8 light:bg-black/10 px-2.5 py-0.5 text-zinc-300 light:text-zinc-600 transition hover:bg-white/12 light:hover:bg-black/10 hover:text-white light:hover:text-zinc-900"
               >
                 {chip.label} ×
               </button>
@@ -314,7 +314,7 @@ function WorkoutsContent() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 light:border-black/10 pb-3">
           <div className="flex gap-1">
             <button
               type="button"
@@ -362,7 +362,7 @@ function WorkoutsContent() {
       {loading ? (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-[28rem] animate-pulse rounded-xl bg-white/5" />
+            <div key={i} className="h-[28rem] animate-pulse rounded-xl bg-white/5 light:bg-black/5" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -395,7 +395,7 @@ function WorkoutsContent() {
                   setPage(next);
                   syncUrl({ page: next });
                 }}
-                className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-zinc-400 disabled:opacity-40"
+                className="rounded-lg border border-white/10 light:border-black/10 px-3 py-1.5 text-sm text-zinc-400 light:text-zinc-600 disabled:opacity-40"
               >
                 Trước
               </button>
@@ -410,7 +410,7 @@ function WorkoutsContent() {
                   setPage(next);
                   syncUrl({ page: next });
                 }}
-                className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-zinc-400 disabled:opacity-40"
+                className="rounded-lg border border-white/10 light:border-black/10 px-3 py-1.5 text-sm text-zinc-400 light:text-zinc-600 disabled:opacity-40"
               >
                 Sau
               </button>

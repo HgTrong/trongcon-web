@@ -197,13 +197,13 @@ export default function ToolsPage() {
             className={`rounded-xl border p-4 text-left transition ${
               tab === t.id
                 ? "border-[#da1f27]/45 bg-[#da1f27]/10 shadow-[0_8px_32px_rgba(218,31,39,0.12)]"
-                : "border-white/8 bg-[#111] hover:border-white/14"
+                : "border-white/8 light:border-black/10 bg-[#111] light:bg-white hover:border-white/14"
             }`}
           >
             <p className={`text-xs font-semibold uppercase tracking-wide ${tab === t.id ? "text-[#ff8a90]" : "text-zinc-500"}`}>
               {t.label}
             </p>
-            <p className="mt-1 text-sm font-semibold text-white">{t.title}</p>
+            <p className="mt-1 text-sm font-semibold text-white light:text-zinc-900">{t.title}</p>
             <p className="mt-1 text-xs leading-relaxed text-zinc-500">{t.description}</p>
           </button>
         ))}
@@ -384,16 +384,16 @@ export default function ToolsPage() {
 
         {/* Results panel — sticky on desktop */}
         <aside className="xl:sticky xl:top-24 xl:self-start">
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161616] to-[#111]">
-            <div className="border-b border-white/8 bg-[#da1f27]/8 px-5 py-4">
+          <div className="overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-gradient-to-b from-[#161616] to-[#111]">
+            <div className="border-b border-white/8 light:border-black/10 bg-[#da1f27]/8 px-5 py-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff8a90]">Kết quả</p>
-              <p className="mt-1 font-display text-xl tracking-wide text-white">{activeTab.title.toUpperCase()}</p>
+              <p className="mt-1 font-display text-xl tracking-wide text-white light:text-zinc-900">{activeTab.title.toUpperCase()}</p>
             </div>
 
             <div className="p-5">
               {tab === "tdee" && tdeeResult ? (
                 <div className="space-y-4">
-                  <div className="rounded-xl bg-[#0d0d0d] p-4 text-center">
+                  <div className="rounded-xl bg-[#0d0d0d] light:bg-white p-4 text-center">
                     <p className="text-xs uppercase tracking-wide text-zinc-500">Mục tiêu calo ngày</p>
                     <p className="mt-1 font-display text-5xl text-[#da1f27]">
                       {Math.round(tdeeResult.daily_calories)}
@@ -401,17 +401,17 @@ export default function ToolsPage() {
                     <p className="text-sm text-zinc-500">kcal / ngày</p>
                   </div>
                   <dl className="space-y-2 text-sm">
-                    <div className="flex justify-between rounded-lg bg-white/4 px-3 py-2">
+                    <div className="flex justify-between rounded-lg bg-white/4 light:bg-black/5 px-3 py-2">
                       <dt className="text-zinc-500">BMR (nghỉ ngơi)</dt>
-                      <dd className="font-medium text-white">{Math.round(tdeeResult.bmr)} kcal</dd>
+                      <dd className="font-medium text-white light:text-zinc-900">{Math.round(tdeeResult.bmr)} kcal</dd>
                     </div>
-                    <div className="flex justify-between rounded-lg bg-white/4 px-3 py-2">
+                    <div className="flex justify-between rounded-lg bg-white/4 light:bg-black/5 px-3 py-2">
                       <dt className="text-zinc-500">TDEE (có vận động)</dt>
-                      <dd className="font-medium text-white">{Math.round(tdeeResult.tdee)} kcal</dd>
+                      <dd className="font-medium text-white light:text-zinc-900">{Math.round(tdeeResult.tdee)} kcal</dd>
                     </div>
                   </dl>
                   {tdeeResult.activity_factor ? (
-                    <p className="text-xs text-zinc-600">
+                    <p className="text-xs text-zinc-600 light:text-zinc-500">
                       Công thức Harris-Benedict · hệ số ×{tdeeResult.activity_factor}
                     </p>
                   ) : null}
@@ -447,14 +447,14 @@ export default function ToolsPage() {
 
               {tab === "macros" && macroResult ? (
                 <div className="space-y-4">
-                  <p className="text-sm text-zinc-400">{macroResult.preset_label}</p>
+                  <p className="text-sm text-zinc-400 light:text-zinc-600">{macroResult.preset_label}</p>
                   <div className="space-y-3">
                     <MacroBar label="Đạm" grams={macroResult.daily_protein_g} pct={macroResult.protein_pct} color="#da1f27" />
                     <MacroBar label="Carb" grams={macroResult.daily_carbs_g} pct={macroResult.carb_pct} color="#f59e0b" />
                     <MacroBar label="Béo" grams={macroResult.daily_fat_g} pct={macroResult.fat_pct} color="#6366f1" />
                   </div>
-                  <div className="rounded-lg border border-white/8 bg-[#0d0d0d] px-3 py-3 text-xs text-zinc-500">
-                    <p className="font-medium text-zinc-400">Mỗi bữa ({macroResult.meals_per_day} bữa)</p>
+                  <div className="rounded-lg border border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-white px-3 py-3 text-xs text-zinc-500">
+                    <p className="font-medium text-zinc-400 light:text-zinc-600">Mỗi bữa ({macroResult.meals_per_day} bữa)</p>
                     <p className="mt-1">
                       {Math.round(macroResult.per_meal_protein_g)}g đạm ·{" "}
                       {Math.round(macroResult.per_meal_carbs_g)}g carb ·{" "}
@@ -482,7 +482,7 @@ export default function ToolsPage() {
 
               {tab === "orm" && ormResult ? (
                 <div className="space-y-4">
-                  <div className="rounded-xl bg-[#0d0d0d] p-4 text-center">
+                  <div className="rounded-xl bg-[#0d0d0d] light:bg-white p-4 text-center">
                     <p className="text-xs uppercase tracking-wide text-zinc-500">Ước lượng 1RM</p>
                     <p className="mt-1 font-display text-5xl text-[#da1f27]">
                       {Math.round(ormResult.one_rep_max * 10) / 10}
@@ -494,10 +494,10 @@ export default function ToolsPage() {
                     {ormResult.training_percentages?.map((row) => (
                       <li
                         key={row.percent}
-                        className="flex items-center justify-between rounded-lg bg-white/4 px-3 py-2 text-sm"
+                        className="flex items-center justify-between rounded-lg bg-white/4 light:bg-black/5 px-3 py-2 text-sm"
                       >
                         <span className="text-zinc-500">{row.percent}%</span>
-                        <span className="font-medium text-white">
+                        <span className="font-medium text-white light:text-zinc-900">
                           {row.weight} {ormResult.units}
                         </span>
                       </li>
@@ -511,7 +511,7 @@ export default function ToolsPage() {
                 (tab === "macros" && !macroResult) ||
                 (tab === "orm" && !ormResult)) ? (
                 <div className="py-8 text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-xl text-zinc-600">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/5 light:bg-black/5 text-xl text-zinc-600">
                     ∑
                   </div>
                   <p className="mt-4 text-sm text-zinc-500">

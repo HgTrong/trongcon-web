@@ -42,8 +42,8 @@ export default function MemberPageShell({
                   ← {user ? (pt ? "Studio PT" : "Khu hội viên") : "Trang chủ"}
                 </Link>
               ) : null}
-              <h1 className="font-display text-3xl tracking-wide text-white sm:text-4xl">{title}</h1>
-              {subtitle ? <p className="mt-2 max-w-2xl text-sm text-zinc-400">{subtitle}</p> : null}
+              <h1 className="font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">{title}</h1>
+              {subtitle ? <p className="mt-2 max-w-2xl text-sm text-zinc-400 light:text-zinc-600">{subtitle}</p> : null}
             </div>
             <Link href="/" className="text-sm text-zinc-500 transition hover:text-white">
               ← Trang chủ

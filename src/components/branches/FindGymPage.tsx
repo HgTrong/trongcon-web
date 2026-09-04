@@ -9,7 +9,7 @@ import { clubImage } from "@/lib/home-media";
 const BranchesLeafletMap = dynamic(() => import("@/components/branches/BranchesLeafletMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full items-center justify-center bg-[#111] text-sm text-zinc-500">
+    <div className="flex h-full items-center justify-center bg-[#111] light:bg-white text-sm text-zinc-500">
       Đang tải bản đồ…
     </div>
   ),
@@ -55,12 +55,12 @@ export default function FindGymPage() {
   const selectedIndex = selected ? branches.findIndex((b) => b.id === selected.id) : 0;
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-[#0a0a0a] lg:h-[calc(100vh-4rem)] lg:flex-row lg:overflow-hidden">
+    <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-[#0a0a0a] light:bg-[#f6f5f3] lg:h-[calc(100vh-4rem)] lg:flex-row lg:overflow-hidden">
       {/* Sidebar */}
-      <aside className="flex w-full flex-col border-b border-white/8 bg-[#0d0d0d] lg:w-[380px] lg:shrink-0 lg:border-b-0 lg:border-r">
-        <div className="border-b border-white/8 px-4 py-5 sm:px-5">
+      <aside className="flex w-full flex-col border-b border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-white lg:w-[380px] lg:shrink-0 lg:border-b-0 lg:border-r">
+        <div className="border-b border-white/8 light:border-black/10 px-4 py-5 sm:px-5">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#da1f27]">Địa điểm</p>
-          <h1 className="mt-1 font-display text-3xl tracking-wide text-white">TRONGCON GẦN BẠN</h1>
+          <h1 className="mt-1 font-display text-3xl tracking-wide text-white light:text-zinc-900">TRONGCON GẦN BẠN</h1>
           <form
             className="mt-4 flex gap-2"
             onSubmit={(e) => {
@@ -71,7 +71,7 @@ export default function FindGymPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Tìm theo tên, địa chỉ, thành phố…"
-              className="min-w-0 flex-1 rounded-md border border-white/12 bg-[#141414] px-3 py-2.5 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-[#da1f27]/50"
+              className="min-w-0 flex-1 rounded-md border border-white/12 light:border-black/10 bg-[#141414] light:bg-white px-3 py-2.5 text-sm text-white light:text-zinc-900 outline-none placeholder:text-zinc-600 light:placeholder:text-zinc-400 focus:border-[#da1f27]/50"
             />
             <button
               type="submit"
@@ -89,7 +89,7 @@ export default function FindGymPage() {
           {!loaded ? (
             <div className="space-y-3">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-28 animate-pulse rounded-xl bg-white/5" />
+                <div key={i} className="h-28 animate-pulse rounded-xl bg-white/5 light:bg-black/5" />
               ))}
             </div>
           ) : filtered.length === 0 ? (
@@ -107,13 +107,13 @@ export default function FindGymPage() {
                       className={`flex w-full gap-3 rounded-xl border p-3 text-left transition ${
                         active
                           ? "border-[#da1f27]/50 bg-[#da1f27]/10"
-                          : "border-white/8 bg-[#141414] hover:border-white/16"
+                          : "border-white/8 light:border-black/10 bg-[#141414] light:bg-white hover:border-white/16"
                       }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={img} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold text-white">{b.name}</p>
+                        <p className="truncate font-semibold text-white light:text-zinc-900">{b.name}</p>
                         {b.hours ? (
                           <p className="mt-0.5 truncate text-xs text-[#ff8a90]">{b.hours}</p>
                         ) : null}
@@ -142,7 +142,7 @@ export default function FindGymPage() {
 
         {selected ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[500] p-3 sm:p-4 lg:inset-x-auto lg:bottom-auto lg:left-4 lg:top-4 lg:w-[340px]">
-            <div className="pointer-events-auto overflow-hidden rounded-2xl border border-white/12 bg-[#141414]/96 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-md">
+            <div className="pointer-events-auto overflow-hidden rounded-2xl border border-white/12 light:border-black/10 bg-[#141414]/96 light:bg-white/96 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-md">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={clubImage(selected.image_url, Math.max(0, selectedIndex))}
@@ -151,20 +151,20 @@ export default function FindGymPage() {
               />
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-display text-2xl tracking-wide text-white">{selected.name}</h2>
+                  <h2 className="font-display text-2xl tracking-wide text-white light:text-zinc-900">{selected.name}</h2>
                   <button
                     type="button"
                     onClick={() => setSelectedId(null)}
-                    className="rounded-md p-1 text-zinc-500 hover:bg-white/5 hover:text-white"
+                    className="rounded-md p-1 text-zinc-500 hover:bg-white/5 light:hover:bg-black/5 hover:text-white light:hover:text-zinc-900"
                     aria-label="Đóng"
                   >
                     ✕
                   </button>
                 </div>
                 {selected.description ? (
-                  <p className="mt-2 line-clamp-2 text-sm text-zinc-400">{selected.description}</p>
+                  <p className="mt-2 line-clamp-2 text-sm text-zinc-400 light:text-zinc-600">{selected.description}</p>
                 ) : null}
-                <p className="mt-3 text-sm text-zinc-300">{selected.address}</p>
+                <p className="mt-3 text-sm text-zinc-300 light:text-zinc-600">{selected.address}</p>
                 {selected.city ? (
                   <p className="text-xs text-zinc-500">
                     {[selected.district, selected.city].filter(Boolean).join(" · ")}
@@ -185,7 +185,7 @@ export default function FindGymPage() {
                   </Link>
                   <Link
                     href="/#membership"
-                    className="rounded-md border border-white/14 px-3 py-2 text-sm font-semibold text-zinc-200 hover:border-[#da1f27]/40"
+                    className="rounded-md border border-white/14 light:border-black/10 px-3 py-2 text-sm font-semibold text-zinc-200 light:text-zinc-600 hover:border-[#da1f27]/40"
                   >
                     Tham gia
                   </Link>

@@ -31,11 +31,11 @@ function MacroBar({
     <div>
       <div className="mb-1.5 flex justify-between text-[11px] uppercase tracking-wider">
         <span className="text-zinc-500">{label}</span>
-        <span className="tabular-nums text-zinc-400">
+        <span className="tabular-nums text-zinc-400 light:text-zinc-600">
           {Math.round(grams)}g · {pct}%
         </span>
       </div>
-      <div className="h-[3px] overflow-hidden bg-white/10">
+      <div className="h-[3px] overflow-hidden bg-white/10 light:bg-black/10">
         <div className="h-full transition-all duration-500" style={{ width: `${pct}%`, backgroundColor: color }} />
       </div>
     </div>
@@ -68,10 +68,10 @@ function FoodRow({ food, servings, index }: { food: Food; servings: number; inde
 
   return (
     <article
-      className="group grid gap-4 border-t border-white/8 py-6 transition hover:bg-white/[0.02] sm:grid-cols-[6.5rem_1fr] sm:gap-6 lg:grid-cols-[7rem_minmax(0,1.1fr)_minmax(0,0.9fr)]"
+      className="group grid gap-4 border-t border-white/8 light:border-black/10 py-6 transition hover:bg-white/[0.02] light:hover:bg-black/5 sm:grid-cols-[6.5rem_1fr] sm:gap-6 lg:grid-cols-[7rem_minmax(0,1.1fr)_minmax(0,0.9fr)]"
       style={{ animation: "fadeUp 0.5s ease both", animationDelay: `${Math.min(index, 8) * 0.04}s` }}
     >
-      <div className="relative aspect-square overflow-hidden bg-[#141414]">
+      <div className="relative aspect-square overflow-hidden bg-[#141414] light:bg-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={img}
@@ -81,7 +81,7 @@ function FoodRow({ food, servings, index }: { food: Food; servings: number; inde
       </div>
 
       <div className="min-w-0">
-        <h2 className="text-lg font-semibold text-white sm:text-xl">{food.name}</h2>
+        <h2 className="text-lg font-semibold text-white light:text-zinc-900 sm:text-xl">{food.name}</h2>
         <p className="mt-1 text-xs text-zinc-500">
           {servings === 1 ? "1 khẩu phần" : `${servings} khẩu phần`} · {Math.round(scaled.servingSizeG)}g
         </p>
@@ -92,7 +92,7 @@ function FoodRow({ food, servings, index }: { food: Food; servings: number; inde
           <p className="pb-1 text-xs uppercase tracking-wider text-zinc-500">kcal</p>
         </div>
         {per100g ? (
-          <p className="mt-2 text-[11px] text-zinc-600">
+          <p className="mt-2 text-[11px] text-zinc-600 light:text-zinc-500">
             /100g: {Math.round(per100g.calories)} kcal · Đ{Math.round(per100g.protein)} C
             {Math.round(per100g.carb)} B{Math.round(per100g.fat)}
           </p>
@@ -153,8 +153,8 @@ export default function FoodLookupPage() {
   }
 
   return (
-    <div className="relative min-h-[70vh] overflow-hidden bg-[#080808]">
-      <section className="relative isolate min-h-[46vh] overflow-hidden border-b border-white/10">
+    <div className="relative min-h-[70vh] overflow-hidden bg-[#080808] light:bg-[#f6f5f3]">
+      <section className="relative isolate min-h-[46vh] overflow-hidden border-b border-white/10 light:border-black/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={HERO} alt="" className="motion-kenburns absolute inset-0 h-full w-full object-cover object-center" />
         <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/40" />
@@ -179,9 +179,9 @@ export default function FoodLookupPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Tìm gà, cơm, whey, trứng…"
-              className="flex-1 border border-white/10 bg-[#0d0d0d]/90 px-4 py-3.5 text-white placeholder:text-zinc-600 focus:border-[#da1f27]/50 focus:outline-none sm:border-y sm:border-l-0 sm:border-r-0"
+              className="flex-1 border border-white/10 light:border-black/10 bg-[#0d0d0d]/90 light:bg-white px-4 py-3.5 text-white light:text-zinc-900 placeholder:text-zinc-600 light:placeholder:text-zinc-500 focus:border-[#da1f27]/50 focus:outline-none sm:border-y sm:border-l-0 sm:border-r-0"
             />
-            <label className="flex items-center gap-2 border border-white/10 bg-[#0d0d0d]/90 px-3 py-2 text-xs uppercase tracking-wider text-zinc-500 sm:border-y sm:border-x-0">
+            <label className="flex items-center gap-2 border border-white/10 light:border-black/10 bg-[#0d0d0d]/90 light:bg-white px-3 py-2 text-xs uppercase tracking-wider text-zinc-500 sm:border-y sm:border-x-0">
               Khẩu phần
               <input
                 type="number"
@@ -189,7 +189,7 @@ export default function FoodLookupPage() {
                 step="0.25"
                 value={servings}
                 onChange={(e) => setServings(e.target.value)}
-                className="w-14 border border-white/10 bg-black px-2 py-1.5 text-sm text-white focus:outline-none"
+                className="w-14 border border-white/10 light:border-black/10 bg-black light:bg-[#f6f5f3] px-2 py-1.5 text-sm text-white light:text-zinc-900 focus:outline-none"
               />
             </label>
             <button
@@ -220,10 +220,10 @@ export default function FoodLookupPage() {
       </section>
 
       <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-4">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 light:border-black/10 pb-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#da1f27]">Thư viện</p>
-            <h2 className="mt-1 font-display text-2xl tracking-wide text-white sm:text-3xl">
+            <h2 className="mt-1 font-display text-2xl tracking-wide text-white light:text-zinc-900 sm:text-3xl">
               {query ? `KẾT QUẢ “${query.toUpperCase()}”` : "TẤT CẢ MÓN"}
             </h2>
           </div>
@@ -232,7 +232,7 @@ export default function FoodLookupPage() {
             <Link href="/meal-plans" className="text-[#ff8a90] hover:text-white">
               Thực đơn mẫu →
             </Link>
-            <Link href="/food-log" className="hover:text-zinc-300">
+            <Link href="/food-log" className="hover:text-zinc-300 light:hover:text-zinc-600">
               Nhật ký ăn →
             </Link>
           </div>
@@ -241,12 +241,12 @@ export default function FoodLookupPage() {
         {loading ? (
           <div className="space-y-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-28 animate-pulse bg-white/[0.04]" />
+              <div key={i} className="h-28 animate-pulse bg-white/[0.04] light:bg-black/5" />
             ))}
           </div>
         ) : foods.length === 0 ? (
           <div className="max-w-lg py-10">
-            <p className="font-display text-3xl tracking-wide text-zinc-600">KHÔNG CÓ KẾT QUẢ</p>
+            <p className="font-display text-3xl tracking-wide text-zinc-600 light:text-zinc-500">KHÔNG CÓ KẾT QUẢ</p>
             <p className="mt-3 text-sm text-zinc-500">Thử từ khóa ngắn hơn (chicken, rice, egg…) hoặc xóa tìm kiếm.</p>
             <button
               type="button"

@@ -8,6 +8,7 @@ import ExerciseMuscleMap from "@/components/exercises/ExerciseMuscleMap";
 import MemberPageShell from "@/components/member/MemberPageShell";
 import { DifficultyBadge, GoalBadge } from "@/components/member/UtilityCard";
 import AuthorBadge from "@/components/common/AuthorBadge";
+import ContentVisibilityBadge from "@/components/common/ContentVisibilityBadge";
 import SaveWorkoutButton, { SaveWorkoutLoginHint } from "@/components/workouts/SaveWorkoutButton";
 import LikeContentButton from "@/components/common/LikeContentButton";
 import { savePTAttribution } from "@/lib/pt-attribution";
@@ -59,9 +60,9 @@ function PhaseDemo({
   poster?: string;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0a0a0a]">
+    <div className="overflow-hidden rounded-xl border border-white/10 light:border-black/10 bg-[#0a0a0a] light:bg-white">
       <ExerciseMedia src={src} alt={alt} preview className="aspect-[4/3] w-full object-cover" poster={poster} />
-      <p className="border-t border-white/6 px-3 py-2 text-center text-[10px] uppercase tracking-wide text-zinc-500">
+      <p className="border-t border-white/6 light:border-black/10 px-3 py-2 text-center text-[10px] uppercase tracking-wide text-zinc-500">
         {caption}
       </p>
     </div>
@@ -225,10 +226,10 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
     return (
       <MemberPageShell requireAuth={false} title="BUỔI TẬP" subtitle="Đang tải…">
         <div className="mx-auto max-w-6xl animate-pulse space-y-4">
-          <div className="h-8 w-48 rounded bg-white/5" />
+          <div className="h-8 w-48 rounded bg-white/5 light:bg-black/5" />
           <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-            <div className="h-96 rounded-2xl bg-white/5" />
-            <div className="h-80 rounded-2xl bg-white/5" />
+            <div className="h-96 rounded-2xl bg-white/5 light:bg-black/5" />
+            <div className="h-80 rounded-2xl bg-white/5 light:bg-black/5" />
           </div>
         </div>
       </MemberPageShell>
@@ -285,7 +286,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
         </div>
 
         {/* Workout header */}
-        <header className="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-[#111]">
+        <header className="mt-5 overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white">
           {workout.image_url ? (
             <div className="relative h-44 w-full sm:h-56">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -300,17 +301,19 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
             {isOwner ? (
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                  isPublished ? "bg-emerald-500/15 text-emerald-300" : "bg-white/5 text-zinc-400"
+                  isPublished ? "bg-emerald-500/15 text-emerald-300" : "bg-white/5 light:bg-black/5 text-zinc-400 light:text-zinc-600"
                 }`}
               >
                 {isPublished ? "Đã đăng" : "Bản nháp"}
               </span>
-            ) : null}
+            ) : (
+              <ContentVisibilityBadge isPublic={isPublished} />
+            )}
             <span className="text-xs text-zinc-500">
               {label(workoutGoalLabels, workout.goal)} · {label(difficultyLabels, workout.difficulty)}
             </span>
           </div>
-          <h1 className="mt-3 font-display text-3xl tracking-wide text-white sm:text-4xl">{workout.title}</h1>
+          <h1 className="mt-3 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">{workout.title}</h1>
           {workout.author ? (
             <div className="mt-3">
               <AuthorBadge
@@ -324,7 +327,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
             </div>
           ) : null}
           {isOwner ? (
-            <p className="mt-3 text-sm text-zinc-400">
+            <p className="mt-3 text-sm text-zinc-400 light:text-zinc-600">
               Bạn quản lý buổi tập này. Sửa nội dung, đăng lên catalog và theo dõi hội viên tìm thấy bạn.
             </p>
           ) : null}
@@ -341,7 +344,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                   type="button"
                   disabled={busy}
                   onClick={() => void togglePublish(!isPublished)}
-                  className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35 disabled:opacity-50"
+                  className="rounded-md border border-white/14 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/35 disabled:opacity-50"
                 >
                   {busy ? "…" : isPublished ? "Gỡ đăng" : "Đăng lên catalog"}
                 </button>
@@ -349,7 +352,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                   type="button"
                   disabled={busy}
                   onClick={() => void startSession()}
-                  className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-400 hover:border-white/30 disabled:opacity-50"
+                  className="rounded-md border border-white/14 light:border-black/10 px-4 py-2 text-sm text-zinc-400 light:text-zinc-600 hover:border-white/30 disabled:opacity-50"
                 >
                   Bắt đầu & ghi hiệp
                 </button>
@@ -370,7 +373,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                       type="button"
                       disabled={busy}
                       onClick={() => run(() => cloneAndEdit())}
-                      className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35 disabled:opacity-50"
+                      className="rounded-md border border-white/14 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/35 disabled:opacity-50"
                     >
                       Sao chép vào buổi tập của tôi
                     </button>
@@ -437,12 +440,12 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                   className={`shrink-0 rounded-lg border px-3 py-2 text-left transition ${
                     active
                       ? "border-[#da1f27]/50 bg-[#da1f27]/12 text-white"
-                      : "border-white/8 bg-[#111] text-zinc-400 hover:border-white/20"
+                      : "border-white/8 light:border-black/10 bg-[#111] light:bg-white text-zinc-400 light:text-zinc-600 hover:border-white/20"
                   }`}
                 >
                   <p className="text-[10px] uppercase tracking-wide text-zinc-500">#{i + 1}</p>
                   <p className="max-w-[9rem] truncate text-sm font-medium">{row.item.exercise_name}</p>
-                  <p className="text-[10px] text-zinc-600">
+                  <p className="text-[10px] text-zinc-600 light:text-zinc-500">
                     {row.item.sets} × {row.item.reps}
                   </p>
                 </button>
@@ -455,19 +458,19 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
           <div className="space-y-5">
             {item ? (
-              <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#111]">
-                <div className="border-b border-white/8 px-5 py-4 sm:px-6">
+              <section className="overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white">
+                <div className="border-b border-white/8 light:border-black/10 px-5 py-4 sm:px-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
                         Bài tập {index + 1} / {loaded.length}
                       </p>
-                      <h2 className="mt-1 font-display text-2xl tracking-wide text-white sm:text-3xl">
+                      <h2 className="mt-1 font-display text-2xl tracking-wide text-white light:text-zinc-900 sm:text-3xl">
                         {item.exercise_name}
                       </h2>
-                      <p className="mt-2 text-sm text-zinc-400">
+                      <p className="mt-2 text-sm text-zinc-400 light:text-zinc-600">
                         Khối lượng:{" "}
-                        <span className="font-semibold text-white">
+                        <span className="font-semibold text-white light:text-zinc-900">
                           {item.sets} hiệp × {item.reps} lần
                         </span>
                       </p>
@@ -485,20 +488,20 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                     <div className="mt-3 flex flex-wrap gap-2">
                       <DifficultyBadge value={exercise.difficulty} />
                       {exercise.equipment_name ? (
-                        <span className="rounded bg-white/8 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
+                        <span className="rounded bg-white/8 light:bg-black/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400 light:text-zinc-600">
                           {exercise.equipment_name}
                         </span>
                       ) : null}
-                      <span className="rounded bg-white/8 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
+                      <span className="rounded bg-white/8 light:bg-black/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400 light:text-zinc-600">
                         {label(mechanicLabels, exercise.mechanic)}
                       </span>
-                      <span className="rounded bg-white/8 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
+                      <span className="rounded bg-white/8 light:bg-black/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400 light:text-zinc-600">
                         {label(forceLabels, exercise.force)}
                       </span>
                     </div>
                   ) : null}
                   {exercise?.summary ? (
-                    <p className="mt-3 text-sm leading-relaxed text-zinc-400">{exercise.summary}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-zinc-400 light:text-zinc-600">{exercise.summary}</p>
                   ) : null}
                 </div>
 
@@ -518,7 +521,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                       ) : fallbackImg ? (
                         <PhaseDemo src={fallbackImg} alt={item.exercise_name} caption="Minh họa" />
                       ) : (
-                        <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 text-sm text-zinc-600">
+                        <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 light:border-black/10 text-sm text-zinc-600 light:text-zinc-500">
                           Chưa có media demo
                         </div>
                       )}
@@ -530,7 +533,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                           poster={poster}
                         />
                       ) : video1 ? (
-                        <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 text-sm text-zinc-600">
+                        <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 light:border-black/10 text-sm text-zinc-600 light:text-zinc-500">
                           Demo một pha
                         </div>
                       ) : null}
@@ -546,28 +549,28 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                         {steps.map((step, i) => (
                           <li
                             key={step.id}
-                            className="flex gap-3 rounded-xl border border-white/8 bg-[#0d0d0d] p-3"
+                            className="flex gap-3 rounded-xl border border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-white p-3"
                           >
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#da1f27]/15 text-sm font-semibold text-[#da1f27]">
                               {i + 1}
                             </span>
-                            <p className="pt-0.5 text-sm leading-relaxed text-zinc-300">{step.content}</p>
+                            <p className="pt-0.5 text-sm leading-relaxed text-zinc-300 light:text-zinc-600">{step.content}</p>
                           </li>
                         ))}
                       </ol>
                     </div>
                   ) : null}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 light:border-black/10 pt-4">
                     <button
                       type="button"
                       onClick={() => go(index - 1)}
                       disabled={loaded.length < 2}
-                      className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35 disabled:opacity-40"
+                      className="rounded-md border border-white/14 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/35 disabled:opacity-40"
                     >
                       ← Trước
                     </button>
-                    <p className="text-[10px] uppercase tracking-wide text-zinc-600">Phím ← →</p>
+                    <p className="text-[10px] uppercase tracking-wide text-zinc-600 light:text-zinc-500">Phím ← →</p>
                     <button
                       type="button"
                       onClick={() => go(index + 1)}
@@ -580,18 +583,18 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                 </div>
               </section>
             ) : (
-              <p className="rounded-xl border border-white/8 bg-[#111] px-5 py-8 text-center text-sm text-zinc-500">
+              <p className="rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-5 py-8 text-center text-sm text-zinc-500">
                 Buổi tập này chưa có bài tập.
               </p>
             )}
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-white/10 bg-[#111] p-5">
+            <div className="rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white p-5">
               <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
                 Nhóm cơ cho động tác này
               </h3>
-              <p className="mt-1 text-xs text-zinc-600">
+              <p className="mt-1 text-xs text-zinc-600 light:text-zinc-500">
                 Tô sáng theo bài tập hiện tại — không phải cả buổi.
               </p>
               <div className="mt-4">
@@ -600,7 +603,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
             </div>
 
             {roleGroups && (roleGroups.primary.length > 0 || roleGroups.secondary.length > 0) ? (
-              <div className="rounded-2xl border border-white/10 bg-[#111] p-5">
+              <div className="rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white p-5">
                 <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
                   Nhóm cơ mục tiêu
                 </h3>
@@ -610,7 +613,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#da1f27]">
                         Cơ chính
                       </p>
-                      <ul className="mt-1 space-y-1 text-zinc-300">
+                      <ul className="mt-1 space-y-1 text-zinc-300 light:text-zinc-600">
                         {roleGroups.primary.map((m) => (
                           <li key={`p-${m.muscle_id}`}>{m.muscle_name}</li>
                         ))}
@@ -622,7 +625,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#f59e0b]">
                         Cơ phụ
                       </p>
-                      <ul className="mt-1 space-y-1 text-zinc-300">
+                      <ul className="mt-1 space-y-1 text-zinc-300 light:text-zinc-600">
                         {roleGroups.secondary.map((m) => (
                           <li key={`s-${m.muscle_id}`}>{m.muscle_name}</li>
                         ))}
@@ -634,11 +637,11 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#fbbf24]">
                         Cơ hỗ trợ
                       </p>
-                      <ul className="mt-1 space-y-1 text-zinc-300">
+                      <ul className="mt-1 space-y-1 text-zinc-300 light:text-zinc-600">
                         {roleGroups.tertiary.map((m) => (
                           <li key={`t-${m.muscle_id}`}>
                             {m.muscle_name}
-                            <span className="ml-1 text-zinc-600">
+                            <span className="ml-1 text-zinc-600 light:text-zinc-500">
                               · {label(muscleRoleLabels, m.role)}
                             </span>
                           </li>
@@ -649,7 +652,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl border border-white/10 bg-[#111] p-5 text-sm text-zinc-600">
+              <div className="rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white p-5 text-sm text-zinc-600 light:text-zinc-500">
                 Chưa có dữ liệu nhóm cơ cho bài này.
               </div>
             )}

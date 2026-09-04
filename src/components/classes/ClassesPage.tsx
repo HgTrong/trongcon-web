@@ -142,9 +142,9 @@ function ClassesBody() {
   }
 
   return (
-    <div className="relative min-h-[70vh] overflow-hidden bg-[#080808]">
+    <div className="relative min-h-[70vh] overflow-hidden bg-[#080808] light:bg-[#f6f5f3]">
       {/* —— Hero —— */}
-      <section className="relative isolate min-h-[52vh] overflow-hidden border-b border-white/10">
+      <section className="relative isolate min-h-[52vh] overflow-hidden border-b border-white/10 light:border-black/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={HERO_IMG}
@@ -218,10 +218,10 @@ function ClassesBody() {
         {/* —— Already booked —— */}
         {myBooked.length > 0 ? (
           <section className="mb-14 motion-fade-up">
-            <div className="flex items-end justify-between gap-4 border-b border-white/10 pb-3">
+            <div className="flex items-end justify-between gap-4 border-b border-white/10 light:border-black/10 pb-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#da1f27]">Lịch của bạn</p>
-                <h2 className="mt-1 font-display text-2xl tracking-wide text-white sm:text-3xl">ĐÃ GIỮ CHỖ</h2>
+                <h2 className="mt-1 font-display text-2xl tracking-wide text-white light:text-zinc-900 sm:text-3xl">ĐÃ GIỮ CHỖ</h2>
               </div>
               <p className="text-xs text-zinc-500">{myBooked.length} buổi</p>
             </div>
@@ -229,13 +229,13 @@ function ClassesBody() {
               {myBooked.map((b, i) => (
                 <li
                   key={b.id}
-                  className="group relative border-b border-white/8 py-5 pr-4 sm:border-r sm:border-b-0 sm:px-5 sm:py-6 [&:nth-child(3n)]:sm:border-r-0"
+                  className="group relative border-b border-white/8 light:border-black/10 py-5 pr-4 sm:border-r sm:border-b-0 sm:px-5 sm:py-6 [&:nth-child(3n)]:sm:border-r-0"
                   style={{ animationDelay: `${i * 0.06}s` }}
                 >
-                  <p className="font-display text-3xl tabular-nums tracking-wide text-white">
+                  <p className="font-display text-3xl tabular-nums tracking-wide text-white light:text-zinc-900">
                     {formatClock(b.starts_at)}
                   </p>
-                  <p className="mt-2 text-sm font-medium text-zinc-200">{b.class_name || "Lớp nhóm"}</p>
+                  <p className="mt-2 text-sm font-medium text-zinc-200 light:text-zinc-600">{b.class_name || "Lớp nhóm"}</p>
                   <p className="mt-1 text-xs capitalize text-zinc-500">
                     {new Date(b.starts_at).toLocaleDateString("vi-VN", {
                       weekday: "short",
@@ -254,10 +254,10 @@ function ClassesBody() {
 
         {/* —— Upcoming schedule —— */}
         <section>
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 light:border-black/10 pb-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#da1f27]">Lịch studio</p>
-              <h2 className="mt-1 font-display text-2xl tracking-wide text-white sm:text-3xl">SẮP DIỄN RA</h2>
+              <h2 className="mt-1 font-display text-2xl tracking-wide text-white light:text-zinc-900 sm:text-3xl">SẮP DIỄN RA</h2>
             </div>
             {categories.length > 0 ? (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
@@ -265,7 +265,7 @@ function ClassesBody() {
                   type="button"
                   onClick={() => setFilter("all")}
                   className={`uppercase tracking-[0.14em] transition ${
-                    filter === "all" ? "text-white" : "text-zinc-500 hover:text-zinc-300"
+                    filter === "all" ? "text-white light:text-zinc-900" : "text-zinc-500 hover:text-zinc-300"
                   }`}
                 >
                   Tất cả
@@ -277,7 +277,7 @@ function ClassesBody() {
                     type="button"
                     onClick={() => setFilter(c)}
                     className={`uppercase tracking-[0.14em] transition ${
-                      filter === c ? "text-white" : "text-zinc-500 hover:text-zinc-300"
+                      filter === c ? "text-white light:text-zinc-900" : "text-zinc-500 hover:text-zinc-300"
                     }`}
                   >
                     {c}
@@ -291,12 +291,12 @@ function ClassesBody() {
           {loading ? (
             <div className="mt-10 space-y-4">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-24 animate-pulse bg-white/[0.04]" />
+                <div key={i} className="h-24 animate-pulse bg-white/[0.04] light:bg-black/5" />
               ))}
             </div>
           ) : grouped.length === 0 ? (
             <div className="mt-12 max-w-lg">
-              <p className="font-display text-3xl tracking-wide text-zinc-600">CHƯA CÓ LỊCH</p>
+              <p className="font-display text-3xl tracking-wide text-zinc-600 light:text-zinc-500">CHƯA CÓ LỊCH</p>
               <p className="mt-3 text-sm text-zinc-500">
                 Admin sẽ mở các buổi lớp nhóm tại đây. Quay lại sau hoặc kiểm tra thẻ hội viên.
               </p>
@@ -307,8 +307,8 @@ function ClassesBody() {
           ) : (
             <div className="mt-2">
               {grouped.map((g) => (
-                <div key={g.heading} className="border-b border-white/8 py-8 last:border-b-0">
-                  <h3 className="font-display text-xl tracking-wide text-zinc-400 sm:text-2xl">{g.heading}</h3>
+                <div key={g.heading} className="border-b border-white/8 light:border-black/10 py-8 last:border-b-0">
+                  <h3 className="font-display text-xl tracking-wide text-zinc-400 light:text-zinc-600 sm:text-2xl">{g.heading}</h3>
                   <ul className="mt-5 space-y-0">
                     {g.rows.map((s, idx) => {
                       const full = s.booked_count >= s.capacity;
@@ -320,25 +320,25 @@ function ClassesBody() {
                       return (
                         <li
                           key={s.id}
-                          className={`group grid gap-4 border-t border-white/8 py-6 transition sm:grid-cols-[5.5rem_1fr_auto] sm:items-center sm:gap-6 ${
+                          className={`group grid gap-4 border-t border-white/8 light:border-black/10 py-6 transition sm:grid-cols-[5.5rem_1fr_auto] sm:items-center sm:gap-6 ${
                             flash ? "bg-[#da1f27]/10" : "hover:bg-white/[0.02]"
                           }`}
                           style={{ animation: "fadeUp 0.55s ease both", animationDelay: `${Math.min(idx, 6) * 0.05}s` }}
                         >
                           <div>
-                            <p className="font-display text-3xl tabular-nums leading-none tracking-wide text-white sm:text-4xl">
+                            <p className="font-display text-3xl tabular-nums leading-none tracking-wide text-white light:text-zinc-900 sm:text-4xl">
                               {formatClock(s.starts_at)}
                             </p>
                             {dur ? <p className="mt-2 text-[11px] text-zinc-500">{dur}</p> : null}
                           </div>
 
                           <div className={`border-l-2 pl-4 ${tone.edge}`}>
-                            <p className="text-lg font-semibold text-white sm:text-xl">
+                            <p className="text-lg font-semibold text-white light:text-zinc-900 sm:text-xl">
                               {s.class_name || `Lớp #${s.group_class_id}`}
                             </p>
                             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
                               {s.category ? <span className={tone.soft}>{s.category}</span> : null}
-                              {s.category && s.branch_name ? <span className="text-zinc-600">·</span> : null}
+                              {s.category && s.branch_name ? <span className="text-zinc-600 light:text-zinc-500">·</span> : null}
                               {s.branch_name ? <span>{s.branch_name}</span> : null}
                             </p>
                             <div className="mt-4 max-w-xs">
@@ -348,7 +348,7 @@ function ClassesBody() {
                                 </span>
                                 <span>{full ? "Hết chỗ" : `Còn ${left}`}</span>
                               </div>
-                              <div className="mt-1.5 h-[3px] overflow-hidden bg-white/10">
+                              <div className="mt-1.5 h-[3px] overflow-hidden bg-white/10 light:bg-black/10">
                                 <div
                                   className={`h-full transition-all duration-700 ${full ? "bg-zinc-500" : tone.bar}`}
                                   style={{ width: `${pct}%` }}
@@ -362,7 +362,7 @@ function ClassesBody() {
                               type="button"
                               disabled={full || busyId !== null || !canBookClasses}
                               onClick={() => void book(s.id)}
-                              className="w-full min-w-[7.5rem] bg-[#da1f27] px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white transition enabled:hover:bg-[#e8353d] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 sm:w-auto"
+                              className="w-full min-w-[7.5rem] bg-[#da1f27] px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white transition enabled:hover:bg-[#e8353d] disabled:cursor-not-allowed disabled:bg-zinc-800 light:disabled:bg-zinc-100 disabled:text-zinc-500 sm:w-auto"
                             >
                               {!canBookClasses
                                 ? "Cần thẻ"

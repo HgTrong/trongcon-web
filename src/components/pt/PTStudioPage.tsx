@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { useAuth } from "@/context/AuthProvider";
+import { useToast } from "@/context/ToastProvider";
 import {
   listMyWorkouts,
   listMyRoutines,
@@ -18,13 +19,18 @@ import {
   deleteMyPTPackage,
   fetchMyPTEarnings,
   fetchMyPTPackagesStudio,
+  fetchMyTodayActivity,
   fetchSoldPTPackages,
+  markStudentsSeen,
   updateMyPTPackage,
   type EarningsSummary,
+  type MyTodayActivity,
   type PTPackage,
   type UserPTPackage,
 } from "@/lib/gym-commerce-api";
 import PTSchedulePanel from "@/components/pt/PTSchedulePanel";
+import ShareContentModal from "@/components/pt/ShareContentModal";
+import type { ShareContentType } from "@/lib/content-share-api";
 import type { MyRoutine, MyWorkout } from "@/lib/train-types";
 import type { MealPlan } from "@/lib/catalog-types";
 import { displayName, isPTUser } from "@/lib/user-utils";
@@ -46,7 +52,7 @@ function PublishToggle({
       className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition disabled:opacity-50 ${
         published
           ? "bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
-          : "bg-white/5 text-zinc-400 hover:bg-white/10"
+          : "bg-white/5 light:bg-black/5 text-zinc-400 light:text-zinc-600 hover:bg-white/10 light:hover:bg-black/10"
       }`}
     >
       {busy ? "…" : published ? "Đã đăng" : "Đăng công khai"}
@@ -65,6 +71,7 @@ function StudioRow({
   onToggle,
   onDelete,
   onEdit,
+  onSharePrivate,
 }: {
   title: string;
   meta: string;
@@ -76,6 +83,7 @@ function StudioRow({
   onToggle: (next: boolean) => void;
   onDelete?: () => void;
   onEdit?: () => void;
+  onSharePrivate?: () => void;
 }) {
   const thumb = imageUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -87,23 +95,23 @@ function StudioRow({
   );
 
   return (
-    <div className="flex items-center gap-3 overflow-hidden rounded-xl border border-white/8 bg-[#141414]">
+    <div className="flex items-center gap-3 overflow-hidden rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white">
       {editHref ? (
-        <Link href={editHref} className="relative h-[4.5rem] w-24 shrink-0 self-stretch bg-[#0c0c0c] sm:w-28">
+        <Link href={editHref} className="relative h-[4.5rem] w-24 shrink-0 self-stretch bg-[#0c0c0c] light:bg-zinc-100 sm:w-28">
           {thumb}
         </Link>
       ) : (
-        <div className="relative h-[4.5rem] w-24 shrink-0 self-stretch bg-[#0c0c0c] sm:w-28">{thumb}</div>
+        <div className="relative h-[4.5rem] w-24 shrink-0 self-stretch bg-[#0c0c0c] light:bg-zinc-100 sm:w-28">{thumb}</div>
       )}
       <div className="min-w-0 flex-1 py-3 pr-1">
         {editHref ? (
-          <Link href={editHref} className="block truncate font-semibold text-white hover:text-[#ff8a90]">
+          <Link href={editHref} className="block truncate font-semibold text-white light:text-zinc-900 hover:text-[#ff8a90]">
             {title}
           </Link>
         ) : (
-          <p className="truncate font-semibold text-white">{title}</p>
+          <p className="truncate font-semibold text-white light:text-zinc-900">{title}</p>
         )}
-        <p className="mt-0.5 truncate text-xs text-zinc-600">{meta}</p>
+        <p className="mt-0.5 truncate text-xs text-zinc-600 light:text-zinc-500">{meta}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {onEdit ? (
             <button
@@ -120,16 +128,26 @@ function StudioRow({
             </Link>
           ) : null}
           {viewHref ? (
-            <Link href={viewHref} className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 hover:text-white">
+            <Link href={viewHref} className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 hover:text-white light:hover:text-zinc-900">
               Xem công khai
             </Link>
+          ) : null}
+          {onSharePrivate ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onSharePrivate}
+              className="text-[11px] font-semibold uppercase tracking-wide text-[#ff8a90] hover:text-white disabled:opacity-50"
+            >
+              Gửi riêng
+            </button>
           ) : null}
           {onDelete ? (
             <button
               type="button"
               disabled={busy}
               onClick={onDelete}
-              className="text-[11px] font-semibold uppercase tracking-wide text-zinc-600 hover:text-[#ff8a90] disabled:opacity-50"
+              className="text-[11px] font-semibold uppercase tracking-wide text-zinc-600 light:text-zinc-500 hover:text-[#ff8a90] disabled:opacity-50"
             >
               Xóa
             </button>
@@ -158,13 +176,13 @@ function Section({
     <section className="mt-8">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl text-white">{title}</h2>
+          <h2 className="font-display text-2xl text-white light:text-zinc-900">{title}</h2>
           <p className="text-sm text-zinc-500">{subtitle}</p>
         </div>
         {action ? (
           <Link
             href={action.href}
-            className="shrink-0 rounded-md border border-white/12 px-3 py-2 text-xs font-semibold text-zinc-300 hover:border-[#da1f27]/40 hover:text-white"
+            className="shrink-0 rounded-md border border-white/12 light:border-black/10 px-3 py-2 text-xs font-semibold text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/40 hover:text-white light:hover:text-zinc-900"
           >
             {action.label}
           </Link>
@@ -176,12 +194,15 @@ function Section({
 }
 
 function StudioBody() {
+  const toast = useToast();
   const [workouts, setWorkouts] = useState<MyWorkout[]>([]);
   const [routines, setRoutines] = useState<MyRoutine[]>([]);
   const [mealPlans, setMealPlans] = useState<MealPlan[]>([]);
   const [packages, setPackages] = useState<PTPackage[]>([]);
   const [sold, setSold] = useState<UserPTPackage[]>([]);
   const [earnings, setEarnings] = useState<EarningsSummary | null>(null);
+  const [today, setToday] = useState<MyTodayActivity | null>(null);
+  const [markingSeen, setMarkingSeen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -189,6 +210,7 @@ function StudioBody() {
   const [pkgSessions, setPkgSessions] = useState(8);
   const [pkgPrice, setPkgPrice] = useState(1_500_000);
   const [editingPkgId, setEditingPkgId] = useState<number | null>(null);
+  const [shareTarget, setShareTarget] = useState<{ type: ShareContentType; id: number; title: string } | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -200,14 +222,16 @@ function StudioBody() {
       fetchMyPTPackagesStudio().catch(() => ({ data: [] as PTPackage[] })),
       fetchSoldPTPackages({ status: "active", limit: 50 }).catch(() => ({ data: [] as UserPTPackage[] })),
       fetchMyPTEarnings().catch(() => null),
+      fetchMyTodayActivity().catch(() => null),
     ])
-      .then(([w, r, m, p, s, e]) => {
+      .then(([w, r, m, p, s, e, t]) => {
         setWorkouts(w.data || []);
         setRoutines(r.data || []);
         setMealPlans(m.data || []);
         setPackages(p.data || []);
         setSold(s.data || []);
         setEarnings(e);
+        setToday(t);
       })
       .catch((err) => {
         setWorkouts([]);
@@ -217,6 +241,18 @@ function StudioBody() {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  const dismissUnseen = useCallback(async () => {
+    setMarkingSeen(true);
+    try {
+      await markStudentsSeen();
+      setToday((prev) => (prev ? { ...prev, unseen_count: 0, unseen_packages: [] } : prev));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Không cập nhật được");
+    } finally {
+      setMarkingSeen(false);
+    }
+  }, [toast]);
 
   useEffect(() => {
     load();
@@ -236,12 +272,13 @@ function StudioBody() {
     try {
       const updated = await updateMyWorkout(w.id, { is_public: next });
       setWorkouts((prev) => prev.map((x) => (x.id === w.id ? { ...x, ...updated } : x)));
+      toast.success(next ? "Đã đăng buổi tập lên catalog" : "Đã ẩn buổi tập");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không cập nhật được buổi tập");
+      toast.error(err instanceof Error ? err.message : "Không cập nhật được buổi tập");
     } finally {
       setBusyId(null);
     }
-  }, []);
+  }, [toast]);
 
   const removeWorkout = useCallback(
     async (w: MyWorkout) => {
@@ -250,13 +287,14 @@ function StudioBody() {
       try {
         await deleteMyWorkout(w.id);
         setWorkouts((prev) => prev.filter((x) => x.id !== w.id));
+        toast.success("Đã xóa buổi tập");
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Không xóa được buổi tập");
+        toast.error(err instanceof Error ? err.message : "Không xóa được buổi tập");
       } finally {
         setBusyId(null);
       }
     },
-    [],
+    [toast],
   );
 
   const toggleRoutine = useCallback(async (r: MyRoutine, next: boolean) => {
@@ -264,12 +302,13 @@ function StudioBody() {
     try {
       await updateMyRoutine(r.id, { is_public: next });
       setRoutines((prev) => prev.map((x) => (x.id === r.id ? { ...x, is_public: next } : x)));
+      toast.success(next ? "Đã đăng giáo án lên catalog" : "Đã ẩn giáo án");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không cập nhật được giáo án");
+      toast.error(err instanceof Error ? err.message : "Không cập nhật được giáo án");
     } finally {
       setBusyId(null);
     }
-  }, []);
+  }, [toast]);
 
   const removeRoutine = useCallback(async (r: MyRoutine) => {
     if (!window.confirm(`Xóa “${r.title}”? Thao tác này không hoàn tác được.`)) return;
@@ -277,24 +316,26 @@ function StudioBody() {
     try {
       await deleteMyRoutine(r.id);
       setRoutines((prev) => prev.filter((x) => x.id !== r.id));
+      toast.success("Đã xóa giáo án");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không xóa được giáo án");
+      toast.error(err instanceof Error ? err.message : "Không xóa được giáo án");
     } finally {
       setBusyId(null);
     }
-  }, []);
+  }, [toast]);
 
   const toggleMealPlan = useCallback(async (m: MealPlan, next: boolean) => {
     setBusyId(`m-${m.id}`);
     try {
       await updateMyMealPlan(m.id, { is_public: next });
       setMealPlans((prev) => prev.map((x) => (x.id === m.id ? { ...x, is_public: next } : x)));
+      toast.success(next ? "Đã đăng thực đơn lên catalog" : "Đã ẩn thực đơn");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không cập nhật được thực đơn");
+      toast.error(err instanceof Error ? err.message : "Không cập nhật được thực đơn");
     } finally {
       setBusyId(null);
     }
-  }, []);
+  }, [toast]);
 
   const resetPackageForm = useCallback(() => {
     setEditingPkgId(null);
@@ -323,6 +364,7 @@ function StudioBody() {
         });
         setPackages((prev) => prev.map((x) => (x.id === editingPkgId ? { ...x, ...updated.package } : x)));
         resetPackageForm();
+        toast.success("Đã lưu gói PT");
       } else {
         const res = await createMyPTPackage({
           title: pkgTitle.trim(),
@@ -334,25 +376,27 @@ function StudioBody() {
         });
         setPackages((prev) => [res.package, ...prev]);
         resetPackageForm();
+        toast.success("Đã tạo gói PT mới");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : editingPkgId ? "Không cập nhật được gói" : "Không tạo được gói");
+      toast.error(err instanceof Error ? err.message : editingPkgId ? "Không cập nhật được gói" : "Không tạo được gói");
     } finally {
       setBusyId(null);
     }
-  }, [pkgTitle, pkgSessions, pkgPrice, editingPkgId, resetPackageForm]);
+  }, [pkgTitle, pkgSessions, pkgPrice, editingPkgId, resetPackageForm, toast]);
 
   const togglePackage = useCallback(async (p: PTPackage, next: boolean) => {
     setBusyId(`p-${p.id}`);
     try {
       const updated = await updateMyPTPackage(p.id, { is_public: next });
       setPackages((prev) => prev.map((x) => (x.id === p.id ? updated.package : x)));
+      toast.success(next ? "Đã đăng gói lên catalog" : "Đã ẩn gói");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không cập nhật được gói");
+      toast.error(err instanceof Error ? err.message : "Không cập nhật được gói");
     } finally {
       setBusyId(null);
     }
-  }, []);
+  }, [toast]);
 
   const removePackage = useCallback(
     async (p: PTPackage) => {
@@ -362,20 +406,21 @@ function StudioBody() {
         await deleteMyPTPackage(p.id);
         setPackages((prev) => prev.filter((x) => x.id !== p.id));
         if (editingPkgId === p.id) resetPackageForm();
+        toast.success("Đã xóa gói");
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Không xóa được gói");
+        toast.error(err instanceof Error ? err.message : "Không xóa được gói");
       } finally {
         setBusyId(null);
       }
     },
-    [editingPkgId, resetPackageForm],
+    [editingPkgId, resetPackageForm, toast],
   );
 
   if (loading) {
     return (
       <div className="mt-8 grid gap-2">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-16 animate-pulse rounded-xl bg-white/5" />
+          <div key={i} className="h-16 animate-pulse rounded-xl bg-white/5 light:bg-black/5" />
         ))}
       </div>
     );
@@ -391,14 +436,44 @@ function StudioBody() {
       {error ? (
         <div className="mb-4 rounded-xl border border-[#da1f27]/30 bg-[#da1f27]/10 px-4 py-3 text-sm text-[#ff8a90]">
           {error}{" "}
-          <button type="button" onClick={load} className="underline hover:text-white">
+          <button type="button" onClick={load} className="underline hover:text-white light:hover:text-zinc-900">
             Thử lại
           </button>
         </div>
       ) : null}
 
+      {today && today.unseen_count > 0 ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-lg">
+              🔔
+            </span>
+            <div>
+              <p className="font-semibold text-amber-200">
+                {today.unseen_count} học viên mới đăng ký chưa xem
+              </p>
+              <p className="mt-0.5 text-xs text-amber-200/70">
+                {today.unseen_packages
+                  .slice(0, 3)
+                  .map((p) => p.student_name)
+                  .join(", ")}
+                {today.unseen_count > 3 ? ` và ${today.unseen_count - 3} người khác` : ""} — xem chi tiết bên dưới.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={markingSeen}
+            onClick={dismissUnseen}
+            className="shrink-0 rounded-md border border-amber-500/40 px-3 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/15 disabled:opacity-50"
+          >
+            {markingSeen ? "…" : "Đã xem"}
+          </button>
+        </div>
+      ) : null}
+
       <div className="rounded-xl border border-[#da1f27]/20 bg-[#da1f27]/8 px-5 py-4">
-        <p className="text-sm text-zinc-300">
+        <p className="text-sm text-zinc-300 light:text-zinc-600">
           Bạn sở hữu nội dung này. Sửa bất cứ lúc nào, đăng lên catalog công khai để hội viên tìm thấy qua thẻ HLV,
           và theo dõi lượt xem trên các buổi tập đã đăng.
         </p>
@@ -407,13 +482,59 @@ function StudioBody() {
         </p>
       </div>
 
+      {today ? (
+        <section className="mt-6">
+          <h2 className="font-display text-2xl text-white light:text-zinc-900">Hoạt động hôm nay</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white px-5 py-4">
+              <p className="text-xs uppercase tracking-wide text-zinc-500">Tiền vào hôm nay</p>
+              <p className="mt-1 font-display text-2xl text-white light:text-zinc-900">
+                {today.today_revenue.toLocaleString("vi-VN")}{" "}
+                <span className="text-sm text-zinc-500">{today.currency}</span>
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white px-5 py-4">
+              <p className="text-xs uppercase tracking-wide text-zinc-500">Hoa hồng hôm nay</p>
+              <p className="mt-1 font-display text-2xl text-white light:text-zinc-900">
+                {today.today_pt_earnings.toLocaleString("vi-VN")}{" "}
+                <span className="text-sm text-zinc-500">{today.currency}</span>
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white px-5 py-4">
+              <p className="text-xs uppercase tracking-wide text-zinc-500">Học viên đăng ký mới</p>
+              <p className="mt-1 font-display text-2xl text-white light:text-zinc-900">{today.today_new_students}</p>
+            </div>
+          </div>
+          {today.today_packages.length > 0 ? (
+            <div className="mt-3 divide-y divide-white/8 light:divide-black/10 overflow-hidden rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white">
+              {today.today_packages.map((p) => (
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                  <div>
+                    <span className="font-medium text-white light:text-zinc-900">{p.student_name}</span>
+                    <span className="text-zinc-500"> · {p.package_title}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs text-zinc-500">
+                    <span className="text-zinc-300 light:text-zinc-600">
+                      +{p.price.toLocaleString("vi-VN")} {p.currency}
+                    </span>
+                    <span>{new Date(p.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-zinc-600 light:text-zinc-500">Chưa có học viên đăng ký mới hôm nay.</p>
+          )}
+        </section>
+      ) : null}
+
       <Section
         title="Giáo án"
         subtitle="Kế hoạch nhiều ngày bạn quản lý"
         action={{ href: "/train/routines/new", label: "Tạo giáo án" }}
       >
         {routines.length === 0 ? (
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-zinc-600 light:text-zinc-500">
             Chưa có giáo án. Tạo một kế hoạch nhiều ngày và đăng dưới tên của bạn.
           </p>
         ) : (
@@ -429,6 +550,7 @@ function StudioBody() {
               busy={busyId === `r-${r.id}`}
               onToggle={(next) => toggleRoutine(r, next)}
               onDelete={() => void removeRoutine(r)}
+              onSharePrivate={() => setShareTarget({ type: "routine", id: r.id, title: r.title })}
             />
           ))
         )}
@@ -440,9 +562,9 @@ function StudioBody() {
         action={{ href: "/train/workouts/new", label: "Tạo buổi tập" }}
       >
         {workouts.length === 0 ? (
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-zinc-600 light:text-zinc-500">
             Chưa có buổi tập. Tạo tại đây, hoặc nhờ admin gắn{" "}
-            <span className="text-zinc-400">Người đăng</span> là tài khoản của bạn trên mẫu có sẵn.
+            <span className="text-zinc-400 light:text-zinc-600">Người đăng</span> là tài khoản của bạn trên mẫu có sẵn.
           </p>
         ) : (
           workouts.map((w) => {
@@ -460,6 +582,7 @@ function StudioBody() {
                 busy={busyId === `w-${w.id}`}
                 onToggle={(next) => toggleWorkout(w, next)}
                 onDelete={() => void removeWorkout(w)}
+                onSharePrivate={() => setShareTarget({ type: "workout", id: w.id, title: w.title })}
               />
             );
           })
@@ -472,7 +595,7 @@ function StudioBody() {
         action={{ href: "/coach", label: "Tạo thực đơn" }}
       >
         {mealPlans.length === 0 ? (
-          <p className="text-sm text-zinc-600">Chưa có thực đơn.</p>
+          <p className="text-sm text-zinc-600 light:text-zinc-500">Chưa có thực đơn.</p>
         ) : (
           mealPlans.map((m) => (
             <StudioRow
@@ -484,6 +607,7 @@ function StudioBody() {
               published={Boolean(m.is_public)}
               busy={busyId === `m-${m.id}`}
               onToggle={(next) => toggleMealPlan(m, next)}
+              onSharePrivate={() => setShareTarget({ type: "meal_plan", id: m.id, title: m.title })}
             />
           ))
         )}
@@ -497,13 +621,13 @@ function StudioBody() {
       </Section>
 
       <Section title="Gói PT" subtitle="Gói buổi tập 1-1 — bạn tự đặt giá">
-        <div className="mb-3 flex flex-wrap items-end gap-2 rounded-xl border border-white/8 bg-[#141414] p-3">
+        <div className="mb-3 flex flex-wrap items-end gap-2 rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white p-3">
           <label className="text-xs text-zinc-500">
             Tên gói
             <input
               value={pkgTitle}
               onChange={(e) => setPkgTitle(e.target.value)}
-              className="mt-1 block w-40 rounded border border-white/10 bg-black/40 px-2 py-1.5 text-sm text-white"
+              className="mt-1 block w-40 rounded border border-white/10 light:border-black/10 bg-black/40 light:bg-black/5 px-2 py-1.5 text-sm text-white light:text-zinc-900"
               placeholder="8 buổi sức mạnh"
             />
           </label>
@@ -514,7 +638,7 @@ function StudioBody() {
               min={1}
               value={pkgSessions}
               onChange={(e) => setPkgSessions(Number(e.target.value) || 1)}
-              className="mt-1 block w-20 rounded border border-white/10 bg-black/40 px-2 py-1.5 text-sm text-white"
+              className="mt-1 block w-20 rounded border border-white/10 light:border-black/10 bg-black/40 light:bg-black/5 px-2 py-1.5 text-sm text-white light:text-zinc-900"
             />
           </label>
           <label className="text-xs text-zinc-500">
@@ -524,7 +648,7 @@ function StudioBody() {
               min={0}
               value={pkgPrice}
               onChange={(e) => setPkgPrice(Number(e.target.value) || 0)}
-              className="mt-1 block w-32 rounded border border-white/10 bg-black/40 px-2 py-1.5 text-sm text-white"
+              className="mt-1 block w-32 rounded border border-white/10 light:border-black/10 bg-black/40 light:bg-black/5 px-2 py-1.5 text-sm text-white light:text-zinc-900"
             />
           </label>
           <button
@@ -540,14 +664,14 @@ function StudioBody() {
               type="button"
               disabled={busyId === "pkg-new"}
               onClick={resetPackageForm}
-              className="rounded-md border border-white/12 px-3 py-2 text-xs font-semibold text-zinc-400 hover:text-white disabled:opacity-50"
+              className="rounded-md border border-white/12 light:border-black/10 px-3 py-2 text-xs font-semibold text-zinc-400 light:text-zinc-600 hover:text-white light:hover:text-zinc-900 disabled:opacity-50"
             >
               Hủy
             </button>
           ) : null}
         </div>
         {packages.length === 0 ? (
-          <p className="text-sm text-zinc-600">Chưa có gói. Tạo gói để hội viên mua buổi tập 1-1.</p>
+          <p className="text-sm text-zinc-600 light:text-zinc-500">Chưa có gói. Tạo gói để hội viên mua buổi tập 1-1.</p>
         ) : (
           packages.map((p) => (
             <StudioRow
@@ -569,7 +693,7 @@ function StudioBody() {
         subtitle="Gói đã bán còn hiệu lực — chat, nhận lịch, hoàn thành buổi kèm bằng chứng"
       >
         {sold.length === 0 ? (
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-zinc-600 light:text-zinc-500">
             Chưa có gói đã bán. Khi hội viên mua gói, họ sẽ hiện ở đây.
           </p>
         ) : (
@@ -590,7 +714,7 @@ function StudioBody() {
                 className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition ${
                   unread > 0
                     ? "border-[#da1f27]/40 bg-[#da1f27]/[0.06] hover:border-[#da1f27]/60"
-                    : "border-white/8 bg-[#141414] hover:border-[#da1f27]/40"
+                    : "border-white/8 light:border-black/10 bg-[#141414] light:bg-white hover:border-[#da1f27]/40"
                 }`}
               >
                 <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#da1f27]/20 text-xs font-semibold text-[#ff8a90]">
@@ -603,9 +727,9 @@ function StudioBody() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="truncate font-semibold text-white">{name}</p>
+                    <p className="truncate font-semibold text-white light:text-zinc-900">{name}</p>
                     {pending > 0 ? (
-                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-300">
+                      <span className="rounded-full bg-white/10 light:bg-black/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-300 light:text-zinc-600">
                         {pending} chờ xử lý
                       </span>
                     ) : null}
@@ -614,13 +738,13 @@ function StudioBody() {
                     {p.package_title || "Gói PT"} · {p.session_used}/{p.session_total} buổi
                   </p>
                   {p.last_message ? (
-                    <p className={`mt-1 truncate text-xs ${unread > 0 ? "font-medium text-zinc-200" : "text-zinc-500"}`}>
+                    <p className={`mt-1 truncate text-xs ${unread > 0 ? "font-medium text-zinc-200 light:text-zinc-900" : "text-zinc-500"}`}>
                       {p.last_message}
                     </p>
                   ) : (
-                    <p className="mt-1 text-xs text-zinc-600">Chưa có tin nhắn</p>
+                    <p className="mt-1 text-xs text-zinc-600 light:text-zinc-500">Chưa có tin nhắn</p>
                   )}
-                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10 light:bg-black/10">
                     <div className="h-full rounded-full bg-[#da1f27]" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
@@ -634,28 +758,37 @@ function StudioBody() {
       </Section>
 
       <Section title="Thu nhập" subtitle="Phần chia của bạn từ gói PT đã bán (đối soát tại phòng tập)">
-        <div className="rounded-xl border border-white/8 bg-[#141414] px-5 py-4">
-          <p className="text-sm text-zinc-400">Tổng đã ghi nhận</p>
-          <p className="mt-1 font-display text-3xl text-white">
+        <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white px-5 py-4">
+          <p className="text-sm text-zinc-400 light:text-zinc-600">Tổng đã ghi nhận</p>
+          <p className="mt-1 font-display text-3xl text-white light:text-zinc-900">
             {(earnings?.total_pt_amount ?? 0).toLocaleString("vi-VN")}{" "}
             <span className="text-sm text-zinc-500">{earnings?.currency || "VND"}</span>
           </p>
           {(earnings?.data?.length ?? 0) > 0 ? (
-            <ul className="mt-4 space-y-2 border-t border-white/8 pt-3">
+            <ul className="mt-4 space-y-2 border-t border-white/8 light:border-black/10 pt-3">
               {earnings!.data.slice(0, 8).map((row) => (
                 <li key={row.id} className="flex justify-between gap-3 text-xs text-zinc-500">
                   <span>{new Date(row.created_at).toLocaleString("vi-VN")}</span>
-                  <span className="text-zinc-300">
+                  <span className="text-zinc-300 light:text-zinc-600">
                     +{row.pt_amount.toLocaleString("vi-VN")} ({row.pt_percent}%)
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-xs text-zinc-600">Chưa có doanh số.</p>
+            <p className="mt-3 text-xs text-zinc-600 light:text-zinc-500">Chưa có doanh số.</p>
           )}
         </div>
       </Section>
+
+      {shareTarget ? (
+        <ShareContentModal
+          contentType={shareTarget.type}
+          contentId={shareTarget.id}
+          contentTitle={shareTarget.title}
+          onClose={() => setShareTarget(null)}
+        />
+      ) : null}
     </>
   );
 }
@@ -672,10 +805,10 @@ export default function PTStudioPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#da1f27]">Khu vực HLV</p>
-              <h1 className="mt-2 font-display text-4xl tracking-wide text-white sm:text-5xl">
+              <h1 className="mt-2 font-display text-4xl tracking-wide text-white light:text-zinc-900 sm:text-5xl">
                 STUDIO PT
               </h1>
-              <p className="mt-2 max-w-xl text-sm text-zinc-400">
+              <p className="mt-2 max-w-xl text-sm text-zinc-400 light:text-zinc-600">
                 {isPT
                   ? `${user ? `Xin chào, ${displayName(user)} — ` : ""}tạo buổi tập & giáo án, rồi đăng lên catalog công khai dưới thẻ HLV của bạn.`
                   : "Khu vực dành riêng cho huấn luyện viên của phòng tập."}
@@ -692,16 +825,16 @@ export default function PTStudioPage() {
                   </Link>
                   <Link
                     href="/train/routines/new"
-                    className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/40"
+                    className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/40"
                   >
                     Giáo án mới
                   </Link>
                 </>
               ) : null}
-              <Link href="/trainers" className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300">
+              <Link href="/trainers" className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600">
                 Danh sách HLV
               </Link>
-              <Link href="/" className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-500">
+              <Link href="/" className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-500">
                 ← Trang chủ
               </Link>
             </div>
@@ -713,8 +846,8 @@ export default function PTStudioPage() {
         {isPT ? (
           <StudioBody />
         ) : (
-          <div className="rounded-xl border border-white/10 bg-white/[0.02] px-6 py-16 text-center">
-            <p className="text-sm text-zinc-400">
+          <div className="rounded-xl border border-white/10 light:border-black/10 bg-white/[0.02] light:bg-black/5 px-6 py-16 text-center">
+            <p className="text-sm text-zinc-400 light:text-zinc-600">
               Studio PT dành cho HLV phòng tập. Liên hệ admin để tạo hồ sơ trainer.
             </p>
             <Link href="/member" className="mt-4 inline-block text-sm text-[#da1f27] hover:underline">

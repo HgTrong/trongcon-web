@@ -8,6 +8,13 @@ export async function loginUser(payload: LoginPayload): Promise<AuthSession> {
   });
 }
 
+export async function requestSignupOTP(email: string) {
+  return apiFetch<{ status: string; message: string }>("/user/signup/request-otp", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
 export async function signupUser(payload: SignupPayload): Promise<AuthSession> {
   return apiFetch<AuthSession>("/user/signup", {
     method: "POST",

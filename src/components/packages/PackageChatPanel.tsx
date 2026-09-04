@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   acceptPTSessionOffer,
@@ -10,6 +11,7 @@ import {
   declinePTSessionOffer,
   fetchPTPackageMessages,
   fetchPTSessionOffers,
+  logSessionDirect,
   markPTSessionNoShow,
   rejectPTSessionOfferProof,
   reschedulePTSessionOffer,
@@ -20,6 +22,7 @@ import {
 import { uploadUserFile } from "@/lib/upload-api";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthProvider";
+import { useToast } from "@/context/ToastProvider";
 import UserAvatar from "@/components/profile/UserAvatar";
 
 type Props = {
@@ -57,6 +60,12 @@ function statusLabel(status: string) {
   }
 }
 
+const SHARED_CONTENT_INFO: Record<string, { label: string; href: (id: number) => string }> = {
+  workout: { label: "Buổi tập", href: (id) => `/workouts/${id}` },
+  routine: { label: "Giáo án", href: (id) => `/routines/${id}` },
+  meal_plan: { label: "Thực đơn", href: (id) => `/meal-plans/${id}` },
+};
+
 function statusTone(status: string) {
   switch (status) {
     case "scheduled":
@@ -64,7 +73,7 @@ function statusTone(status: string) {
     case "awaiting_confirmation":
       return "bg-amber-500/15 text-amber-300 border-amber-500/35";
     case "completed":
-      return "bg-white/10 text-zinc-300 border-white/15";
+      return "bg-white/10 light:bg-black/10 text-zinc-300 light:text-zinc-600 border-white/15";
     case "no_show":
       return "bg-orange-500/15 text-orange-300 border-orange-500/35";
     case "declined":
@@ -93,7 +102,7 @@ function ChatBubbleAvatar({
         profile_picture: picture,
       }}
       size="sm"
-      className={mine ? "ring-1 ring-[#da1f27]/40" : "ring-1 ring-white/10"}
+      className={mine ? "ring-1 ring-[#da1f27]/40" : "ring-1 ring-white/10 light:ring-black/10"}
     />
   );
 }
@@ -106,6 +115,7 @@ export default function PackageChatPanel({
   onOffersChanged,
 }: Props) {
   const { user } = useAuth();
+  const toast = useToast();
   const [messages, setMessages] = useState<PTChatMessage[]>([]);
   const [offersById, setOffersById] = useState<Record<number, PTSessionOffer>>({});
   const [canSend, setCanSend] = useState(false);
@@ -124,6 +134,11 @@ export default function PackageChatPanel({
   const [reschedulingId, setReschedulingId] = useState<number | null>(null);
   const [rescheduleValue, setRescheduleValue] = useState("");
   const [loading, setLoading] = useState(true);
+  const [showLogForm, setShowLogForm] = useState(false);
+  const [logTaughtAt, setLogTaughtAt] = useState(() => toLocalInputValue(new Date()));
+  const [logNote, setLogNote] = useState("");
+  const [logFile, setLogFile] = useState<File | null>(null);
+  const [logging, setLogging] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const lastIdRef = useRef(0);
 
@@ -241,6 +256,7 @@ export default function PackageChatPanel({
       setOfferNote("");
       await loadAll();
       onOffersChanged?.();
+      toast.success("Đã gửi đề xuất buổi tập");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Đề xuất lịch thất bại");
     } finally {
@@ -248,13 +264,40 @@ export default function PackageChatPanel({
     }
   }
 
-  async function runOfferAction(key: string, fn: () => Promise<PTSessionOffer>) {
+  async function onLogDirect(e: React.FormEvent) {
+    e.preventDefault();
+    if (!logFile || logging) return;
+    setLogging(true);
+    setError(null);
+    try {
+      const url = await uploadUserFile(logFile, "common");
+      const offer = await logSessionDirect(packageId, {
+        taught_at: logTaughtAt ? new Date(logTaughtAt).toISOString() : undefined,
+        proof_image_url: url,
+        note: logNote.trim() || undefined,
+      });
+      mergeOffers([offer]);
+      setLogNote("");
+      setLogFile(null);
+      setShowLogForm(false);
+      await loadAll();
+      onOffersChanged?.();
+      toast.success("Đã ghi nhận buổi tập — chờ học viên hoặc admin xác nhận");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Ghi nhận buổi tập thất bại");
+    } finally {
+      setLogging(false);
+    }
+  }
+
+  async function runOfferAction(key: string, fn: () => Promise<PTSessionOffer>, successMessage?: string) {
     setActionKey(key);
     setError(null);
     try {
       const offer = await fn();
       mergeOffers([offer]);
       onOffersChanged?.();
+      if (successMessage) toast.success(successMessage);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Thao tác thất bại");
     } finally {
@@ -276,6 +319,7 @@ export default function PackageChatPanel({
       mergeOffers([offer]);
       setCompleteFile((prev) => ({ ...prev, [offerId]: null }));
       onOffersChanged?.();
+      toast.success("Đã gửi bằng chứng — chờ học viên xác nhận");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Gửi bằng chứng thất bại");
     } finally {
@@ -290,6 +334,7 @@ export default function PackageChatPanel({
       const offer = await confirmPTSessionOffer(packageId, offerId);
       mergeOffers([offer]);
       onOffersChanged?.();
+      toast.success("Đã xác nhận buổi tập");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Xác nhận thất bại");
     } finally {
@@ -311,6 +356,7 @@ export default function PackageChatPanel({
       mergeOffers([offer]);
       setReschedulingId(null);
       onOffersChanged?.();
+      toast.success("Đã đổi lịch buổi tập");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Đổi lịch thất bại");
     } finally {
@@ -325,6 +371,7 @@ export default function PackageChatPanel({
       const offer = await rejectPTSessionOfferProof(packageId, offerId);
       mergeOffers([offer]);
       onOffersChanged?.();
+      toast.success("Đã từ chối bằng chứng — HLV cần gửi lại");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Từ chối thất bại");
     } finally {
@@ -346,7 +393,7 @@ export default function PackageChatPanel({
     <section id="chat" className="mt-10 scroll-mt-24">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl tracking-wide text-white">CHAT</h2>
+          <h2 className="font-display text-2xl tracking-wide text-white light:text-zinc-900">CHAT</h2>
           <p className="mt-1 text-xs text-zinc-500">
             {peerName ? `Trò chuyện với ${peerName}` : "Tin nhắn gói PT"} · đề xuất → chấp nhận → bằng chứng → học viên
             xác nhận
@@ -354,10 +401,10 @@ export default function PackageChatPanel({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[linear-gradient(180deg,#161616_0%,#101010_100%)] shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
+      <div className="overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[linear-gradient(180deg,#161616_0%,#101010_100%)] shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
         <form
           onSubmit={(e) => void onPropose(e)}
-          className="border-b border-white/8 bg-[#da1f27]/[0.06] px-4 py-4 sm:px-5"
+          className="border-b border-white/8 light:border-black/10 bg-[#da1f27]/[0.06] px-4 py-4 sm:px-5"
         >
           <div className="flex items-center gap-2">
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#da1f27]/20 text-[10px] font-bold text-[#ff8a90]">
@@ -373,7 +420,7 @@ export default function PackageChatPanel({
                 value={startsAt}
                 onChange={(e) => setStartsAt(e.target.value)}
                 disabled={!canSend || proposing}
-                className="w-full rounded-xl border border-white/12 bg-black/50 px-3 py-2.5 text-sm text-white outline-none ring-[#da1f27]/0 transition focus:border-[#da1f27]/50 focus:ring-2 focus:ring-[#da1f27]/25 disabled:opacity-50 [color-scheme:dark]"
+                className="w-full rounded-xl border border-white/12 light:border-black/10 bg-black/50 px-3 py-2.5 text-sm text-white outline-none ring-[#da1f27]/0 transition focus:border-[#da1f27]/50 focus:ring-2 focus:ring-[#da1f27]/25 disabled:opacity-50 [color-scheme:dark]"
               />
             </label>
             <label className="block">
@@ -383,7 +430,7 @@ export default function PackageChatPanel({
                 onChange={(e) => setOfferNote(e.target.value)}
                 disabled={!canSend || proposing}
                 placeholder="Nội dung buổi / phòng tập (tuỳ chọn)"
-                className="w-full rounded-xl border border-white/12 bg-black/50 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-[#da1f27]/50 focus:ring-2 focus:ring-[#da1f27]/25 disabled:opacity-50"
+                className="w-full rounded-xl border border-white/12 light:border-black/10 bg-black/50 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-[#da1f27]/50 focus:ring-2 focus:ring-[#da1f27]/25 disabled:opacity-50"
               />
             </label>
             <div className="flex items-end">
@@ -398,12 +445,81 @@ export default function PackageChatPanel({
           </div>
         </form>
 
+        {isTrainer ? (
+          <div className="border-b border-white/8 light:border-black/10 bg-white/[0.03] light:bg-black/5 px-4 py-4 sm:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-300 light:text-zinc-600">
+                  Học viên hẹn ngoài app (Zalo, điện thoại)?
+                </p>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  Không cần đề xuất lịch ở trên — ghi nhận buổi đã dạy trực tiếp kèm ảnh.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLogForm((v) => !v)}
+                className="shrink-0 rounded-lg border border-white/20 bg-white/5 light:bg-black/5 px-4 py-2.5 text-sm font-semibold text-white light:text-zinc-900 transition hover:border-[#da1f27]/50 hover:bg-[#da1f27]/10"
+              >
+                {showLogForm ? "− Đóng" : "+ Ghi nhận buổi đã dạy"}
+              </button>
+            </div>
+            {showLogForm ? (
+              <form onSubmit={(e) => void onLogDirect(e)} className="mt-3 space-y-2">
+                <p className="text-xs text-zinc-500">
+                  Dùng khi hai bên đã hẹn và tập ngoài app (ví dụ qua Zalo) — ghi nhận trực tiếp kèm ảnh, học viên
+                  hoặc admin sẽ xác nhận sau.
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="mb-1 block text-[10px] uppercase tracking-wide text-zinc-500">
+                      Đã dạy lúc
+                    </span>
+                    <input
+                      type="datetime-local"
+                      value={logTaughtAt}
+                      onChange={(e) => setLogTaughtAt(e.target.value)}
+                      max={toLocalInputValue(new Date())}
+                      className="w-full rounded-xl border border-white/12 light:border-black/10 bg-black/50 px-3 py-2.5 text-sm text-white outline-none focus:border-[#da1f27]/50 focus:ring-2 focus:ring-[#da1f27]/25 [color-scheme:dark]"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-[10px] uppercase tracking-wide text-zinc-500">
+                      Ảnh bằng chứng
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={(e) => setLogFile(e.target.files?.[0] || null)}
+                      className="block w-full text-xs text-zinc-300 light:text-zinc-600 file:mr-2 file:rounded-lg file:border-0 file:bg-white/10 file:px-2 file:py-1.5 file:text-white"
+                    />
+                  </label>
+                </div>
+                <input
+                  value={logNote}
+                  onChange={(e) => setLogNote(e.target.value)}
+                  placeholder="Ghi chú (tuỳ chọn)"
+                  className="w-full rounded-xl border border-white/12 light:border-black/10 bg-black/50 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-[#da1f27]/50 focus:ring-2 focus:ring-[#da1f27]/25"
+                />
+                <button
+                  type="submit"
+                  disabled={logging || !logFile}
+                  className="rounded-xl bg-[#da1f27] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e8353d] disabled:opacity-50"
+                >
+                  {logging ? "Đang gửi…" : "Ghi nhận buổi"}
+                </button>
+              </form>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="flex max-h-[30rem] min-h-[16rem] flex-col gap-3 overflow-y-auto px-3 py-4 sm:px-5">
           {loading ? (
             <p className="py-8 text-center text-xs text-zinc-600">Đang tải tin nhắn…</p>
           ) : resolvedMessages.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/10 px-4 py-10 text-center">
-              <p className="text-sm text-zinc-400">Chưa có tin nhắn</p>
+            <div className="rounded-2xl border border-dashed border-white/10 light:border-black/10 px-4 py-10 text-center">
+              <p className="text-sm text-zinc-400 light:text-zinc-600">Chưa có tin nhắn</p>
               <p className="mt-1 text-xs text-zinc-600">Đề xuất buổi tập hoặc gửi lời chào nhanh.</p>
             </div>
           ) : (
@@ -411,6 +527,7 @@ export default function PackageChatPanel({
               const mine = Number(m.sender_user_id) === Number(myUserId);
               const isOffer = m.message_type === "session_offer" || Boolean(m.session_offer);
               const offer = m.session_offer;
+              const isContentShare = m.message_type === "content_share" && Boolean(m.shared_content_type) && m.shared_content_id != null;
               const displayName = mine ? myName : m.sender_name || peerName || "Đối phương";
               const picture = mine ? myPicture || m.sender_avatar_url : m.sender_avatar_url;
 
@@ -455,8 +572,10 @@ export default function PackageChatPanel({
                               type="button"
                               disabled={actionKey !== null}
                               onClick={() =>
-                                void runOfferAction(`accept-${offer.id}`, () =>
-                                  acceptPTSessionOffer(packageId, offer.id),
+                                void runOfferAction(
+                                  `accept-${offer.id}`,
+                                  () => acceptPTSessionOffer(packageId, offer.id),
+                                  "Đã chấp nhận buổi tập",
                                 )
                               }
                               className="rounded-lg bg-[#da1f27] px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50"
@@ -467,11 +586,13 @@ export default function PackageChatPanel({
                               type="button"
                               disabled={actionKey !== null}
                               onClick={() =>
-                                void runOfferAction(`decline-${offer.id}`, () =>
-                                  declinePTSessionOffer(packageId, offer.id),
+                                void runOfferAction(
+                                  `decline-${offer.id}`,
+                                  () => declinePTSessionOffer(packageId, offer.id),
+                                  "Đã từ chối đề xuất",
                                 )
                               }
-                              className="rounded-lg border border-white/14 px-3 py-1.5 text-[11px] text-zinc-300 disabled:opacity-50"
+                              className="rounded-lg border border-white/14 px-3 py-1.5 text-[11px] text-zinc-300 light:text-zinc-600 disabled:opacity-50"
                             >
                               {actionKey === `decline-${offer.id}` ? "…" : "Từ chối"}
                             </button>
@@ -485,11 +606,13 @@ export default function PackageChatPanel({
                             type="button"
                             disabled={actionKey !== null}
                             onClick={() =>
-                              void runOfferAction(`cancel-${offer.id}`, () =>
-                                cancelPTSessionOffer(packageId, offer.id),
+                              void runOfferAction(
+                                `cancel-${offer.id}`,
+                                () => cancelPTSessionOffer(packageId, offer.id),
+                                pending ? "Đã rút đề xuất" : "Đã hủy buổi tập",
                               )
                             }
-                            className="rounded-lg border border-white/14 px-3 py-1.5 text-[11px] text-zinc-300 disabled:opacity-50"
+                            className="rounded-lg border border-white/14 px-3 py-1.5 text-[11px] text-zinc-300 light:text-zinc-600 disabled:opacity-50"
                           >
                             {actionKey === `cancel-${offer.id}` ? "…" : pending ? "Hủy đề xuất" : "Hủy buổi"}
                           </button>
@@ -501,7 +624,7 @@ export default function PackageChatPanel({
                             onClick={() =>
                               reschedulingId === offer.id ? setReschedulingId(null) : openReschedule(offer)
                             }
-                            className="rounded-lg border border-white/14 px-3 py-1.5 text-[11px] text-zinc-300 disabled:opacity-50"
+                            className="rounded-lg border border-white/14 px-3 py-1.5 text-[11px] text-zinc-300 light:text-zinc-600 disabled:opacity-50"
                           >
                             {reschedulingId === offer.id ? "Đóng" : "Đổi lịch"}
                           </button>
@@ -509,7 +632,7 @@ export default function PackageChatPanel({
                       </div>
 
                       {scheduled && reschedulingId === offer.id ? (
-                        <div className="mt-3 flex flex-wrap items-end gap-2 rounded-xl border border-white/10 bg-black/30 p-3">
+                        <div className="mt-3 flex flex-wrap items-end gap-2 rounded-xl border border-white/10 light:border-black/10 bg-black/30 p-3">
                           <label className="block">
                             <span className="mb-1 block text-[10px] uppercase tracking-wide text-zinc-500">
                               Giờ mới
@@ -518,7 +641,7 @@ export default function PackageChatPanel({
                               type="datetime-local"
                               value={rescheduleValue}
                               onChange={(e) => setRescheduleValue(e.target.value)}
-                              className="rounded-xl border border-white/12 bg-black/50 px-3 py-2 text-sm text-white outline-none focus:border-[#da1f27]/50 focus:ring-2 focus:ring-[#da1f27]/25 [color-scheme:dark]"
+                              className="rounded-xl border border-white/12 light:border-black/10 bg-black/50 px-3 py-2 text-sm text-white outline-none focus:border-[#da1f27]/50 focus:ring-2 focus:ring-[#da1f27]/25 [color-scheme:dark]"
                             />
                           </label>
                           <button
@@ -533,8 +656,8 @@ export default function PackageChatPanel({
                       ) : null}
 
                       {scheduled && isTrainer ? (
-                        <div className="mt-3 space-y-2 rounded-xl border border-white/10 bg-black/30 p-3">
-                          <p className="text-[11px] font-medium text-zinc-300">
+                        <div className="mt-3 space-y-2 rounded-xl border border-white/10 light:border-black/10 bg-black/30 p-3">
+                          <p className="text-[11px] font-medium text-zinc-300 light:text-zinc-600">
                             Tải ảnh bằng chứng để học viên xác nhận
                           </p>
                           <input
@@ -547,7 +670,7 @@ export default function PackageChatPanel({
                                 [offer.id]: e.target.files?.[0] || null,
                               }))
                             }
-                            className="block w-full text-xs text-zinc-300 file:mr-2 file:rounded-lg file:border-0 file:bg-white/10 file:px-2 file:py-1.5 file:text-white"
+                            className="block w-full text-xs text-zinc-300 light:text-zinc-600 file:mr-2 file:rounded-lg file:border-0 file:bg-white/10 file:px-2 file:py-1.5 file:text-white"
                           />
                           <div className="flex flex-wrap gap-2">
                             <button
@@ -563,8 +686,10 @@ export default function PackageChatPanel({
                               disabled={actionKey !== null}
                               onClick={() => {
                                 if (!window.confirm("Đánh dấu học viên vắng mặt? Sẽ trừ 1 buổi trong gói.")) return;
-                                void runOfferAction(`noshow-${offer.id}`, () =>
-                                  markPTSessionNoShow(packageId, offer.id),
+                                void runOfferAction(
+                                  `noshow-${offer.id}`,
+                                  () => markPTSessionNoShow(packageId, offer.id),
+                                  "Đã đánh dấu vắng mặt",
                                 );
                               }}
                               className="rounded-lg border border-orange-500/40 px-3 py-1.5 text-[11px] font-semibold text-orange-200 disabled:opacity-50"
@@ -605,7 +730,7 @@ export default function PackageChatPanel({
                                   type="button"
                                   disabled={actionKey !== null}
                                   onClick={() => void onRejectProof(offer.id)}
-                                  className="rounded-lg border border-white/14 px-3 py-1.5 text-[11px] text-zinc-300 disabled:opacity-50"
+                                  className="rounded-lg border border-white/14 px-3 py-1.5 text-[11px] text-zinc-300 light:text-zinc-600 disabled:opacity-50"
                                 >
                                   {actionKey === `reject-${offer.id}` ? "…" : "Từ chối bằng chứng"}
                                 </button>
@@ -634,6 +759,37 @@ export default function PackageChatPanel({
                 );
               }
 
+              if (isContentShare) {
+                const info = SHARED_CONTENT_INFO[m.shared_content_type as string];
+                return (
+                  <div key={m.id} className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : ""}`}>
+                    <ChatBubbleAvatar name={displayName} picture={picture} mine={mine} />
+                    <div className="max-w-[min(92%,28rem)] rounded-2xl border border-[#da1f27]/30 bg-[#1a0c0d] px-3.5 py-3">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ff8a90]">
+                        Tài liệu được gửi riêng
+                      </p>
+                      <p className="mt-1.5 text-sm font-semibold text-white light:text-zinc-900">{m.body.replace(/^Đã gửi cho bạn:\s*/, "")}</p>
+                      {info ? (
+                        <Link
+                          href={info.href(m.shared_content_id as number)}
+                          className="mt-2 inline-flex items-center gap-1 rounded-lg bg-[#da1f27] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#e8353d]"
+                        >
+                          Xem {info.label.toLowerCase()} →
+                        </Link>
+                      ) : null}
+                      <p className="mt-2 text-[10px] text-zinc-600">
+                        {new Date(m.created_at).toLocaleString("vi-VN", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                );
+              }
+
               return (
                 <div key={m.id} className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : ""}`}>
                   <ChatBubbleAvatar name={displayName} picture={picture} mine={mine} />
@@ -641,7 +797,7 @@ export default function PackageChatPanel({
                     className={`max-w-[min(85%,24rem)] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm ${
                       mine
                         ? "rounded-br-md bg-[#da1f27] text-white"
-                        : "rounded-bl-md border border-white/8 bg-white/[0.06] text-zinc-100"
+                        : "rounded-bl-md border border-white/8 light:border-black/10 bg-white/[0.06] light:bg-black/5 text-zinc-100 light:text-zinc-900"
                     }`}
                   >
                     {!mine ? (
@@ -667,12 +823,12 @@ export default function PackageChatPanel({
         </div>
 
         {error ? (
-          <p className="border-t border-white/8 bg-[#da1f27]/10 px-4 py-2 text-xs text-[#ff8a90]">{error}</p>
+          <p className="border-t border-white/8 light:border-black/10 bg-[#da1f27]/10 px-4 py-2 text-xs text-[#ff8a90]">{error}</p>
         ) : null}
 
         <form
           onSubmit={(e) => void onSend(e)}
-          className="flex items-center gap-2 border-t border-white/8 bg-black/30 p-3 sm:p-4"
+          className="flex items-center gap-2 border-t border-white/8 light:border-black/10 bg-black/30 p-3 sm:p-4"
         >
           <ChatBubbleAvatar name={myName} picture={myPicture} mine />
           <input
@@ -681,7 +837,7 @@ export default function PackageChatPanel({
             disabled={!canSend || sending}
             placeholder={canSend ? "Nhập tin nhắn…" : "Chat đã đóng (gói không còn hiệu lực)"}
             maxLength={4000}
-            className="min-w-0 flex-1 rounded-xl border border-white/12 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-[#da1f27]/45 focus:ring-2 focus:ring-[#da1f27]/20 disabled:opacity-50"
+            className="min-w-0 flex-1 rounded-xl border border-white/12 light:border-black/10 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-[#da1f27]/45 focus:ring-2 focus:ring-[#da1f27]/20 disabled:opacity-50"
           />
           <button
             type="submit"

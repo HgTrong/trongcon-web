@@ -184,7 +184,7 @@ export default function CoachPage() {
               className={`rounded-md px-4 py-2 text-sm font-medium transition ${
                 tab === t.id
                   ? "bg-[#da1f27] text-white shadow-[0_0_24px_rgba(218,31,39,0.35)]"
-                  : "border border-white/10 text-zinc-400 hover:border-white/25 hover:text-white"
+                  : "border border-white/10 light:border-black/10 text-zinc-400 light:text-zinc-600 hover:border-white/25 hover:text-white light:hover:text-zinc-900"
               }`}
             >
               {t.label}
@@ -212,17 +212,17 @@ export default function CoachPage() {
 
       {tab === "meal" ? (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div className="coach-card space-y-4 rounded-xl border border-white/8 bg-white/[0.02] p-5">
+          <div className="coach-card space-y-4 rounded-xl border border-white/8 light:border-black/10 bg-white/[0.02] light:bg-black/5 p-5">
             <div className="flex items-center gap-2">
               <span className="coach-badge">AI</span>
-              <h2 className="font-display text-xl text-white">Yêu cầu</h2>
+              <h2 className="font-display text-xl text-white light:text-zinc-900">Yêu cầu</h2>
             </div>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
               Tiêu đề (tuỳ chọn)
               <input
                 value={mealTitle}
                 onChange={(e) => setMealTitle(e.target.value)}
-                className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
               />
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -232,7 +232,7 @@ export default function CoachPage() {
                   type="number"
                   value={calories}
                   onChange={(e) => setCalories(Number(e.target.value))}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
                 />
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
@@ -241,7 +241,7 @@ export default function CoachPage() {
                   type="number"
                   value={proteinG}
                   onChange={(e) => setProteinG(Number(e.target.value))}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
                 />
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
@@ -252,7 +252,7 @@ export default function CoachPage() {
                   max={6}
                   value={mealsPerDay}
                   onChange={(e) => setMealsPerDay(Number(e.target.value))}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
                 />
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
@@ -260,7 +260,7 @@ export default function CoachPage() {
                 <select
                   value={mealGoal}
                   onChange={(e) => setMealGoal(e.target.value as typeof mealGoal)}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
                 >
                   <option value="cut">Giảm mỡ</option>
                   <option value="maintain">Duy trì</option>
@@ -272,7 +272,7 @@ export default function CoachPage() {
                 <select
                   value={diet}
                   onChange={(e) => setDiet(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
                 >
                   <option value="none">Không hạn chế</option>
                   <option value="high_protein">Nhiều đạm</option>
@@ -287,7 +287,7 @@ export default function CoachPage() {
                 value={allergies}
                 onChange={(e) => setAllergies(e.target.value)}
                 placeholder="đậu phộng, tôm…"
-                className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
               />
             </label>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
@@ -295,7 +295,7 @@ export default function CoachPage() {
               <input
                 value={dislikes}
                 onChange={(e) => setDislikes(e.target.value)}
-                className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
               />
             </label>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
@@ -304,7 +304,7 @@ export default function CoachPage() {
                 value={cuisine}
                 onChange={(e) => setCuisine(e.target.value)}
                 placeholder="Việt Nam, Địa Trung Hải…"
-                className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
               />
             </label>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
@@ -313,7 +313,7 @@ export default function CoachPage() {
                 value={mealNotes}
                 onChange={(e) => setMealNotes(e.target.value)}
                 rows={3}
-                className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
               />
             </label>
             <button
@@ -329,7 +329,7 @@ export default function CoachPage() {
           <div className="space-y-4">
             {busy && !preview ? <AIThinking stages={GEN_STAGES} active /> : null}
             {!busy && !preview ? (
-              <div className="coach-empty flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-5 py-16 text-center">
+              <div className="coach-empty flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 light:border-black/10 px-5 py-16 text-center">
                 <div className="coach-ai-orb coach-ai-orb--idle mb-4" aria-hidden />
                 <p className="text-sm text-zinc-500">
                   Bản xem trước sẽ hiện ở đây — món ăn được ánh xạ từ danh mục thực tế, calo tự động cân theo mục tiêu của bạn.
@@ -343,8 +343,8 @@ export default function CoachPage() {
                     <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#da1f27]">
                       Thực đơn đã tạo
                     </p>
-                    <h2 className="font-display text-2xl text-white">{preview.title}</h2>
-                    <p className="mt-1 text-sm text-zinc-400">
+                    <h2 className="font-display text-2xl text-white light:text-zinc-900">{preview.title}</h2>
+                    <p className="mt-1 text-sm text-zinc-400 light:text-zinc-600">
                       {Math.round(preview.total_calories)} kcal · P {Math.round(preview.total_protein)}g · C{" "}
                       {Math.round(preview.total_carb)}g · F {Math.round(preview.total_fat)}g
                       {kcalDelta != null ? (
@@ -371,7 +371,7 @@ export default function CoachPage() {
                     {savedId ? (
                       <Link
                         href={`/coach/meal-plans/${savedId}`}
-                        className="rounded-md border border-white/15 px-4 py-2 text-sm text-zinc-300 hover:text-white"
+                        className="rounded-md border border-white/15 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:text-white light:hover:text-zinc-900"
                       >
                         Mở
                       </Link>
@@ -381,19 +381,19 @@ export default function CoachPage() {
                 {preview.meals.map((meal, idx) => (
                   <div
                     key={meal.name + meal.sort_order}
-                    className="coach-meal-card rounded-xl border border-white/8 p-4"
+                    className="coach-meal-card rounded-xl border border-white/8 light:border-black/10 p-4"
                     style={{ animationDelay: `${idx * 0.08}s` }}
                   >
                     <div className="mb-2 flex items-baseline justify-between gap-2">
-                      <h3 className="font-medium text-white">{meal.name}</h3>
+                      <h3 className="font-medium text-white light:text-zinc-900">{meal.name}</h3>
                       <span className="text-xs text-zinc-500">{Math.round(meal.totals.calories)} kcal</span>
                     </div>
-                    <ul className="space-y-1.5 text-sm text-zinc-400">
+                    <ul className="space-y-1.5 text-sm text-zinc-400 light:text-zinc-600">
                       {meal.items.map((it) => (
                         <li key={`${it.food_id}-${it.food_name}`} className="flex justify-between gap-2">
                           <span>
                             {it.food_name}{" "}
-                            <span className="text-zinc-600">×{it.quantity}</span>
+                            <span className="text-zinc-600 light:text-zinc-500">×{it.quantity}</span>
                           </span>
                           <span className="shrink-0 text-zinc-500">{Math.round(it.calories)} kcal</span>
                         </li>
@@ -409,17 +409,17 @@ export default function CoachPage() {
 
       {tab === "routine" ? (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div className="coach-card space-y-4 rounded-xl border border-white/8 bg-white/[0.02] p-5">
+          <div className="coach-card space-y-4 rounded-xl border border-white/8 light:border-black/10 bg-white/[0.02] light:bg-black/5 p-5">
             <div className="flex items-center gap-2">
               <span className="coach-badge">AI</span>
-              <h2 className="font-display text-xl text-white">Yêu cầu lịch tập</h2>
+              <h2 className="font-display text-xl text-white light:text-zinc-900">Yêu cầu lịch tập</h2>
             </div>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
               Tiêu đề (tuỳ chọn)
               <input
                 value={routineTitle}
                 onChange={(e) => setRoutineTitle(e.target.value)}
-                className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
               />
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -431,7 +431,7 @@ export default function CoachPage() {
                   max={6}
                   value={days}
                   onChange={(e) => setDays(Number(e.target.value))}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
                 />
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
@@ -440,7 +440,7 @@ export default function CoachPage() {
                   type="number"
                   value={minutes}
                   onChange={(e) => setMinutes(Number(e.target.value))}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
                 />
               </label>
               <label className="block text-xs uppercase tracking-wide text-zinc-500">
@@ -448,7 +448,7 @@ export default function CoachPage() {
                 <select
                   value={routineGoal}
                   onChange={(e) => setRoutineGoal(e.target.value as typeof routineGoal)}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
                 >
                   <option value="gain_muscle">Tăng cơ</option>
                   <option value="gain_strength">Tăng sức mạnh</option>
@@ -460,7 +460,7 @@ export default function CoachPage() {
                 <select
                   value={difficulty}
                   onChange={(e) => setDifficulty(e.target.value as typeof difficulty)}
-                  className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
                 >
                   <option value="novice">Cơ bản</option>
                   <option value="intermediate">Trung cấp</option>
@@ -473,7 +473,7 @@ export default function CoachPage() {
               <input
                 value={equipment}
                 onChange={(e) => setEquipment(e.target.value)}
-                className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
               />
             </label>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
@@ -481,7 +481,7 @@ export default function CoachPage() {
               <input
                 value={muscles}
                 onChange={(e) => setMuscles(e.target.value)}
-                className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
               />
             </label>
             <label className="block text-xs uppercase tracking-wide text-zinc-500">
@@ -490,7 +490,7 @@ export default function CoachPage() {
                 value={routineNotes}
                 onChange={(e) => setRoutineNotes(e.target.value)}
                 rows={3}
-                className="mt-1 w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-md border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900"
               />
             </label>
             <button
@@ -506,18 +506,18 @@ export default function CoachPage() {
           <div>
             {busy && !routineOut ? <AIThinking stages={ROUTINE_STAGES} active /> : null}
             {!busy && !routineOut ? (
-              <div className="coach-empty flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-5 py-16 text-center">
+              <div className="coach-empty flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 light:border-black/10 px-5 py-16 text-center">
                 <div className="coach-ai-orb coach-ai-orb--idle mb-4" aria-hidden />
                 <p className="text-sm text-zinc-500">Lịch chia buổi + bài tập sẽ hiện ở đây, lấy từ danh mục bài tập thực tế.</p>
               </div>
             ) : null}
             {routineOut ? (
-              <div className="coach-reveal space-y-4 rounded-xl border border-white/8 p-5">
+              <div className="coach-reveal space-y-4 rounded-xl border border-white/8 light:border-black/10 p-5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#da1f27]">
                   Đã lưu lịch tập
                 </p>
-                <h2 className="font-display text-2xl text-white">{routineOut.title}</h2>
-                <p className="text-sm text-zinc-400">{routineOut.description}</p>
+                <h2 className="font-display text-2xl text-white light:text-zinc-900">{routineOut.title}</h2>
+                <p className="text-sm text-zinc-400 light:text-zinc-600">{routineOut.description}</p>
                 <ul className="space-y-2">
                   {routineOut.day_titles.map((t, i) => (
                     <li
@@ -525,7 +525,7 @@ export default function CoachPage() {
                       className="coach-meal-card flex justify-between gap-2 text-sm"
                       style={{ animationDelay: `${i * 0.08}s` }}
                     >
-                      <span className="text-zinc-300">{t}</span>
+                      <span className="text-zinc-300 light:text-zinc-600">{t}</span>
                       <Link
                         href={`/train/workouts/${routineOut.workout_ids[i]}`}
                         className="text-[#da1f27] hover:underline"

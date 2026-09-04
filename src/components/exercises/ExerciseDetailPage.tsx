@@ -23,9 +23,9 @@ import {
 
 function MetaRow({ k, v }: { k: string; v: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-white/6 py-2.5 text-sm last:border-0">
+    <div className="flex items-start justify-between gap-4 border-b border-white/6 light:border-black/10 py-2.5 text-sm last:border-0">
       <dt className="shrink-0 text-zinc-500">{k}</dt>
-      <dd className="text-right font-medium capitalize text-zinc-200">{v}</dd>
+      <dd className="text-right font-medium capitalize text-zinc-200 light:text-zinc-900">{v}</dd>
     </div>
   );
 }
@@ -42,7 +42,7 @@ function PhaseDemo({
   poster?: string;
 }) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-white/10 bg-black">
+    <figure className="overflow-hidden rounded-xl border border-white/10 light:border-black/10 bg-black">
       <ExerciseMedia
         src={src}
         alt={alt}
@@ -50,7 +50,7 @@ function PhaseDemo({
         preview
         className="aspect-[4/3] w-full object-cover"
       />
-      <figcaption className="border-t border-white/8 bg-[#111] px-3 py-2 text-center text-xs font-medium uppercase tracking-wide text-zinc-500">
+      <figcaption className="border-t border-white/8 light:border-black/10 bg-[#111] light:bg-white px-3 py-2 text-center text-xs font-medium uppercase tracking-wide text-zinc-500">
         {caption}
       </figcaption>
     </figure>
@@ -107,10 +107,10 @@ export default function ExerciseDetailPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="h-8 w-48 animate-pulse rounded bg-white/5" />
+        <div className="h-8 w-48 animate-pulse rounded bg-white/5 light:bg-black/5" />
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_300px]">
-          <div className="h-96 animate-pulse rounded-xl bg-white/5" />
-          <div className="h-96 animate-pulse rounded-xl bg-white/5" />
+          <div className="h-96 animate-pulse rounded-xl bg-white/5 light:bg-black/5" />
+          <div className="h-96 animate-pulse rounded-xl bg-white/5 light:bg-black/5" />
         </div>
       </div>
     );
@@ -119,7 +119,7 @@ export default function ExerciseDetailPage() {
   if (error || !exercise) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center sm:px-6">
-        <p className="text-zinc-400">{error ?? "Không tìm thấy bài tập"}</p>
+        <p className="text-zinc-400 light:text-zinc-600">{error ?? "Không tìm thấy bài tập"}</p>
         <Link href="/exercises" className="mt-4 inline-block text-[#da1f27] hover:underline">
           ← Về thư viện
         </Link>
@@ -135,24 +135,24 @@ export default function ExerciseDetailPage() {
             Thư viện bài tập
           </Link>
           <span className="mx-2">/</span>
-          <span className="text-zinc-400">{exercise.name}</span>
+          <span className="text-zinc-400 light:text-zinc-600">{exercise.name}</span>
         </nav>
 
         {/* Title block */}
-        <header className="mt-4 border-b border-white/8 pb-6">
+        <header className="mt-4 border-b border-white/8 light:border-black/10 pb-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="font-display text-4xl tracking-wide text-white sm:text-5xl">
+              <h1 className="font-display text-4xl tracking-wide text-white light:text-zinc-900 sm:text-5xl">
                 {exercise.name.toUpperCase()}
               </h1>
               {exercise.summary ? (
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400 light:text-zinc-600">
                   {exercise.summary}
                 </p>
               ) : null}
               <div className="mt-4 flex flex-wrap gap-2">
                 <DifficultyBadge value={exercise.difficulty} />
-                <span className="rounded bg-white/8 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
+                <span className="rounded bg-white/8 light:bg-black/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400 light:text-zinc-600">
                   {label(mechanicLabels, exercise.mechanic)}
                 </span>
               </div>
@@ -183,7 +183,7 @@ export default function ExerciseDetailPage() {
                 ) : fallbackImg ? (
                   <PhaseDemo src={fallbackImg} alt={exercise.name} caption="Minh họa" />
                 ) : (
-                  <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#111] text-sm text-zinc-600">
+                  <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 light:border-black/10 bg-[#111] light:bg-white text-sm text-zinc-600">
                     Chưa có media demo
                   </div>
                 )}
@@ -195,7 +195,7 @@ export default function ExerciseDetailPage() {
                     poster={poster}
                   />
                 ) : video1 ? (
-                  <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#111] text-sm text-zinc-600">
+                  <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 light:border-black/10 bg-[#111] light:bg-white text-sm text-zinc-600">
                     Demo một pha
                   </div>
                 ) : null}
@@ -206,17 +206,17 @@ export default function ExerciseDetailPage() {
                   {steps.map((step, i) => (
                     <li
                       key={step.id}
-                      className="flex gap-4 rounded-xl border border-white/8 bg-[#111] p-4"
+                      className="flex gap-4 rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white p-4"
                     >
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#da1f27]/15 font-display text-lg text-[#da1f27]">
                         {i + 1}
                       </span>
-                      <p className="pt-1 text-sm leading-relaxed text-zinc-300">{step.content}</p>
+                      <p className="pt-1 text-sm leading-relaxed text-zinc-300 light:text-zinc-600">{step.content}</p>
                     </li>
                   ))}
                 </ol>
               ) : exercise.summary ? (
-                <p className="mt-4 text-sm leading-relaxed text-zinc-400">{exercise.summary}</p>
+                <p className="mt-4 text-sm leading-relaxed text-zinc-400 light:text-zinc-600">{exercise.summary}</p>
               ) : null}
             </section>
 
@@ -247,7 +247,7 @@ export default function ExerciseDetailPage() {
                   Hướng dẫn chi tiết
                 </h2>
                 <div
-                  className="prose prose-invert mt-4 max-w-none text-sm leading-relaxed text-zinc-300 prose-headings:font-display prose-headings:tracking-wide prose-headings:text-white prose-h2:text-xl prose-h3:text-lg prose-p:my-3 prose-li:my-1 prose-strong:text-zinc-100"
+                  className="prose prose-invert mt-4 max-w-none text-sm leading-relaxed text-zinc-300 light:text-zinc-600 prose-headings:font-display prose-headings:tracking-wide prose-headings:text-white prose-h2:text-xl prose-h3:text-lg prose-p:my-3 prose-li:my-1 prose-strong:text-zinc-100"
                   dangerouslySetInnerHTML={{ __html: exercise.content }}
                 />
               </section>
@@ -264,7 +264,7 @@ export default function ExerciseDetailPage() {
                     <Link
                       key={`${m.muscle_id}-${m.role}`}
                       href={`/exercises?muscle=${m.muscle_id}`}
-                      className="rounded-full border border-white/10 bg-[#111] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-[#da1f27]/40 hover:text-[#ff8a90]"
+                      className="rounded-full border border-white/10 light:border-black/10 bg-[#111] light:bg-white px-3 py-1.5 text-xs text-zinc-300 light:text-zinc-600 transition hover:border-[#da1f27]/40 hover:text-[#ff8a90]"
                     >
                       {m.muscle_name}
                       <span className="ml-1 text-zinc-600">
@@ -279,7 +279,7 @@ export default function ExerciseDetailPage() {
 
           {/* Sidebar */}
           <aside className="space-y-5 lg:sticky lg:top-24">
-            <div className="rounded-xl border border-white/10 bg-[#111] p-5">
+            <div className="rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white p-5">
               <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
                 Bản đồ cơ
               </h2>
@@ -288,7 +288,7 @@ export default function ExerciseDetailPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#111] p-5">
+            <div className="rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white p-5">
               <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
                 Thông số bài tập
               </h2>
@@ -302,7 +302,7 @@ export default function ExerciseDetailPage() {
             </div>
 
             {roleGroups && (roleGroups.primary.length > 0 || roleGroups.secondary.length > 0) ? (
-              <div className="rounded-xl border border-white/10 bg-[#111] p-5">
+              <div className="rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white p-5">
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
                   Nhóm cơ mục tiêu
                 </h2>
@@ -312,7 +312,7 @@ export default function ExerciseDetailPage() {
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#da1f27]">
                         Cơ chính
                       </p>
-                      <p className="mt-1 text-zinc-300">
+                      <p className="mt-1 text-zinc-300 light:text-zinc-600">
                         {roleGroups.primary.map((m) => m.muscle_name).join(", ")}
                       </p>
                     </div>
@@ -322,7 +322,7 @@ export default function ExerciseDetailPage() {
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#f59e0b]">
                         Cơ phụ
                       </p>
-                      <p className="mt-1 text-zinc-400">
+                      <p className="mt-1 text-zinc-400 light:text-zinc-600">
                         {roleGroups.secondary.map((m) => m.muscle_name).join(", ")}
                       </p>
                     </div>
@@ -343,7 +343,7 @@ export default function ExerciseDetailPage() {
 
             <Link
               href="/exercises"
-              className="block rounded-lg border border-white/12 py-2.5 text-center text-sm font-medium text-zinc-400 transition hover:border-[#da1f27]/35 hover:text-white"
+              className="block rounded-lg border border-white/12 light:border-black/10 py-2.5 text-center text-sm font-medium text-zinc-400 light:text-zinc-600 transition hover:border-[#da1f27]/35 hover:text-white"
             >
               ← Xem thêm bài tập
             </Link>

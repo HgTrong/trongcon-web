@@ -18,7 +18,7 @@ const steps = [
 
 export default function HowItWorks() {
   return (
-    <section className="relative overflow-hidden border-t border-white/8">
+    <section className="relative overflow-hidden border-t border-white/8 light:border-black/10">
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.07]"
         style={{

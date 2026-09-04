@@ -6,6 +6,7 @@ import MemberPageShell from "@/components/member/MemberPageShell";
 import { DifficultyBadge, GoalBadge } from "@/components/member/UtilityCard";
 import ApplyEnrollmentButton from "@/components/train/ApplyEnrollmentButton";
 import LikeContentButton from "@/components/common/LikeContentButton";
+import ContentVisibilityBadge from "@/components/common/ContentVisibilityBadge";
 import { fetchRoutineById } from "@/lib/catalog-api";
 import type { RoutineDetail } from "@/lib/catalog-types";
 import { difficultyLabels, label } from "@/lib/exercise-utils";
@@ -66,7 +67,7 @@ export default function RoutineDetailPage({ id }: Props) {
           ← Tất cả giáo án
         </Link>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#111]">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white">
           {routine.image_url ? (
             <div className="relative h-48 w-full sm:h-64">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -74,16 +75,17 @@ export default function RoutineDetailPage({ id }: Props) {
               <div className="absolute inset-0 bg-gradient-to-t from-[#111] via-[#111]/40 to-transparent" />
             </div>
           ) : null}
-          <div className="border-b border-white/8 px-6 py-5 sm:px-8">
+          <div className="border-b border-white/8 light:border-black/10 px-6 py-5 sm:px-8">
             <div className="flex flex-wrap items-center gap-3">
               <DifficultyBadge value={routine.difficulty} />
               <span className="text-xs text-zinc-500">{label(difficultyLabels, routine.difficulty)}</span>
+              <ContentVisibilityBadge isPublic={Boolean(routine.is_public)} />
             </div>
-            <h1 className="mt-3 font-display text-3xl tracking-wide text-white sm:text-4xl">
+            <h1 className="mt-3 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">
               {routine.title}
             </h1>
             {routine.description ? (
-              <p className="mt-3 text-base leading-relaxed text-zinc-400">{routine.description}</p>
+              <p className="mt-3 text-base leading-relaxed text-zinc-400 light:text-zinc-600">{routine.description}</p>
             ) : null}
             <div className="mt-4 flex flex-wrap gap-4 text-sm text-zinc-500">
               <span>{routine.workout_count} buổi tập</span>
@@ -131,12 +133,12 @@ export default function RoutineDetailPage({ id }: Props) {
                 <Link
                   key={workout.id}
                   href={`/workouts/${workout.workout_id}`}
-                  className="flex items-center justify-between gap-4 rounded-xl border border-white/8 bg-[#0d0d0d] px-4 py-4 transition hover:border-[#da1f27]/30 hover:bg-white/[0.02]"
+                  className="flex items-center justify-between gap-4 rounded-xl border border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-white px-4 py-4 transition hover:border-[#da1f27]/30 hover:bg-white/[0.02]"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs text-zinc-600">Ngày {index + 1}</p>
+                    <p className="text-xs text-zinc-600 light:text-zinc-500">Ngày {index + 1}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-white">{workout.workout_title}</span>
+                      <span className="font-semibold text-white light:text-zinc-900">{workout.workout_title}</span>
                       {workout.goal ? <GoalBadge value={workout.goal} /> : null}
                       {workout.difficulty ? <DifficultyBadge value={workout.difficulty} /> : null}
                     </div>

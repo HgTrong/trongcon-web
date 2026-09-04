@@ -66,8 +66,8 @@ const catalogs = [
 
 export default function CongCuHubPage() {
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] bg-[#0a0a0a] sm:min-h-[calc(100vh-4rem)]">
-      <section className="relative overflow-hidden border-b border-white/8">
+    <div className="min-h-[calc(100vh-3.5rem)] bg-[#0a0a0a] light:bg-[#f6f5f3] sm:min-h-[calc(100vh-4rem)]">
+      <section className="relative overflow-hidden border-b border-white/8 light:border-black/10">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-40"
           style={{ backgroundImage: `url('${featured.image}')` }}
@@ -96,7 +96,7 @@ export default function CongCuHubPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-2xl tracking-wide text-white sm:text-3xl">CÔNG CỤ</h2>
+          <h2 className="font-display text-2xl tracking-wide text-white light:text-zinc-900 sm:text-3xl">CÔNG CỤ</h2>
           <p className="text-sm text-zinc-500">Máy tính & tra cứu nhanh</p>
         </div>
 
@@ -107,10 +107,10 @@ export default function CongCuHubPage() {
         </div>
       </section>
 
-      <section className="border-t border-white/8 bg-[#0d0d0d]">
+      <section className="border-t border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-white">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="font-display text-2xl tracking-wide text-white sm:text-3xl">THƯ VIỆN</h2>
+            <h2 className="font-display text-2xl tracking-wide text-white light:text-zinc-900 sm:text-3xl">THƯ VIỆN</h2>
             <p className="text-sm text-zinc-500">Giáo án · buổi tập · thực đơn · bài viết</p>
           </div>
 
@@ -143,7 +143,7 @@ function ToolCard({
   return (
     <Link
       href={href}
-      className={`group relative overflow-hidden rounded-2xl border border-white/10 ${
+      className={`group relative overflow-hidden rounded-2xl border border-white/10 light:border-black/10 ${
         compact ? "min-h-[14rem]" : "min-h-[16rem]"
       }`}
     >

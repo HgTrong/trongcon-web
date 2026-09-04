@@ -154,7 +154,7 @@ export default function ApplyEnrollmentButton({
       </button>
 
       {paywall ? (
-        <div className="rounded-lg border border-[#da1f27]/25 bg-[#da1f27]/10 px-3 py-2 text-xs text-zinc-400">
+        <div className="rounded-lg border border-[#da1f27]/25 bg-[#da1f27]/10 px-3 py-2 text-xs text-zinc-400 light:text-zinc-600">
           Cần Premium để áp dụng chương trình nhiều tuần.{" "}
           <Link href="/premium" className="font-semibold text-[#ff8a90] hover:underline">
             Xem các gói
@@ -166,13 +166,13 @@ export default function ApplyEnrollmentButton({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
           <div
             ref={panelRef}
-            className="w-full max-w-sm overflow-hidden rounded-xl border border-white/12 bg-[#141414] shadow-[0_16px_48px_rgba(0,0,0,0.65)] ring-1 ring-black/40"
+            className="w-full max-w-sm overflow-hidden rounded-xl border border-white/12 light:border-black/10 bg-[#141414] light:bg-white shadow-[0_16px_48px_rgba(0,0,0,0.65)] ring-1 ring-black/40"
           >
-            <div className="border-b border-white/8 bg-gradient-to-br from-[#1a1214] to-[#141414] px-4 py-3">
+            <div className="border-b border-white/8 light:border-black/10 bg-gradient-to-br from-[#1a1214] to-[#141414] light:from-white light:to-white px-4 py-3">
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#da1f27]">
                 Lịch trình
               </p>
-              <p className="mt-0.5 text-sm text-zinc-300">Bạn muốn bắt đầu Tuần 1 khi nào?</p>
+              <p className="mt-0.5 text-sm text-zinc-300 light:text-zinc-600">Bạn muốn bắt đầu Tuần 1 khi nào?</p>
               <p className="mt-2 text-xs text-zinc-500">
                 {formatPretty(startDate)} → ~{formatPretty(endDate)} · {weeks} tuần
               </p>
@@ -194,7 +194,7 @@ export default function ApplyEnrollmentButton({
                         className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                           active
                             ? "bg-[#da1f27] text-white"
-                            : "border border-white/10 bg-[#0a0a0a] text-zinc-400 hover:border-white/20 hover:text-white"
+                            : "border border-white/10 light:border-black/10 bg-[#0a0a0a] light:bg-[#f6f5f3] text-zinc-400 light:text-zinc-600 hover:border-white/20 light:hover:border-black/20 hover:text-white light:hover:text-zinc-900"
                         }`}
                       >
                         {p.label}
@@ -213,7 +213,7 @@ export default function ApplyEnrollmentButton({
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0a] px-3 py-2.5 text-sm text-white outline-none transition [color-scheme:dark] focus:border-[#da1f27]/50 focus:ring-1 focus:ring-[#da1f27]/25"
+                  className="mt-1.5 w-full rounded-lg border border-white/10 light:border-black/10 bg-[#0a0a0a] light:bg-[#f6f5f3] px-3 py-2.5 text-sm text-white light:text-zinc-900 outline-none transition [color-scheme:dark] light:[color-scheme:light] focus:border-[#da1f27]/50 focus:ring-1 focus:ring-[#da1f27]/25"
                 />
               </div>
 
@@ -230,7 +230,7 @@ export default function ApplyEnrollmentButton({
                         className={`rounded-lg px-1 py-2 text-center transition ${
                           active
                             ? "bg-[#da1f27] text-white shadow-[0_0_0_1px_rgba(218,31,39,0.5)]"
-                            : "border border-white/10 bg-[#0a0a0a] text-zinc-400 hover:border-white/20 hover:text-white"
+                            : "border border-white/10 light:border-black/10 bg-[#0a0a0a] light:bg-[#f6f5f3] text-zinc-400 light:text-zinc-600 hover:border-white/20 light:hover:border-black/20 hover:text-white light:hover:text-zinc-900"
                         }`}
                       >
                         <span className="block font-display text-lg leading-none">{w}</span>
@@ -247,7 +247,7 @@ export default function ApplyEnrollmentButton({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="flex-1 rounded-lg border border-white/12 px-3 py-2.5 text-sm text-zinc-400 transition hover:border-white/20 hover:text-white"
+                  className="flex-1 rounded-lg border border-white/12 light:border-black/10 px-3 py-2.5 text-sm text-zinc-400 light:text-zinc-600 transition hover:border-white/20 light:hover:border-black/20 hover:text-white light:hover:text-zinc-900"
                 >
                   Hủy
                 </button>

@@ -36,7 +36,7 @@ export default function BodyMapMuscleIndex({ muscles, onSelect, activeMuscleId }
   }, [grouped]);
 
   return (
-    <div className="max-h-[280px] overflow-y-auto rounded-lg border border-white/8 bg-[#111] p-2">
+    <div className="max-h-[280px] overflow-y-auto rounded-lg border border-white/8 light:border-black/10 bg-[#111] light:bg-white p-2">
       <p className="px-1 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
         Tất cả nhóm cơ
       </p>
@@ -62,7 +62,7 @@ export default function BodyMapMuscleIndex({ muscles, onSelect, activeMuscleId }
                     className={`rounded-full px-2 py-0.5 text-[10px] transition ${
                       activeMuscleId === m.id
                         ? "bg-[#da1f27] text-white"
-                        : "bg-white/5 text-zinc-400 hover:bg-[#da1f27]/15 hover:text-[#ff8a90]"
+                        : "bg-white/5 light:bg-black/5 text-zinc-400 light:text-zinc-600 hover:bg-[#da1f27]/15 hover:text-[#ff8a90]"
                     }`}
                   >
                     {m.name}

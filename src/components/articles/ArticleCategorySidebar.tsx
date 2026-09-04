@@ -17,9 +17,9 @@ export default function ArticleCategorySidebar({
 }: Props) {
   return (
     <aside
-      className={`flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#111] ${className}`}
+      className={`flex h-full flex-col overflow-hidden rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white ${className}`}
     >
-      <div className="shrink-0 border-b border-white/8 bg-[#141414] px-4 py-3">
+      <div className="shrink-0 border-b border-white/8 light:border-black/10 bg-[#141414] light:bg-white px-4 py-3">
         <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#da1f27]">Danh mục</h2>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2.5">
@@ -29,7 +29,7 @@ export default function ArticleCategorySidebar({
           className={`shrink-0 rounded-md px-3 py-2 text-left text-sm font-medium transition ${
             selectedId === null
               ? "bg-[#da1f27] text-white shadow-[0_4px_16px_rgba(218,31,39,0.25)]"
-              : "bg-white/5 text-zinc-400 hover:bg-white/8 hover:text-zinc-200"
+              : "bg-white/5 light:bg-black/5 text-zinc-400 light:text-zinc-600 hover:bg-white/8 hover:text-zinc-200"
           }`}
         >
           Tất cả bài viết
@@ -42,7 +42,7 @@ export default function ArticleCategorySidebar({
             className={`shrink-0 rounded-md px-3 py-2 text-left text-sm font-medium transition ${
               selectedId === cat.id
                 ? "bg-[#da1f27] text-white shadow-[0_4px_16px_rgba(218,31,39,0.25)]"
-                : "bg-white/5 text-zinc-400 hover:bg-white/8 hover:text-zinc-200"
+                : "bg-white/5 light:bg-black/5 text-zinc-400 light:text-zinc-600 hover:bg-white/8 hover:text-zinc-200"
             }`}
           >
             {cat.name}

@@ -16,6 +16,8 @@ import {
 } from "@/lib/gym-commerce-api";
 import PackageChatPanel from "@/components/packages/PackageChatPanel";
 import BookSlotPanel from "@/components/packages/BookSlotPanel";
+import RecurringBookingPanel from "@/components/packages/RecurringBookingPanel";
+import SendContentPanel from "@/components/packages/SendContentPanel";
 import { isPTUser } from "@/lib/user-utils";
 import { friendlyApiMessage } from "@/lib/api";
 
@@ -63,8 +65,8 @@ function RateSession({
   if (msg) return <p className="mt-2 text-xs text-emerald-300">{msg}</p>;
 
   return (
-    <div className="mt-3 rounded-lg border border-white/10 bg-black/30 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Đánh giá buổi tập</p>
+    <div className="mt-3 rounded-lg border border-white/10 light:border-black/10 bg-black/30 p-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400 light:text-zinc-600">Đánh giá buổi tập</p>
       <div className="mt-2 flex gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
@@ -72,7 +74,7 @@ function RateSession({
             type="button"
             onClick={() => setRating(n)}
             className={`h-8 w-8 rounded text-sm font-bold ${
-              n <= rating ? "bg-[#da1f27] text-white" : "bg-white/10 text-zinc-500"
+              n <= rating ? "bg-[#da1f27] text-white" : "bg-white/10 light:bg-black/10 text-zinc-500"
             }`}
           >
             {n}
@@ -84,7 +86,7 @@ function RateSession({
         onChange={(e) => setComment(e.target.value)}
         rows={2}
         placeholder="Nhận xét (tuỳ chọn)"
-        className="mt-2 w-full rounded border border-white/10 bg-black/40 px-2 py-1.5 text-sm text-white"
+        className="mt-2 w-full rounded border border-white/10 light:border-black/10 bg-black/40 px-2 py-1.5 text-sm text-white"
       />
       {err ? <p className="mt-1 text-xs text-[#ff8a90]">{err}</p> : null}
       <button
@@ -201,7 +203,7 @@ function PackageDetailBody() {
       </Link>
 
       {loading && !pkg ? (
-        <div className="mt-8 h-48 animate-pulse rounded-2xl bg-white/5" />
+        <div className="mt-8 h-48 animate-pulse rounded-2xl bg-white/5 light:bg-black/5" />
       ) : pkg ? (
         <section className="relative mt-6 overflow-hidden rounded-2xl border border-[#da1f27]/30 bg-[linear-gradient(135deg,#1a0a0b_0%,#141414_50%,#0c0c0c_100%)]">
           <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-[#da1f27]" aria-hidden />
@@ -215,10 +217,10 @@ function PackageDetailBody() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#ff8a90]">
                     {isTrainerOwner ? "Gói học viên" : "Gói PT của bạn"}
                   </p>
-                  <h1 className="mt-1 font-display text-3xl tracking-wide text-white sm:text-4xl">
+                  <h1 className="mt-1 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">
                     {(pkg.package_title || "GÓI PT").toUpperCase()}
                   </h1>
-                  <p className="mt-2 text-sm text-zinc-400">
+                  <p className="mt-2 text-sm text-zinc-400 light:text-zinc-600">
                     {isTrainerOwner ? "Học viên" : "HLV"}: {peerName}
                     {" · "}
                     {pkgStatusLabel(pkg.status)}
@@ -238,15 +240,15 @@ function PackageDetailBody() {
 
             <div className="mt-6">
               <div className="flex items-end justify-between gap-3 text-sm">
-                <p className="text-zinc-300">
-                  <span className="font-display text-2xl text-white">{pkg.session_used}</span>
+                <p className="text-zinc-300 light:text-zinc-600">
+                  <span className="font-display text-2xl text-white light:text-zinc-900">{pkg.session_used}</span>
                   <span className="text-zinc-500"> / {pkg.session_total} buổi đã dùng</span>
                 </p>
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#ff8a90]">
                   Còn {pkg.session_left} buổi
                 </p>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10 light:bg-black/10">
                 <div className="h-full rounded-full bg-[#da1f27]" style={{ width: `${progressPct}%` }} />
               </div>
               <p className="mt-3 text-xs text-zinc-500">
@@ -261,11 +263,18 @@ function PackageDetailBody() {
       {error ? <p className="mt-4 text-sm text-[#ff8a90]">{error}</p> : null}
 
       {pkg && !isTrainerOwner && pkg.status === "active" && pkg.trainer_profile_id ? (
-        <BookSlotPanel
-          packageId={pkg.id}
-          trainerProfileId={pkg.trainer_profile_id}
-          onBooked={() => void reload({ quiet: true })}
-        />
+        <>
+          <BookSlotPanel
+            packageId={pkg.id}
+            trainerProfileId={pkg.trainer_profile_id}
+            onBooked={() => void reload({ quiet: true })}
+          />
+          <RecurringBookingPanel packageId={pkg.id} trainerProfileId={pkg.trainer_profile_id} />
+        </>
+      ) : null}
+
+      {pkg && isTrainerOwner && pkg.status === "active" && pkg.user_id != null ? (
+        <SendContentPanel studentUserId={pkg.user_id} studentName={peerName} />
       ) : null}
 
       {pkg && user?.id != null ? (
@@ -281,15 +290,15 @@ function PackageDetailBody() {
 
       <section className="mt-10">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Lịch sắp tới</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400 light:text-zinc-600">Lịch sắp tới</h2>
           {upcoming.length > 0 ? (
-            <span className="rounded-full bg-white/8 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-300">
+            <span className="rounded-full bg-white/8 light:bg-black/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-300 light:text-zinc-600">
               {upcoming.length} buổi
             </span>
           ) : null}
         </div>
         {upcoming.length === 0 ? (
-          <p className="mt-3 text-sm text-zinc-600">Chưa có buổi đang chờ hoặc đã đặt lịch.</p>
+          <p className="mt-3 text-sm text-zinc-600 light:text-zinc-500">Chưa có buổi đang chờ hoặc đã đặt lịch.</p>
         ) : (
           <ul className="mt-4 space-y-2">
             {upcoming.map((o) => (
@@ -300,14 +309,14 @@ function PackageDetailBody() {
                     ? "border-amber-500/40 bg-amber-500/[0.08]"
                     : o.status === "scheduled"
                       ? "border-[#da1f27]/35 bg-[#da1f27]/[0.07]"
-                      : "border-white/8 bg-[#141414]"
+                      : "border-white/8 light:border-black/10 bg-[#141414] light:bg-white"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold text-white">
+                  <p className="font-semibold text-white light:text-zinc-900">
                     {new Date(o.starts_at).toLocaleString("vi-VN")}
                   </p>
-                  <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-zinc-300">
+                  <span className="rounded bg-white/10 light:bg-black/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-zinc-300 light:text-zinc-600">
                     {offerStatusLabel(o.status)}
                   </span>
                 </div>
@@ -332,28 +341,28 @@ function PackageDetailBody() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Buổi đã hoàn thành</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400 light:text-zinc-600">Buổi đã hoàn thành</h2>
         {sessions.length === 0 ? (
-          <p className="mt-3 text-sm text-zinc-600">Chưa có buổi nào hoàn thành.</p>
+          <p className="mt-3 text-sm text-zinc-600 light:text-zinc-500">Chưa có buổi nào hoàn thành.</p>
         ) : (
           <ul className="mt-4 space-y-3">
             {sessions.map((s) => (
-              <li key={s.id} className="flex gap-3 overflow-hidden rounded-xl border border-white/8 bg-[#141414]">
+              <li key={s.id} className="flex gap-3 overflow-hidden rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white">
                 <a
                   href={s.proof_image_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="relative h-24 w-24 shrink-0 bg-[#0c0c0c]"
+                  className="relative h-24 w-24 shrink-0 bg-[#0c0c0c] light:bg-white"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.proof_image_url} alt="" className="h-full w-full object-cover" />
                 </a>
                 <div className="min-w-0 flex-1 py-3 pr-3">
-                  <p className="text-sm font-semibold text-white">Buổi {s.session_index}</p>
+                  <p className="text-sm font-semibold text-white light:text-zinc-900">Buổi {s.session_index}</p>
                   <p className="mt-0.5 text-xs text-zinc-500">
                     {new Date(s.taught_at).toLocaleString("vi-VN")}
                   </p>
-                  {s.note ? <p className="mt-1 text-xs text-zinc-400">{s.note}</p> : null}
+                  {s.note ? <p className="mt-1 text-xs text-zinc-400 light:text-zinc-600">{s.note}</p> : null}
                 </div>
               </li>
             ))}
@@ -369,8 +378,8 @@ function PackageDetailBody() {
                   Đã đánh giá buổi {new Date(o.starts_at).toLocaleString("vi-VN")}
                 </p>
               ) : (
-                <div key={o.id} className="rounded-xl border border-white/8 bg-[#141414] px-4 py-3">
-                  <p className="text-sm text-white">{new Date(o.starts_at).toLocaleString("vi-VN")}</p>
+                <div key={o.id} className="rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white px-4 py-3">
+                  <p className="text-sm text-white light:text-zinc-900">{new Date(o.starts_at).toLocaleString("vi-VN")}</p>
                   <RateSession
                     packageId={id}
                     offerId={o.id}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const inputClass =
-  "w-full rounded-md border border-white/12 bg-[#111] px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#da1f27]/50 focus:ring-1 focus:ring-[#da1f27]/30";
+  "w-full rounded-md border border-white/12 light:border-black/10 bg-[#111] light:bg-white px-3 py-2.5 text-sm text-white light:text-zinc-900 outline-none transition placeholder:text-zinc-600 focus:border-[#da1f27]/50 focus:ring-1 focus:ring-[#da1f27]/30";
 
 const labelClass = "mb-1.5 block text-xs font-medium uppercase tracking-wide text-zinc-500";
 
@@ -93,9 +93,9 @@ export function AuthShell({
 }) {
   return (
     <div className="mx-auto max-w-md px-4 py-16 sm:px-6 sm:py-20">
-      <div className="rounded-xl border border-white/10 bg-[#111] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.45)] sm:p-8">
-        <h1 className="font-display text-3xl tracking-wide text-white">{title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-400">{subtitle}</p>
+      <div className="rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white p-6 shadow-[0_20px_60px_rgba(0,0,0,0.45)] sm:p-8">
+        <h1 className="font-display text-3xl tracking-wide text-white light:text-zinc-900">{title}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-400 light:text-zinc-600">{subtitle}</p>
         <div className="mt-8">{children}</div>
         <div className="mt-6 text-center text-sm text-zinc-500">{footer}</div>
       </div>

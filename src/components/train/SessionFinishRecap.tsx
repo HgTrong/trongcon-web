@@ -149,21 +149,21 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
       <div
         role="dialog"
         aria-labelledby="recap-title"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/12 bg-[#111] shadow-[0_24px_80px_rgba(0,0,0,0.7)]"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/12 light:border-black/10 bg-[#111] light:bg-white shadow-[0_24px_80px_rgba(0,0,0,0.7)]"
       >
         <div
-          className={`relative overflow-hidden border-b border-white/8 px-6 py-8 ${
+          className={`relative overflow-hidden border-b border-white/8 light:border-black/10 px-6 py-8 ${
             tone === "up"
-              ? "bg-gradient-to-br from-[#2a1216] via-[#141414] to-[#111]"
+              ? "bg-gradient-to-br from-[#2a1216] via-[#141414] to-[#111] light:from-white light:via-white light:to-white"
               : tone === "down"
-                ? "bg-gradient-to-br from-[#141820] via-[#111] to-[#111]"
-                : "bg-gradient-to-br from-[#1a1a1a] to-[#111]"
+                ? "bg-gradient-to-br from-[#141820] via-[#111] to-[#111] light:from-white light:via-white light:to-white"
+                : "bg-gradient-to-br from-[#1a1a1a] to-[#111] light:from-white light:to-white"
           }`}
         >
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#da1f27]">
             Đã hoàn thành buổi tập
           </p>
-          <h2 id="recap-title" className="mt-2 font-display text-3xl text-white">
+          <h2 id="recap-title" className="mt-2 font-display text-3xl text-white light:text-zinc-900">
             {session.title}
           </h2>
           <div className="mt-6 flex items-end gap-4">
@@ -175,7 +175,7 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
                     ? "text-[#ff8a90]"
                     : tone === "down"
                       ? "text-sky-300"
-                      : "text-white"
+                      : "text-white light:text-zinc-900"
                 }`}
               >
                 {hero}
@@ -188,20 +188,20 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
               ) : (
                 <p>Chưa có dữ liệu trước đó</p>
               )}
-              <p className="mt-1 text-zinc-600">{totals.completedSets} set đã hoàn thành</p>
+              <p className="mt-1 text-zinc-600 light:text-zinc-500">{totals.completedSets} set đã hoàn thành</p>
             </div>
           </div>
-          <p className="mt-5 text-sm leading-relaxed text-zinc-300">
+          <p className="mt-5 text-sm leading-relaxed text-zinc-300 light:text-zinc-600">
             {coachLine(totals.overallPct, totals.prCount, totals.hasHistory)}
           </p>
         </div>
 
-        <ul className="divide-y divide-white/6 px-2 py-2">
+        <ul className="divide-y divide-white/6 light:divide-black/10 px-2 py-2">
           {compares.map((c) => (
             <li key={c.name} className="flex items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-sm font-medium text-white">{c.name}</p>
+                  <p className="truncate text-sm font-medium text-white light:text-zinc-900">{c.name}</p>
                   {c.isPr ? (
                     <span className="rounded bg-[#da1f27]/20 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#ff8a90]">
                       PR
@@ -209,7 +209,7 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
                   ) : null}
                 </div>
                 <p className="text-xs text-zinc-500">{c.headline}</p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/8">
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/8 light:bg-black/5">
                   <div
                     className={`h-full rounded-full transition-all ${
                       (c.deltaPct ?? 0) >= 0 ? "bg-[#da1f27]" : "bg-sky-500/70"
@@ -222,7 +222,7 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
               </div>
               <div className="shrink-0 text-right">
                 {c.deltaPct == null ? (
-                  <p className="font-display text-lg text-zinc-400">—</p>
+                  <p className="font-display text-lg text-zinc-400 light:text-zinc-600">—</p>
                 ) : (
                   <p
                     className={`font-display text-lg ${
@@ -233,7 +233,7 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
                     {Math.round(c.deltaPct)}%
                   </p>
                 )}
-                <p className="text-[10px] text-zinc-600">{Math.round(c.volumeNow)} kg</p>
+                <p className="text-[10px] text-zinc-600 light:text-zinc-500">{Math.round(c.volumeNow)} kg</p>
               </div>
             </li>
           ))}
@@ -245,7 +245,7 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
           </p>
         ) : null}
 
-        <div className="flex flex-wrap gap-2 border-t border-white/8 p-4">
+        <div className="flex flex-wrap gap-2 border-t border-white/8 light:border-black/10 p-4">
           <Link
             href="/train/this-week"
             className="flex-1 rounded-lg bg-[#da1f27] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#e8353d]"
@@ -254,14 +254,14 @@ export default function SessionFinishRecap({ session, onClose }: Props) {
           </Link>
           <Link
             href="/train/history"
-            className="flex-1 rounded-lg border border-white/12 px-4 py-2.5 text-center text-sm text-zinc-300 hover:border-white/25"
+            className="flex-1 rounded-lg border border-white/12 light:border-black/10 px-4 py-2.5 text-center text-sm text-zinc-300 light:text-zinc-600 hover:border-white/25"
           >
             Lịch sử tập
           </Link>
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-lg px-4 py-2 text-sm text-zinc-500 hover:text-white sm:w-auto"
+            className="w-full rounded-lg px-4 py-2 text-sm text-zinc-500 hover:text-white light:hover:text-zinc-900 sm:w-auto"
           >
             Ở lại buổi tập
           </button>

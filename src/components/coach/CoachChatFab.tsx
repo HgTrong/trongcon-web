@@ -78,11 +78,11 @@ export default function CoachChatFab() {
     <div className="coach-fab-root">
       {open ? (
         <div className="coach-fab-panel" role="dialog" aria-label="AI Coach chat">
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+          <div className="flex items-center justify-between border-b border-white/10 light:border-black/10 px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="coach-fab-mini-orb" aria-hidden />
               <div>
-                <p className="text-sm font-medium text-white">AI Coach</p>
+                <p className="text-sm font-medium text-white light:text-zinc-900">AI Coach</p>
                 <p className="text-[10px] uppercase tracking-wide text-zinc-500">Catalog grounded</p>
               </div>
             </div>
@@ -93,7 +93,7 @@ export default function CoachChatFab() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded px-2 py-1 text-zinc-500 hover:bg-white/5 hover:text-white"
+                className="rounded px-2 py-1 text-zinc-500 hover:bg-white/5 light:hover:bg-black/5 hover:text-white light:hover:text-zinc-900"
                 aria-label="Close chat"
               >
                 ✕
@@ -102,7 +102,7 @@ export default function CoachChatFab() {
           </div>
           <div className="flex-1 space-y-2 overflow-y-auto px-3 py-3">
             {bubbles.length === 0 ? (
-              <p className="px-2 py-8 text-center text-xs text-zinc-600">
+              <p className="px-2 py-8 text-center text-xs text-zinc-600 light:text-zinc-500">
                 Ask about exercises, foods, or your routines.
               </p>
             ) : (
@@ -112,7 +112,7 @@ export default function CoachChatFab() {
                   className={`max-w-[92%] rounded-2xl px-3 py-2 text-sm ${
                     b.role === "user"
                       ? "ml-auto bg-[#da1f27]/25 text-white"
-                      : "bg-white/6 text-zinc-300"
+                      : "bg-white/6 light:bg-black/5 text-zinc-300 light:text-zinc-600"
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{b.content}</p>
@@ -121,7 +121,7 @@ export default function CoachChatFab() {
                       {b.citations.slice(0, 4).map((c) => (
                         <span
                           key={`${c.type}-${c.id}`}
-                          className="rounded bg-black/40 px-1 py-0.5 text-[9px] uppercase text-zinc-500"
+                          className="rounded bg-black/40 light:bg-black/10 px-1 py-0.5 text-[9px] uppercase text-zinc-500"
                         >
                           {c.type} #{c.id}
                         </span>
@@ -143,7 +143,7 @@ export default function CoachChatFab() {
             <div ref={endRef} />
           </div>
           <form
-            className="flex gap-2 border-t border-white/10 p-3"
+            className="flex gap-2 border-t border-white/10 light:border-black/10 p-3"
             onSubmit={(e) => {
               e.preventDefault();
               void send();
@@ -153,7 +153,7 @@ export default function CoachChatFab() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask the coach…"
-              className="min-w-0 flex-1 rounded-full border border-white/10 bg-black/50 px-3 py-2 text-sm text-white outline-none focus:border-[#da1f27]/50"
+              className="min-w-0 flex-1 rounded-full border border-white/10 light:border-black/10 bg-black/50 light:bg-black/5 px-3 py-2 text-sm text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
             />
             <button
               type="submit"

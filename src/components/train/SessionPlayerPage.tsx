@@ -176,7 +176,7 @@ export default function SessionPlayerPage({ sessionId }: Props) {
             </button>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-white/10 px-3 py-1.5 text-xs uppercase text-zinc-400">
+              <span className="rounded-md border border-white/10 light:border-black/10 px-3 py-1.5 text-xs uppercase text-zinc-400 light:text-zinc-600">
                 {sessionStatusLabel(session.status)}
               </span>
               {session.status === "completed" ? (
@@ -209,12 +209,12 @@ export default function SessionPlayerPage({ sessionId }: Props) {
         ))}
 
         {inProgress ? (
-          <div className="rounded-xl border border-dashed border-white/15 p-4">
+          <div className="rounded-xl border border-dashed border-white/15 light:border-black/10 p-4">
             {!showAdd ? (
               <button
                 type="button"
                 onClick={() => setShowAdd(true)}
-                className="text-sm font-medium text-[#ff8a90] hover:text-white"
+                className="text-sm font-medium text-[#ff8a90] hover:text-white light:hover:text-zinc-900"
               >
                 + Thêm bài tập
               </button>
@@ -224,7 +224,7 @@ export default function SessionPlayerPage({ sessionId }: Props) {
                   value={exQuery}
                   onChange={(e) => setExQuery(e.target.value)}
                   placeholder="Tìm bài tập…"
-                  className="w-full rounded-md border border-white/12 bg-black/40 px-3 py-2 text-sm text-white outline-none focus:border-[#da1f27]/50"
+                  className="w-full rounded-md border border-white/12 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
                 />
                 <ul className="space-y-1">
                   {exResults.map((ex) => (
@@ -232,7 +232,7 @@ export default function SessionPlayerPage({ sessionId }: Props) {
                       <button
                         type="button"
                         onClick={() => void onAddExercise(ex)}
-                        className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-300 hover:bg-white/5"
+                        className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-300 light:text-zinc-600 hover:bg-white/5 light:hover:bg-black/5"
                       >
                         {ex.name}
                       </button>
@@ -263,14 +263,14 @@ function ExerciseBlock({
   registerFlush: (fn: FlushFn) => () => void;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#111]">
-      <div className="border-b border-white/8 px-4 py-3 sm:px-5">
-        <h2 className="font-display text-xl text-white">{item.exercise_name}</h2>
+    <section className="overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white">
+      <div className="border-b border-white/8 light:border-black/10 px-4 py-3 sm:px-5">
+        <h2 className="font-display text-xl text-white light:text-zinc-900">{item.exercise_name}</h2>
         <p className="text-xs text-zinc-500">
           Mục tiêu {item.target_sets} × {item.target_reps || "—"}
         </p>
         {item.previous && item.previous.length > 0 ? (
-          <p className="mt-1 text-xs text-zinc-600">
+          <p className="mt-1 text-xs text-zinc-600 light:text-zinc-500">
             Lần trước:{" "}
             {item.previous
               .map((s) => `${s.weight_kg ?? "—"}kg × ${s.reps ?? "—"}`)
@@ -278,8 +278,8 @@ function ExerciseBlock({
           </p>
         ) : null}
       </div>
-      <div className="divide-y divide-white/6">
-        <div className="grid grid-cols-[2.5rem_1fr_1fr_3rem] gap-2 px-4 py-2 text-[10px] uppercase tracking-wide text-zinc-600 sm:px-5">
+      <div className="divide-y divide-white/6 light:divide-black/10">
+        <div className="grid grid-cols-[2.5rem_1fr_1fr_3rem] gap-2 px-4 py-2 text-[10px] uppercase tracking-wide text-zinc-600 light:text-zinc-500 sm:px-5">
           <span>#</span>
           <span>kg</span>
           <span>số lần</span>
@@ -370,7 +370,7 @@ function SetRow({
         onChange={(e) => setWeight(e.target.value)}
         onBlur={() => void commit()}
         placeholder="—"
-        className="rounded-md border border-white/10 bg-black/30 px-2 py-1.5 text-sm text-white outline-none focus:border-[#da1f27]/40 disabled:opacity-50"
+        className="rounded-md border border-white/10 light:border-black/10 bg-black/30 px-2 py-1.5 text-sm text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/40 disabled:opacity-50"
       />
       <input
         type="number"
@@ -380,7 +380,7 @@ function SetRow({
         onChange={(e) => setReps(e.target.value)}
         onBlur={() => void commit()}
         placeholder="—"
-        className="rounded-md border border-white/10 bg-black/30 px-2 py-1.5 text-sm text-white outline-none focus:border-[#da1f27]/40 disabled:opacity-50"
+        className="rounded-md border border-white/10 light:border-black/10 bg-black/30 px-2 py-1.5 text-sm text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/40 disabled:opacity-50"
       />
       <button
         type="button"
@@ -389,7 +389,7 @@ function SetRow({
         className={`mx-auto flex h-8 w-8 items-center justify-center rounded-md text-sm ${
           set.completed
             ? "bg-[#da1f27] text-white"
-            : "border border-white/15 text-zinc-500 hover:border-[#da1f27]/40"
+            : "border border-white/15 light:border-black/10 text-zinc-500 hover:border-[#da1f27]/40"
         } disabled:opacity-40`}
         aria-label={set.completed ? "Đánh dấu chưa hoàn thành" : "Đánh dấu hoàn thành"}
       >

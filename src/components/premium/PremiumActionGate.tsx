@@ -47,8 +47,8 @@ export default function PremiumActionGate({
       {children({ run, locked })}
       {showHint ? (
         <div className="basis-full rounded-xl border border-[#da1f27]/30 bg-[#da1f27]/10 px-4 py-3 text-left sm:max-w-md">
-          <p className="text-sm font-medium text-white">{label} needs Premium</p>
-          <p className="mt-1 text-xs text-zinc-400">{description}</p>
+          <p className="text-sm font-medium text-white light:text-zinc-900">{label} needs Premium</p>
+          <p className="mt-1 text-xs text-zinc-400 light:text-zinc-600">{description}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link
               href="/premium"
@@ -59,7 +59,7 @@ export default function PremiumActionGate({
             <button
               type="button"
               onClick={() => setShowHint(false)}
-              className="rounded-md border border-white/12 px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
+              className="rounded-md border border-white/12 light:border-black/10 px-3 py-1.5 text-xs text-zinc-400 light:text-zinc-600 hover:text-white"
             >
               Keep browsing
             </button>

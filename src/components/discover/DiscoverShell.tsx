@@ -15,8 +15,8 @@ export default function DiscoverShell({ title, subtitle, children }: Props) {
   const pathname = usePathname();
 
   return (
-    <div className="bg-[#0a0a0a]">
-      <section className="relative overflow-hidden border-b border-white/8">
+    <div className="bg-[#0a0a0a] light:bg-[#f6f5f3]">
+      <section className="relative overflow-hidden border-b border-white/8 light:border-black/10">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-35"
           style={{ backgroundImage: `url('${HERO_SLIDES[0].src}')` }}
@@ -36,7 +36,7 @@ export default function DiscoverShell({ title, subtitle, children }: Props) {
       </section>
 
       <nav
-        className="sticky top-16 z-40 border-b border-white/8 bg-[#0a0a0a]/95 backdrop-blur-md"
+        className="sticky top-16 z-40 border-b border-white/8 light:border-black/10 bg-[#0a0a0a]/95 light:bg-[#f6f5f3]/95 backdrop-blur-md"
         aria-label="Khám phá TrongCon"
       >
         <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 sm:px-6 scrollbar-hide">
@@ -49,7 +49,7 @@ export default function DiscoverShell({ title, subtitle, children }: Props) {
                 className={`shrink-0 rounded-md px-3 py-2 text-sm font-medium transition sm:px-4 ${
                   active
                     ? "bg-[#da1f27] text-white shadow-[0_6px_20px_rgba(218,31,39,0.35)]"
-                    : "text-zinc-400 hover:bg-white/5 hover:text-white"
+                    : "text-zinc-400 light:text-zinc-600 hover:bg-white/5 light:hover:bg-black/5 hover:text-white light:hover:text-zinc-900"
                 }`}
               >
                 {tab.label}

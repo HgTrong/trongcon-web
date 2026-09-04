@@ -59,9 +59,9 @@ export default function ChangePasswordPage() {
           ← Back to profile
         </Link>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-[#111] p-6 sm:p-8">
-          <h1 className="font-display text-3xl tracking-wide text-white">CHANGE PASSWORD</h1>
-          <p className="mt-2 text-sm text-zinc-400">
+        <div className="mt-6 rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white p-6 sm:p-8">
+          <h1 className="font-display text-3xl tracking-wide text-white light:text-zinc-900">CHANGE PASSWORD</h1>
+          <p className="mt-2 text-sm text-zinc-400 light:text-zinc-600">
             Use a strong password you do not reuse elsewhere.
           </p>
 
@@ -107,7 +107,7 @@ export default function ChangePasswordPage() {
               <AuthSubmit label="Update password" loading={submitting} />
               <Link
                 href="/profile"
-                className="inline-flex items-center rounded-md border border-white/14 px-5 py-3 text-sm font-semibold text-zinc-300 hover:border-[#da1f27]/35"
+                className="inline-flex items-center rounded-md border border-white/14 light:border-black/10 px-5 py-3 text-sm font-semibold text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/35"
               >
                 Cancel
               </Link>

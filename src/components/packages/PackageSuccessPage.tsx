@@ -1,13 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import RequireAuth from "@/components/auth/RequireAuth";
+import { PaymentResultPanel } from "@/components/payments/PaymentResultPanel";
 import { confirmPTPackageStripe, confirmPTPackageVNPay } from "@/lib/gym-commerce-api";
 
-/** Survives React Strict Mode remount — prevents double confirm/email. */
-const confirmLocks = new Set<string>();
+/**
+ * Survives React Strict Mode's dev-only double-invoke of effects. The in-flight
+ * confirm request is cached per payment key so it only ever fires once (no
+ * duplicate confirm/email) — but each effect invocation still attaches its own
+ * .then()/.catch() to that shared promise, so whichever invocation survives the
+ * mount→cleanup→remount cycle is the one that updates the UI. (Bailing out early
+ * on a cache hit — without still attaching a handler — left the UI stuck on
+ * "confirming" forever in dev, even though the request itself had succeeded.)
+ */
+const confirmPromises = new Map<string, Promise<void>>();
 
 function Body() {
   const params = useSearchParams();
@@ -40,53 +48,51 @@ function Body() {
       return;
     }
 
-    const lockKey = `pt-package:${paymentKey}`;
-    if (confirmLocks.has(lockKey)) {
-      return;
-    }
-    confirmLocks.add(lockKey);
-
     let cancelled = false;
-    (async () => {
-      try {
-        if (sessionId) {
-          setMessage("Đang xác nhận thanh toán Stripe…");
-          await confirmPTPackageStripe(sessionId);
-        } else if (vnpParams) {
-          setMessage("Đang xác nhận thanh toán VNPay…");
-          await confirmPTPackageVNPay(vnpParams);
-        } else {
-          throw new Error("Không hỗ trợ loại thanh toán này");
-        }
+    const lockKey = `pt-package:${paymentKey}`;
+    let promise = confirmPromises.get(lockKey);
+    if (!promise) {
+      promise = sessionId
+        ? confirmPTPackageStripe(sessionId).then(() => {})
+        : vnpParams
+          ? confirmPTPackageVNPay(vnpParams).then(() => {})
+          : Promise.reject(new Error("Không hỗ trợ loại thanh toán này"));
+      confirmPromises.set(lockKey, promise);
+    }
+    setMessage(sessionId ? "Đang xác nhận thanh toán Stripe…" : "Đang xác nhận thanh toán VNPay…");
+
+    promise
+      .then(() => {
         if (cancelled) return;
         setStatus("ok");
         setMessage("Gói đã kích hoạt. Đang chuyển hướng…");
         window.setTimeout(() => router.replace("/packages"), 800);
-      } catch (e) {
-        confirmLocks.delete(lockKey);
+      })
+      .catch((e) => {
+        confirmPromises.delete(lockKey);
         if (cancelled) return;
         setStatus("err");
         setMessage(e instanceof Error ? e.message : "Xác nhận thất bại");
-      }
-    })();
+      });
+
     return () => {
       cancelled = true;
     };
   }, [paymentKey, sessionId, vnpParams, router]);
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-20 text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Gói PT</p>
-      <h1 className="mt-3 font-display text-3xl text-white">
-        {status === "ok" ? "THÀNH CÔNG" : status === "err" ? "THẤT BẠI" : "ĐANG XÁC NHẬN"}
-      </h1>
-      <p className="mt-3 text-sm text-zinc-400">{message}</p>
-      {status === "err" ? (
-        <Link href="/trainers" className="mt-6 inline-block text-sm text-[#da1f27] hover:underline">
-          ← Danh sách HLV
-        </Link>
-      ) : null}
-    </div>
+    <PaymentResultPanel
+      eyebrow="Gói PT"
+      status={status}
+      message={message}
+      paymentKey={status === "err" ? paymentKey : undefined}
+      okHref="/packages"
+      okLabel="Xem gói của tôi →"
+      retryHref="/trainers"
+      retryLabel="Chọn lại HLV"
+      backHref="/member"
+      backLabel="Về khu hội viên"
+    />
   );
 }
 

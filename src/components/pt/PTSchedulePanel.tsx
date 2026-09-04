@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   blockMySlot,
+  cancelRecurringBooking,
   fetchMyBookingSettings,
+  fetchMyRecurringBookings,
   fetchMyWorkingHours,
   setMyWorkingHours,
   updateMyBookingSettings,
   type PTBookingSettings,
+  type PTRecurringBooking,
   type PTWorkingHours,
 } from "@/lib/gym-commerce-api";
 import { friendlyApiMessage } from "@/lib/api";
@@ -123,7 +126,7 @@ function TimeSelect({
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="rounded-lg border border-white/10 bg-black/50 px-2.5 py-1.5 font-mono text-sm text-white outline-none transition focus:border-[#da1f27]/50 disabled:cursor-not-allowed disabled:opacity-40"
+      className="rounded-lg border border-white/10 light:border-black/10 bg-black/50 px-2.5 py-1.5 font-mono text-sm text-white light:text-zinc-900 outline-none transition focus:border-[#da1f27]/50 disabled:cursor-not-allowed disabled:opacity-40"
     >
       {TIME_OPTIONS.filter((m) => (minExclusive == null ? true : m > minExclusive)).map((m) => (
         <option key={m} value={m}>
@@ -150,6 +153,7 @@ export default function PTSchedulePanel() {
   const [blockFrom, setBlockFrom] = useState("");
   const [blockTo, setBlockTo] = useState("");
   const [blockReason, setBlockReason] = useState("");
+  const [recurring, setRecurring] = useState<PTRecurringBooking[]>([]);
 
   const activeSummary = useMemo(() => {
     const on = days.filter((d) => d.enabled);
@@ -167,15 +171,35 @@ export default function PTSchedulePanel() {
     setLoading(true);
     setErr(null);
     try {
-      const [s, h] = await Promise.all([fetchMyBookingSettings(), fetchMyWorkingHours()]);
+      const [s, h, r] = await Promise.all([
+        fetchMyBookingSettings(),
+        fetchMyWorkingHours(),
+        fetchMyRecurringBookings("trainer").catch(() => ({ data: [] as PTRecurringBooking[] })),
+      ]);
       setSettings(s);
       if (h.data?.length) setDays(buildDaysFromApi(h.data));
+      setRecurring(r.data || []);
     } catch (e) {
       setErr(friendlyApiMessage(e, "Không tải được lịch nhận khách"));
     } finally {
       setLoading(false);
     }
   }, []);
+
+  async function cancelStudentRecurring(id: number) {
+    setSaving(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      await cancelRecurringBooking(id);
+      setRecurring((prev) => prev.filter((r) => r.id !== id));
+      setMsg("Đã hủy lịch cố định của học viên.");
+    } catch (e) {
+      setErr(friendlyApiMessage(e));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   useEffect(() => {
     void load();
@@ -281,7 +305,7 @@ export default function PTSchedulePanel() {
   }
 
   if (loading) {
-    return <div className="h-48 animate-pulse rounded-2xl bg-white/5" />;
+    return <div className="h-48 animate-pulse rounded-2xl bg-white/5 light:bg-black/5" />;
   }
 
   return (
@@ -315,7 +339,7 @@ export default function PTSchedulePanel() {
                   setSettings({ ...settings, session_duration_min: Number(e.target.value) || 60 })
                 }
                 onBlur={() => void saveSettings({ session_duration_min: settings.session_duration_min })}
-                className="w-24 rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-lg font-semibold tabular-nums text-white outline-none focus:border-[#da1f27]/50"
+                className="w-24 rounded-lg border border-white/10 light:border-black/10 bg-black/40 px-3 py-2 text-lg font-semibold tabular-nums text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
               />
               <span className="pb-2 text-sm text-zinc-500">phút</span>
             </div>
@@ -325,7 +349,7 @@ export default function PTSchedulePanel() {
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
               Học viên active
             </span>
-            <p className="mt-2 text-2xl font-semibold tracking-tight text-white">{settings.active_clients}</p>
+            <p className="mt-2 text-2xl font-semibold tracking-tight text-white light:text-zinc-900">{settings.active_clients}</p>
           </div>
 
           <button
@@ -355,7 +379,7 @@ export default function PTSchedulePanel() {
             className={`rounded-2xl border px-4 py-3.5 text-left transition ${
               settings.booking_paused
                 ? "border-[#da1f27]/45 bg-[#da1f27]/15 text-[#ff9aa0]"
-                : "border-white/10 bg-white/[0.03] text-zinc-200"
+                : "border-white/10 light:border-black/10 bg-white/[0.03] light:bg-black/5 text-zinc-200 light:text-zinc-600"
             }`}
           >
             <span className="block text-sm font-semibold">
@@ -370,16 +394,16 @@ export default function PTSchedulePanel() {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0a0a0a]">
+      <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0a0a0a] light:bg-[#f6f5f3]">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.06] px-4 py-3.5">
           <div>
-            <p className="text-sm font-semibold text-white">Giờ làm việc / rảnh</p>
+            <p className="text-sm font-semibold text-white light:text-zinc-900">Giờ làm việc / rảnh</p>
             <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-zinc-500">
               Mỗi ngày có thể mở nhiều khoảng (vd. 08:00–12:00 và 14:00–20:00). Hệ thống tạo slot trong
               các khoảng đó.
             </p>
           </div>
-          <p className="max-w-xs text-right text-[11px] leading-relaxed text-zinc-600">{activeSummary}</p>
+          <p className="max-w-xs text-right text-[11px] leading-relaxed text-zinc-600 light:text-zinc-500">{activeSummary}</p>
         </div>
 
         <div className="divide-y divide-white/[0.05]">
@@ -415,10 +439,10 @@ export default function PTSchedulePanel() {
                     {meta.short}
                   </button>
                   <div className="min-w-[5.5rem]">
-                    <p className={`text-sm font-medium ${day.enabled ? "text-white" : "text-zinc-500"}`}>
+                    <p className={`text-sm font-medium ${day.enabled ? "text-white light:text-zinc-900" : "text-zinc-500"}`}>
                       {meta.label}
                     </p>
-                    <p className="text-[11px] text-zinc-600">
+                    <p className="text-[11px] text-zinc-600 light:text-zinc-500">
                       {day.enabled
                         ? `${day.ranges.length} khoảng giờ`
                         : "Nghỉ — không tạo slot"}
@@ -438,7 +462,7 @@ export default function PTSchedulePanel() {
                               updateRange(day.weekday, idx, { start_minute: m, end_minute: end });
                             }}
                           />
-                          <span className="text-zinc-600">→</span>
+                          <span className="text-zinc-600 light:text-zinc-500">→</span>
                           <TimeSelect
                             value={r.end_minute > 23 * 60 + 30 ? 24 * 60 : r.end_minute}
                             disabled={saving}
@@ -461,13 +485,13 @@ export default function PTSchedulePanel() {
                         type="button"
                         disabled={saving}
                         onClick={() => addRange(day.weekday)}
-                        className="w-fit rounded-lg border border-dashed border-white/15 px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition hover:border-[#da1f27]/40 hover:text-zinc-200"
+                        className="w-fit rounded-lg border border-dashed border-white/15 px-2.5 py-1 text-[11px] font-medium text-zinc-400 light:text-zinc-600 transition hover:border-[#da1f27]/40 hover:text-zinc-200"
                       >
                         + Thêm khoảng giờ
                       </button>
                     </div>
                   ) : (
-                    <p className="text-xs text-zinc-600">Bật ngày để thêm khung nhận khách</p>
+                    <p className="text-xs text-zinc-600 light:text-zinc-500">Bật ngày để thêm khung nhận khách</p>
                   )}
                 </div>
               </div>
@@ -476,7 +500,7 @@ export default function PTSchedulePanel() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] bg-black/30 px-4 py-3">
-          <p className="text-[11px] text-zinc-600">Giờ theo định dạng 24h · khoảng không được chồng nhau</p>
+          <p className="text-[11px] text-zinc-600 light:text-zinc-500">Giờ theo định dạng 24h · khoảng không được chồng nhau</p>
           <button
             type="button"
             disabled={saving}
@@ -488,8 +512,63 @@ export default function PTSchedulePanel() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/[0.07] bg-[#0a0a0a] p-4">
-        <p className="text-sm font-semibold text-white">Đóng một khung giờ cụ thể</p>
+      <div className="rounded-2xl border border-white/[0.07] bg-[#0a0a0a] light:bg-[#f6f5f3] p-4">
+        <p className="text-sm font-semibold text-white light:text-zinc-900">Lịch cố định của học viên</p>
+        <p className="mt-0.5 text-xs text-zinc-500">
+          Học viên đã đăng ký khung giờ lặp lại hàng tuần — hệ thống tự tạo buổi tập theo lịch này, bạn không cần
+          xác nhận từng tuần.
+        </p>
+        {recurring.length === 0 ? (
+          <p className="mt-3 text-sm text-zinc-600 light:text-zinc-500">Chưa có học viên nào đăng ký lịch cố định.</p>
+        ) : (
+          <div className="mt-3 space-y-2">
+            {recurring.map((r) => {
+              const meta = WEEKDAYS.find((w) => w.value === r.weekday);
+              const isNew = Date.now() - new Date(r.created_at).getTime() < 48 * 60 * 60 * 1000;
+              return (
+                <div
+                  key={r.id}
+                  className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 ${
+                    isNew
+                      ? "border-[#da1f27]/30 bg-[#da1f27]/[0.06]"
+                      : "border-white/8 light:border-black/10 bg-white/[0.02] light:bg-black/5"
+                  }`}
+                >
+                  <div className="text-sm">
+                    {isNew ? (
+                      <span className="mr-2 rounded-full bg-[#da1f27]/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#ff8a90]">
+                        Mới — 48h để hủy nếu không phù hợp
+                      </span>
+                    ) : null}
+                    <span className="font-semibold text-white light:text-zinc-900">
+                      {r.student_name || r.student_email || `Học viên #${r.student_user_id}`}
+                    </span>
+                    <span className="ml-2 text-zinc-500">
+                      {meta?.short} {minutesToHHMM(r.start_minute)}–{minutesToHHMM(r.end_minute)}
+                    </span>
+                    {r.status === "paused" ? (
+                      <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-300">
+                        Tạm dừng — hết buổi
+                      </span>
+                    ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => void cancelStudentRecurring(r.id)}
+                    className="text-xs font-semibold uppercase tracking-wide text-zinc-500 hover:text-[#ff8a90] disabled:opacity-50"
+                  >
+                    {isNew ? "Từ chối" : "Hủy"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-white/[0.07] bg-[#0a0a0a] light:bg-[#f6f5f3] p-4">
+        <p className="text-sm font-semibold text-white light:text-zinc-900">Đóng một khung giờ cụ thể</p>
         <p className="mt-0.5 text-xs text-zinc-500">
           Nghỉ đột xuất / bận cá nhân — học viên sẽ không đặt được trong khoảng này.
         </p>
@@ -500,7 +579,7 @@ export default function PTSchedulePanel() {
               type="datetime-local"
               value={blockFrom}
               onChange={(e) => setBlockFrom(e.target.value)}
-              className="mt-1 block rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-sm text-white outline-none focus:border-[#da1f27]/50"
+              className="mt-1 block rounded-lg border border-white/10 light:border-black/10 bg-black/40 px-2.5 py-1.5 text-sm text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
             />
           </label>
           <label className="text-xs text-zinc-500">
@@ -509,7 +588,7 @@ export default function PTSchedulePanel() {
               type="datetime-local"
               value={blockTo}
               onChange={(e) => setBlockTo(e.target.value)}
-              className="mt-1 block rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-sm text-white outline-none focus:border-[#da1f27]/50"
+              className="mt-1 block rounded-lg border border-white/10 light:border-black/10 bg-black/40 px-2.5 py-1.5 text-sm text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
             />
           </label>
           <label className="text-xs text-zinc-500">
@@ -518,14 +597,14 @@ export default function PTSchedulePanel() {
               value={blockReason}
               onChange={(e) => setBlockReason(e.target.value)}
               placeholder="Bận / nghỉ"
-              className="mt-1 block w-40 rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-sm text-white outline-none focus:border-[#da1f27]/50"
+              className="mt-1 block w-40 rounded-lg border border-white/10 light:border-black/10 bg-black/40 px-2.5 py-1.5 text-sm text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
             />
           </label>
           <button
             type="button"
             disabled={saving || !blockFrom || !blockTo}
             onClick={() => void closeSlot()}
-            className="rounded-xl border border-white/15 px-3.5 py-2 text-sm font-semibold text-zinc-200 transition hover:bg-white/5 disabled:opacity-40"
+            className="rounded-xl border border-white/15 px-3.5 py-2 text-sm font-semibold text-zinc-200 light:text-zinc-600 transition hover:bg-white/5 disabled:opacity-40"
           >
             Đóng slot
           </button>

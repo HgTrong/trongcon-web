@@ -20,14 +20,14 @@ const pillars = [
 
 export default function BrandValuesSection() {
   return (
-    <section id="services" className="relative overflow-hidden border-t border-white/8 bg-[#111]">
+    <section id="services" className="relative overflow-hidden border-t border-white/8 light:border-black/10 bg-[#111] light:bg-white">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Giá trị</p>
-          <h2 className="mt-2 font-display text-3xl tracking-wide text-white sm:text-5xl">
+          <h2 className="mt-2 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-5xl">
             NƠI BẠN CẢM THẤY THUỘC VỀ
           </h2>
-          <p className="mt-3 text-sm text-zinc-400 sm:text-base">
+          <p className="mt-3 text-sm text-zinc-400 light:text-zinc-600 sm:text-base">
             TrongCon kết hợp năng lượng phòng tập với công cụ số — để bạn luôn biết bước tiếp theo.
           </p>
         </div>
@@ -42,8 +42,8 @@ export default function BrandValuesSection() {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#da1f27]/40 bg-[#da1f27]/10 font-display text-2xl text-[#da1f27]">
                 {item.icon}
               </div>
-              <h3 className="mt-5 text-lg font-semibold text-white">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{item.description}</p>
+              <h3 className="mt-5 text-lg font-semibold text-white light:text-zinc-900">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400 light:text-zinc-600">{item.description}</p>
             </article>
           ))}
         </div>

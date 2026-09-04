@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthProvider";
+import { useMyStatus } from "@/hooks/useMyStatus";
 import {
   fetchGymMembershipPlans,
   fetchHighlightedGymMembershipPlans,
   type GymMembershipPlan,
 } from "@/lib/gym-commerce-api";
+import { daysLeft, formatDaysLeftLabel } from "@/lib/membership-format";
 import { formatVND } from "@/lib/money";
 
 const FALLBACK: GymMembershipPlan[] = [
@@ -64,6 +67,8 @@ function featureLines(plan: GymMembershipPlan): string[] {
 }
 
 export default function MembershipPackagesSection() {
+  const { user } = useAuth();
+  const { loading: statusLoading, gym } = useMyStatus();
   const [plans, setPlans] = useState<GymMembershipPlan[]>([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -94,6 +99,34 @@ export default function MembershipPackagesSection() {
   const display = plans.length > 0 ? plans : FALLBACK;
   const mid = Math.min(1, display.length - 1);
 
+  if (user && !statusLoading && gym) {
+    const left = daysLeft(gym.end_date);
+    return (
+      <section id="membership" className="relative overflow-hidden border-t border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-[#f6f5f3]">
+        <div className="relative mx-auto max-w-4xl px-4 py-14 sm:px-6">
+          <div className="flex flex-col items-start gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.08] p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300/80">
+                Bạn đang là hội viên
+              </p>
+              <p className="mt-1 font-display text-2xl text-white light:text-zinc-900">Hội viên TrongCon</p>
+              <p className="mt-1 text-sm text-emerald-100/80">{formatDaysLeftLabel(left)}</p>
+              {gym.plan_name ? (
+                <p className="mt-0.5 text-xs text-emerald-200/50">Gia hạn gần nhất: {gym.plan_name}</p>
+              ) : null}
+            </div>
+            <Link
+              href="/membership"
+              className="inline-flex shrink-0 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#0a0a0a] hover:bg-zinc-100"
+            >
+              Xem thẻ & QR check-in →
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id="membership" className="relative overflow-hidden border-t border-white/8 bg-[#0d0d0d]">
       <div className="pointer-events-none absolute -left-20 top-20 h-56 w-56 rounded-full bg-[#da1f27]/12 blur-3xl" />
@@ -102,10 +135,10 @@ export default function MembershipPackagesSection() {
       <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Hội viên</p>
-          <h2 className="mt-2 font-display text-3xl tracking-wide text-white sm:text-5xl">
+          <h2 className="mt-2 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-5xl">
             HỘI VIÊN TRONGCON
           </h2>
-          <p className="mt-3 text-sm text-zinc-400 sm:text-base">
+          <p className="mt-3 text-sm text-zinc-400 light:text-zinc-600 sm:text-base">
             Chọn gói phù hợp — đăng ký online nhanh. Premium số dùng thử 7 ngày miễn phí sau khi tạo tài khoản.
           </p>
         </div>
@@ -113,7 +146,7 @@ export default function MembershipPackagesSection() {
         {!loaded ? (
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-80 animate-pulse rounded-2xl bg-white/5" />
+              <div key={i} className="h-80 animate-pulse rounded-2xl bg-white/5 light:bg-black/5" />
             ))}
           </div>
         ) : (
@@ -126,10 +159,10 @@ export default function MembershipPackagesSection() {
                   key={`${plan.code}-${plan.id}-${i}`}
                   className={`relative flex flex-col rounded-2xl border p-6 transition hover:-translate-y-1 ${
                     featured
-                      ? "border-[#da1f27]/55 bg-gradient-to-b from-[#da1f27]/25 to-[#141414] shadow-[0_20px_50px_rgba(218,31,39,0.22)] md:-mt-3 md:mb-3"
+                      ? "border-[#da1f27]/55 bg-gradient-to-b from-[#da1f27]/25 to-[#141414] light:to-white shadow-[0_20px_50px_rgba(218,31,39,0.22)] md:-mt-3 md:mb-3"
                       : i % 2 === 0
-                        ? "border-white/10 bg-[#141414]"
-                        : "border-[#da1f27]/25 bg-[#1a1010]"
+                        ? "border-white/10 light:border-black/10 bg-[#141414] light:bg-white"
+                        : "border-[#da1f27]/25 bg-[#1a1010] light:bg-white"
                   }`}
                 >
                   {featured ? (
@@ -137,11 +170,11 @@ export default function MembershipPackagesSection() {
                       Nổi bật
                     </span>
                   ) : null}
-                  <h3 className="font-display text-xl tracking-wide text-white sm:text-2xl">
+                  <h3 className="font-display text-xl tracking-wide text-white light:text-zinc-900 sm:text-2xl">
                     {plan.name.toUpperCase()}
                   </h3>
                   <p className="mt-4">
-                    <span className="font-display text-4xl text-white">{formatVND(perMonth)}</span>
+                    <span className="font-display text-4xl text-white light:text-zinc-900">{formatVND(perMonth)}</span>
                     <span className="ml-2 text-sm text-zinc-500">/ tháng</span>
                   </p>
                   {plan.duration_months > 1 ? (
@@ -151,7 +184,7 @@ export default function MembershipPackagesSection() {
                   ) : null}
                   <ul className="mt-6 flex-1 space-y-2.5">
                     {featureLines(plan).map((f) => (
-                      <li key={f} className="flex gap-2 text-sm text-zinc-300">
+                      <li key={f} className="flex gap-2 text-sm text-zinc-300 light:text-zinc-600">
                         <span className="text-[#da1f27]">✓</span>
                         {f}
                       </li>
@@ -180,7 +213,7 @@ export default function MembershipPackagesSection() {
           >
             Đăng ký trải nghiệm Premium 7 ngày
           </Link>
-          <Link href="/membership" className="text-sm font-medium text-zinc-400 hover:text-white">
+          <Link href="/membership" className="text-sm font-medium text-zinc-400 light:text-zinc-600 hover:text-white">
             Xem tất cả gói →
           </Link>
         </div>

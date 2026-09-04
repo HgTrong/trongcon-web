@@ -78,7 +78,7 @@ export default function ExerciseDemoPreview({
 
   if (!isVideo && isImageUrl(src)) {
     return (
-      <div ref={rootRef} className="relative h-full w-full bg-[#0a0a0a]">
+      <div ref={rootRef} className="relative h-full w-full bg-[#0a0a0a] light:bg-[#f6f5f3]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={alt} className="h-full w-full object-cover" loading="lazy" />
       </div>
@@ -90,7 +90,7 @@ export default function ExerciseDemoPreview({
   const showPoster = posterUrl && (!videoReady || failed);
 
   return (
-    <div ref={rootRef} className="relative h-full w-full overflow-hidden bg-[#0a0a0a]">
+    <div ref={rootRef} className="relative h-full w-full overflow-hidden bg-[#0a0a0a] light:bg-[#f6f5f3]">
       {showPoster ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -128,10 +128,10 @@ export default function ExerciseDemoPreview({
           rel="noopener noreferrer"
           className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/60 text-center"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#111] text-sm text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#111] light:bg-white text-sm text-white">
             ▶
           </span>
-          <span className="px-3 text-[10px] font-medium text-zinc-300">Tap to open video</span>
+          <span className="px-3 text-[10px] font-medium text-zinc-300 light:text-zinc-600">Tap to open video</span>
         </a>
       ) : null}
     </div>

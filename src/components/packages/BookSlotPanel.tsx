@@ -70,6 +70,13 @@ export default function BookSlotPanel({
     void load();
   }, [load]);
 
+  // Slots are shared across every student of this trainer — auto-refresh so
+  // "vừa bị người khác đặt mất" is rare, instead of only finding out on click.
+  useEffect(() => {
+    const t = window.setInterval(() => void load(), 20000);
+    return () => window.clearInterval(t);
+  }, [load]);
+
   async function book(slot: AvailableSlot) {
     if (busy || disabled) return;
     setBusy(true);
@@ -88,7 +95,8 @@ export default function BookSlotPanel({
       await load();
       onBooked?.();
     } catch (e) {
-      setError(friendlyApiMessage(e, "Không đặt được lịch"));
+      setError(friendlyApiMessage(e, "Không đặt được lịch — khung giờ này có thể vừa có người đặt trước bạn"));
+      await load();
     } finally {
       setBusy(false);
     }
@@ -97,10 +105,10 @@ export default function BookSlotPanel({
   if (disabled) return null;
 
   return (
-    <section className="mt-10 rounded-2xl border border-white/8 bg-[#141414] p-5">
+    <section className="mt-10 rounded-2xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Đặt khung giờ</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400 light:text-zinc-600">Đặt khung giờ</h2>
           <p className="mt-1 text-xs text-zinc-500">
             Chọn slot còn trống trong lịch PT mở. Sau khi đặt, khung giờ tự khóa.
           </p>
@@ -110,18 +118,18 @@ export default function BookSlotPanel({
             type="button"
             disabled={dayOffset <= 0 || loading}
             onClick={() => setDayOffset((v) => Math.max(0, v - 1))}
-            className="rounded-md border border-white/10 px-2 py-1 text-xs text-zinc-300 disabled:opacity-40"
+            className="rounded-md border border-white/10 light:border-black/10 px-2 py-1 text-xs text-zinc-300 light:text-zinc-600 disabled:opacity-40"
           >
             ←
           </button>
-          <span className="min-w-[9rem] text-center text-sm font-semibold text-white">
+          <span className="min-w-[9rem] text-center text-sm font-semibold text-white light:text-zinc-900">
             {day.toLocaleDateString("vi-VN", { weekday: "short", day: "2-digit", month: "2-digit" })}
           </span>
           <button
             type="button"
             disabled={dayOffset >= 13 || loading}
             onClick={() => setDayOffset((v) => Math.min(13, v + 1))}
-            className="rounded-md border border-white/10 px-2 py-1 text-xs text-zinc-300 disabled:opacity-40"
+            className="rounded-md border border-white/10 light:border-black/10 px-2 py-1 text-xs text-zinc-300 light:text-zinc-600 disabled:opacity-40"
           >
             →
           </button>
@@ -132,9 +140,9 @@ export default function BookSlotPanel({
       {okMsg ? <p className="mt-3 text-sm text-emerald-300">{okMsg}</p> : null}
 
       {loading ? (
-        <div className="mt-4 h-16 animate-pulse rounded-xl bg-white/5" />
+        <div className="mt-4 h-16 animate-pulse rounded-xl bg-white/5 light:bg-black/5" />
       ) : slots.length === 0 ? (
-        <p className="mt-4 text-sm text-zinc-600">Không còn khung giờ trống trong ngày này.</p>
+        <p className="mt-4 text-sm text-zinc-600 light:text-zinc-500">Không còn khung giờ trống trong ngày này.</p>
       ) : (
         <div className="mt-4 flex flex-wrap gap-2">
           {slots.map((s) => (

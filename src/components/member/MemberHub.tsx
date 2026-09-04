@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import BodyMapBoard from "@/components/body-map/BodyMapBoard";
 import ExerciseMedia from "@/components/exercises/ExerciseMedia";
 import UtilityCard from "@/components/member/UtilityCard";
 import MemberProgressPanel from "@/components/member/MemberProgressPanel";
+import MyStatusPanel from "@/components/member/MyStatusPanel";
 import { useAuth } from "@/context/AuthProvider";
 import { friendlyApiMessage } from "@/lib/api";
 import { fetchArticles } from "@/lib/articles-api";
@@ -82,6 +84,15 @@ export default function MemberHub() {
       stat: counts ? `${counts.programs} giáo án` : undefined,
     },
     {
+      label: "PT gửi cho bạn",
+      href: "/shared-with-me",
+      description: "Buổi tập, giáo án, thực đơn PT gửi riêng cho bạn.",
+      icon: "spark",
+      locked: false,
+      lockReason: undefined,
+      stat: undefined,
+    },
+    {
       label: "Nhật ký ăn",
       href: "/food-log",
       description: "Ghi bữa, theo dõi kcal & streak.",
@@ -120,15 +131,15 @@ export default function MemberHub() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-[#0a0a0a] light:bg-[#f6f5f3]">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,_rgba(218,31,39,0.18),_transparent_55%)]" />
 
       <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 border-b border-white/8 pb-10 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-6 border-b border-white/8 light:border-black/10 pb-10 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#da1f27]">Khu hội viên</p>
-            <h1 className="mt-2 font-display text-4xl text-white sm:text-5xl">Xin chào, {name}</h1>
-            <p className="mt-3 max-w-xl text-zinc-400">
+            <h1 className="mt-2 font-display text-4xl text-white light:text-zinc-900 sm:text-5xl">Xin chào, {name}</h1>
+            <p className="mt-3 max-w-xl text-zinc-400 light:text-zinc-600">
               {accountLabel(user.account_type)}
               {premium
                 ? " · Đã mở nhật ký ăn & theo dõi tiến độ"
@@ -138,7 +149,7 @@ export default function MemberHub() {
           <div className="flex flex-wrap gap-3">
             <Link
               href={home === "/member" ? "/" : home}
-              className="rounded-md border border-white/14 px-4 py-2.5 text-sm text-zinc-300 transition hover:border-[#da1f27]/40 hover:text-white"
+              className="rounded-md border border-white/14 px-4 py-2.5 text-sm text-zinc-300 light:text-zinc-600 transition hover:border-[#da1f27]/40 hover:text-white"
             >
               ← Trang chủ
             </Link>
@@ -151,14 +162,8 @@ export default function MemberHub() {
               </Link>
             ) : null}
             <Link
-              href="/body-map"
-              className="rounded-md bg-[#da1f27] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e8353d]"
-            >
-              Khám phá bản đồ cơ
-            </Link>
-            <Link
               href="/profile"
-              className="rounded-md border border-white/14 px-4 py-2.5 text-sm text-zinc-300 transition hover:border-[#da1f27]/40 hover:text-white"
+              className="rounded-md border border-white/14 px-4 py-2.5 text-sm text-zinc-300 light:text-zinc-600 transition hover:border-[#da1f27]/40 hover:text-white"
             >
               Sửa hồ sơ
             </Link>
@@ -172,9 +177,26 @@ export default function MemberHub() {
         ) : null}
 
         <section className="mt-10">
+          <MyStatusPanel />
+        </section>
+
+        <section className="mt-10">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="font-display text-2xl text-white sm:text-3xl">Tiến độ của bạn</h2>
+              <h2 className="font-display text-2xl text-white light:text-zinc-900 sm:text-3xl">Bản đồ cơ</h2>
+              <p className="mt-1 text-sm text-zinc-500">Chọn nhóm cơ trên sơ đồ để tìm bài tập phù hợp.</p>
+            </div>
+            <Link href="/body-map" className="text-sm font-medium text-[#da1f27] hover:underline">
+              Mở toàn màn hình →
+            </Link>
+          </div>
+          <BodyMapBoard />
+        </section>
+
+        <section className="mt-10">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl text-white light:text-zinc-900 sm:text-3xl">Tiến độ của bạn</h2>
               <p className="mt-1 text-sm text-zinc-500">Streak nhật ký ăn và mục tiêu dinh dưỡng.</p>
             </div>
             <Link href="/my/progress" className="text-sm font-medium text-[#da1f27] hover:underline">
@@ -186,7 +208,7 @@ export default function MemberHub() {
 
         <section className="mt-12">
           <div className="mb-6">
-            <h2 className="font-display text-2xl text-white sm:text-3xl">Bộ công cụ</h2>
+            <h2 className="font-display text-2xl text-white light:text-zinc-900 sm:text-3xl">Bộ công cụ</h2>
             <p className="mt-1 text-sm text-zinc-500">Tra cứu miễn phí. Nhật ký ăn cần Premium.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -210,7 +232,7 @@ export default function MemberHub() {
           <div className="mt-14">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-2xl text-white sm:text-3xl">HLV của bạn</h2>
+                <h2 className="font-display text-2xl text-white light:text-zinc-900 sm:text-3xl">HLV của bạn</h2>
                 <p className="mt-1 text-sm text-zinc-500">Huấn luyện viên TrongCon đang nhận học viên.</p>
               </div>
               <Link href="/trainers" className="text-sm font-medium text-[#da1f27] hover:underline">
@@ -222,7 +244,7 @@ export default function MemberHub() {
                 <Link
                   key={t.id}
                   href={`/trainers/${t.id}`}
-                  className="group overflow-hidden rounded-2xl border border-white/10 bg-[#141414] transition hover:border-[#da1f27]/40"
+                  className="group overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[#141414] light:bg-white transition hover:border-[#da1f27]/40"
                 >
                   <div className="relative aspect-[4/5] bg-black/40">
                     {t.avatar_url ? (
@@ -239,7 +261,7 @@ export default function MemberHub() {
                     )}
                   </div>
                   <div className="p-4">
-                    <h3 className="font-display text-lg text-white group-hover:text-[#ff8a90]">{t.display_name}</h3>
+                    <h3 className="font-display text-lg text-white light:text-zinc-900 group-hover:text-[#ff8a90]">{t.display_name}</h3>
                     <p className="mt-1 line-clamp-2 text-sm text-zinc-500">
                       {t.title || t.specialties || t.bio || "HLV TrongCon"}
                     </p>
@@ -254,7 +276,7 @@ export default function MemberHub() {
           <div className="mt-14">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-2xl text-white sm:text-3xl">Bài tập nổi bật</h2>
+                <h2 className="font-display text-2xl text-white light:text-zinc-900 sm:text-3xl">Bài tập nổi bật</h2>
                 <p className="mt-1 text-sm text-zinc-500">Đang được xem nhiều trong thư viện.</p>
               </div>
               <Link href="/exercises" className="text-sm font-medium text-[#da1f27] hover:underline">
@@ -266,7 +288,7 @@ export default function MemberHub() {
                 <Link
                   key={ex.id}
                   href={`/exercises/${ex.slug || ex.id}`}
-                  className="group overflow-hidden rounded-2xl border border-white/10 bg-[#141414] transition hover:border-[#da1f27]/40"
+                  className="group overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[#141414] light:bg-white transition hover:border-[#da1f27]/40"
                 >
                   <div className="relative aspect-[4/3] bg-black/40">
                     {ex.thumbnail || ex.demo_video_1 ? (
@@ -285,7 +307,7 @@ export default function MemberHub() {
                     </span>
                   </div>
                   <div className="p-4">
-                    <h3 className="font-display text-lg text-white group-hover:text-[#ff8a90]">{ex.name}</h3>
+                    <h3 className="font-display text-lg text-white light:text-zinc-900 group-hover:text-[#ff8a90]">{ex.name}</h3>
                     <p className="mt-1 line-clamp-2 text-sm text-zinc-500">
                       {ex.summary || "Xem hướng dẫn form, nhóm cơ và dụng cụ."}
                     </p>
@@ -305,9 +327,9 @@ export default function MemberHub() {
 
 function SummaryStat({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#111] px-5 py-5">
+    <div className="rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white px-5 py-5">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">{label}</p>
-      <p className="mt-2 font-display text-3xl text-white">{value}</p>
+      <p className="mt-2 font-display text-3xl text-white light:text-zinc-900">{value}</p>
       <p className="mt-1 text-sm text-zinc-500">{hint}</p>
     </div>
   );

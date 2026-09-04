@@ -64,13 +64,13 @@ export default function MyRoutinesPage() {
         </Link>
         <Link
           href="/workouts"
-          className="inline-flex rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35"
+          className="inline-flex rounded-md border border-white/14 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/35"
         >
           Xem buổi tập công khai
         </Link>
         <Link
           href="/routines"
-          className="inline-flex rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35"
+          className="inline-flex rounded-md border border-white/14 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/35"
         >
           Xem lịch tập công khai
         </Link>
@@ -87,12 +87,12 @@ export default function MyRoutinesPage() {
             </li>
           ) : (
             list.map((r) => (
-              <li key={r.id} className="rounded-xl border border-white/10 bg-[#111] px-5 py-4">
+              <li key={r.id} className="rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white px-5 py-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <Link
                       href={`/train/routines/${r.id}`}
-                      className="font-display text-xl text-white hover:text-[#ff8a90]"
+                      className="font-display text-xl text-white light:text-zinc-900 hover:text-[#ff8a90]"
                     >
                       {r.title}
                     </Link>
@@ -104,7 +104,7 @@ export default function MyRoutinesPage() {
                     <ApplyEnrollmentButton routineId={r.id} onError={setError} />
                     <Link
                       href={`/train/routines/${r.id}`}
-                      className="rounded-md border border-white/14 px-3 py-1.5 text-sm text-zinc-300"
+                      className="rounded-md border border-white/14 light:border-black/10 px-3 py-1.5 text-sm text-zinc-300 light:text-zinc-600"
                     >
                       Sửa
                     </Link>
@@ -137,15 +137,15 @@ export default function MyRoutinesPage() {
         </div>
         <ul className="mt-4 space-y-2">
           {publicRoutines.length === 0 ? (
-            <li className="text-sm text-zinc-600">Chưa có lịch tập công khai nào được đăng.</li>
+            <li className="text-sm text-zinc-600 light:text-zinc-500">Chưa có lịch tập công khai nào được đăng.</li>
           ) : (
             publicRoutines.map((r) => (
               <li
                 key={r.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#111] px-4 py-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white px-4 py-3"
               >
                 <div>
-                  <Link href={`/routines/${r.id}`} className="text-sm font-medium text-white hover:text-[#ff8a90]">
+                  <Link href={`/routines/${r.id}`} className="text-sm font-medium text-white light:text-zinc-900 hover:text-[#ff8a90]">
                     {r.title}
                   </Link>
                   <p className="text-xs text-zinc-500">
@@ -175,15 +175,15 @@ export default function MyRoutinesPage() {
         </div>
         <ul className="mt-4 space-y-2">
           {publicWorkouts.length === 0 ? (
-            <li className="text-sm text-zinc-600">Chưa có buổi tập công khai nào.</li>
+            <li className="text-sm text-zinc-600 light:text-zinc-500">Chưa có buổi tập công khai nào.</li>
           ) : (
             publicWorkouts.map((w) => (
               <li
                 key={w.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#111] px-4 py-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white px-4 py-3"
               >
                 <div>
-                  <Link href={`/workouts/${w.id}`} className="text-sm font-medium text-white hover:text-[#ff8a90]">
+                  <Link href={`/workouts/${w.id}`} className="text-sm font-medium text-white light:text-zinc-900 hover:text-[#ff8a90]">
                     {w.title}
                   </Link>
                   <p className="text-xs text-zinc-500">
@@ -311,29 +311,29 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
         </Link>
         {error ? <p className="text-sm text-[#ff8a90]">{error}</p> : null}
 
-        <label className="block text-sm text-zinc-400">
+        <label className="block text-sm text-zinc-400 light:text-zinc-600">
           Tiêu đề
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 w-full rounded-md border border-white/12 bg-black/40 px-3 py-2 text-white outline-none focus:border-[#da1f27]/50"
+            className="mt-1 w-full rounded-md border border-white/12 light:border-black/10 bg-black/40 px-3 py-2 text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
           />
         </label>
-        <label className="block text-sm text-zinc-400">
+        <label className="block text-sm text-zinc-400 light:text-zinc-600">
           Mô tả
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
-            className="mt-1 w-full rounded-md border border-white/12 bg-black/40 px-3 py-2 text-white outline-none focus:border-[#da1f27]/50"
+            className="mt-1 w-full rounded-md border border-white/12 light:border-black/10 bg-black/40 px-3 py-2 text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
           />
         </label>
-        <label className="block text-sm text-zinc-400">
+        <label className="block text-sm text-zinc-400 light:text-zinc-600">
           Độ khó
           <select
             value={difficulty}
             onChange={(e) => setDifficulty(e.target.value)}
-            className="mt-1 w-full rounded-md border border-white/12 bg-black/40 px-3 py-2 text-white"
+            className="mt-1 w-full rounded-md border border-white/12 light:border-black/10 bg-black/40 px-3 py-2 text-white light:text-zinc-900"
           >
             <option value="novice">Mới bắt đầu</option>
             <option value="intermediate">Trung bình</option>
@@ -342,15 +342,15 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
         </label>
 
         <div>
-          <p className="text-sm text-zinc-400">Các buổi đã chọn (thứ tự = số thứ tự buổi)</p>
+          <p className="text-sm text-zinc-400 light:text-zinc-600">Các buổi đã chọn (thứ tự = số thứ tự buổi)</p>
           <ul className="mt-2 space-y-2">
             {workoutIds.map((id, i) => (
-              <li key={`${id}-${i}`} className="flex items-center gap-2 rounded-lg border border-white/8 bg-[#111] px-3 py-2">
+              <li key={`${id}-${i}`} className="flex items-center gap-2 rounded-lg border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-3 py-2">
                 <span className="text-xs text-zinc-500">Buổi {i + 1}</span>
-                <span className="flex-1 text-sm text-white">
+                <span className="flex-1 text-sm text-white light:text-zinc-900">
                   {byId.get(id)?.title ?? `#${id}`}
                   {byId.get(id)?.source === "public" ? (
-                    <span className="ml-2 text-[10px] uppercase text-zinc-600">công khai</span>
+                    <span className="ml-2 text-[10px] uppercase text-zinc-600 light:text-zinc-500">công khai</span>
                   ) : null}
                 </span>
                 <button type="button" onClick={() => move(id, -1)} className="text-xs text-zinc-500">
@@ -368,9 +368,9 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
         </div>
 
         <div>
-          <p className="text-sm text-zinc-400">Buổi tập của bạn</p>
+          <p className="text-sm text-zinc-400 light:text-zinc-600">Buổi tập của bạn</p>
           {mine.length === 0 ? (
-            <p className="mt-2 text-sm text-zinc-600">
+            <p className="mt-2 text-sm text-zinc-600 light:text-zinc-500">
               Chưa có buổi tập nào.{" "}
               <Link href="/train/workouts/new" className="text-[#da1f27]">
                 Tạo mới
@@ -385,7 +385,7 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
                     type="button"
                     disabled={workoutIds.includes(w.id)}
                     onClick={() => toggleWorkout(w.id)}
-                    className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-300 hover:bg-white/5 disabled:opacity-40"
+                    className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-300 light:text-zinc-600 hover:bg-white/5 light:hover:bg-black/5 disabled:opacity-40"
                   >
                     {w.title} · {w.exercise_count} bài tập
                   </button>
@@ -396,9 +396,9 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
         </div>
 
         <div>
-          <p className="text-sm text-zinc-400">Buổi tập công khai trong danh mục</p>
+          <p className="text-sm text-zinc-400 light:text-zinc-600">Buổi tập công khai trong danh mục</p>
           {pub.length === 0 ? (
-            <p className="mt-2 text-sm text-zinc-600">Danh mục trống.</p>
+            <p className="mt-2 text-sm text-zinc-600 light:text-zinc-500">Danh mục trống.</p>
           ) : (
             <ul className="mt-2 max-h-56 space-y-1 overflow-auto">
               {pub.map((w) => (
@@ -407,7 +407,7 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
                     type="button"
                     disabled={workoutIds.includes(w.id)}
                     onClick={() => toggleWorkout(w.id)}
-                    className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-300 hover:bg-white/5 disabled:opacity-40"
+                    className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-300 light:text-zinc-600 hover:bg-white/5 light:hover:bg-black/5 disabled:opacity-40"
                   >
                     {w.title} · {w.exercise_count} bài tập
                   </button>

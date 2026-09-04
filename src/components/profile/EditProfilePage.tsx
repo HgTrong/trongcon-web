@@ -11,15 +11,15 @@ import { ApiError } from "@/lib/api";
 import { updateProfile } from "@/lib/profile-api";
 
 const genderOptions = [
-  { value: "", label: "Prefer not to say" },
-  { value: "male", label: "Male" },
-  { value: "female", label: "Female" },
-  { value: "other", label: "Other" },
+  { value: "", label: "Không muốn tiết lộ" },
+  { value: "male", label: "Nam" },
+  { value: "female", label: "Nữ" },
+  { value: "other", label: "Khác" },
 ];
 
 const languageOptions = [
+  { value: "vi", label: "Tiếng Việt" },
   { value: "en", label: "English" },
-  { value: "vi", label: "Vietnamese" },
 ];
 
 export default function EditProfilePage() {
@@ -30,7 +30,7 @@ export default function EditProfilePage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [gender, setGender] = useState("");
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = useState("vi");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -41,7 +41,7 @@ export default function EditProfilePage() {
     setFirstName(user.first_name || "");
     setLastName(user.last_name || "");
     setGender(user.gender || "");
-    setLanguage(user.language || "en");
+    setLanguage(user.language || "vi");
   }, [user]);
 
   async function handleSubmit(e: FormEvent) {
@@ -61,7 +61,7 @@ export default function EditProfilePage() {
       setSuccess(true);
       setTimeout(() => router.push("/profile"), 800);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save profile.");
+      setError(err instanceof ApiError ? err.message : "Không thể lưu hồ sơ.");
     } finally {
       setSubmitting(false);
     }
@@ -76,14 +76,14 @@ export default function EditProfilePage() {
           href="/profile"
           className="text-xs font-medium uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]"
         >
-          ← Back to profile
+          ← Về hồ sơ
         </Link>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-[#111] p-6 sm:p-8">
-          <h1 className="font-display text-3xl tracking-wide text-white">EDIT PROFILE</h1>
-          <p className="mt-2 text-sm text-zinc-400">Update your photo, account details and preferences.</p>
+        <div className="mt-6 rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white p-6 sm:p-8">
+          <h1 className="font-display text-3xl tracking-wide text-white light:text-zinc-900">SỬA HỒ SƠ</h1>
+          <p className="mt-2 text-sm text-zinc-400 light:text-zinc-600">Cập nhật ảnh đại diện, thông tin tài khoản và tuỳ chọn cá nhân.</p>
 
-          <div className="mt-8 border-b border-white/8 pb-8">
+          <div className="mt-8 border-b border-white/8 light:border-black/10 pb-8">
             <AvatarUpload user={user} onUpdated={updateUser} />
           </div>
 
@@ -91,7 +91,7 @@ export default function EditProfilePage() {
             <AuthError message={error} />
             {success ? (
               <p className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-400">
-                Saved! Redirecting…
+                Đã lưu! Đang chuyển hướng…
               </p>
             ) : null}
 
@@ -107,14 +107,14 @@ export default function EditProfilePage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <AuthField
                 id="first_name"
-                label="First name"
+                label="Tên"
                 value={firstName}
                 onChange={setFirstName}
                 autoComplete="given-name"
               />
               <AuthField
                 id="last_name"
-                label="Last name"
+                label="Họ"
                 value={lastName}
                 onChange={setLastName}
                 autoComplete="family-name"
@@ -122,26 +122,26 @@ export default function EditProfilePage() {
             </div>
             <AuthSelect
               id="gender"
-              label="Gender"
+              label="Giới tính"
               value={gender}
               onChange={setGender}
               options={genderOptions}
             />
             <AuthSelect
               id="language"
-              label="Language"
+              label="Ngôn ngữ"
               value={language}
               onChange={setLanguage}
               options={languageOptions}
             />
 
             <div className="flex flex-wrap gap-3 pt-2">
-              <AuthSubmit label="Save changes" loading={submitting} />
+              <AuthSubmit label="Lưu thay đổi" loading={submitting} />
               <Link
                 href="/profile"
-                className="inline-flex items-center rounded-md border border-white/14 px-5 py-3 text-sm font-semibold text-zinc-300 hover:border-[#da1f27]/35"
+                className="inline-flex items-center rounded-md border border-white/14 light:border-black/10 px-5 py-3 text-sm font-semibold text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/35"
               >
-                Cancel
+                Huỷ
               </Link>
             </div>
           </form>

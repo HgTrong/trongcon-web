@@ -41,10 +41,10 @@ function monthLabel(d: Date) {
 
 function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-white/8 bg-[#111] px-4 py-3">
+    <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-4 py-3">
       <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">{label}</p>
-      <p className="mt-1 font-display text-2xl text-white">{value}</p>
-      {hint ? <p className="mt-0.5 text-xs text-zinc-600">{hint}</p> : null}
+      <p className="mt-1 font-display text-2xl text-white light:text-zinc-900">{value}</p>
+      {hint ? <p className="mt-0.5 text-xs text-zinc-600 light:text-zinc-500">{hint}</p> : null}
     </div>
   );
 }
@@ -56,7 +56,7 @@ function statusTone(status: string) {
     case "in_progress":
       return "bg-amber-500/15 text-amber-300 border-amber-500/35";
     default:
-      return "bg-white/8 text-zinc-400 border-white/15";
+      return "bg-white/8 light:bg-black/5 text-zinc-400 light:text-zinc-600 border-white/15 light:border-black/10";
   }
 }
 
@@ -153,7 +153,7 @@ export default function SessionHistoryPage() {
             className={`rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-wide transition ${
               status === f.value
                 ? "bg-[#da1f27] text-white"
-                : "border border-white/10 text-zinc-400 hover:border-[#da1f27]/30 hover:text-zinc-200"
+                : "border border-white/10 light:border-black/10 text-zinc-400 light:text-zinc-600 hover:border-[#da1f27]/30 hover:text-zinc-200 light:hover:text-zinc-900"
             }`}
           >
             {f.label}
@@ -165,11 +165,11 @@ export default function SessionHistoryPage() {
         {loading ? (
           <div className="space-y-2">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-16 animate-pulse rounded-xl border border-white/8 bg-white/5" />
+              <div key={i} className="h-16 animate-pulse rounded-xl border border-white/8 light:border-black/10 bg-white/5 light:bg-black/5" />
             ))}
           </div>
         ) : list.length === 0 ? (
-          <div className="rounded-xl border border-white/8 bg-[#111] px-5 py-8 text-center text-sm text-zinc-500">
+          <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-5 py-8 text-center text-sm text-zinc-500">
             Chưa có buổi tập nào. Hãy bắt đầu từ Bài tập của tôi hoặc Tuần này.
           </div>
         ) : (
@@ -181,10 +181,10 @@ export default function SessionHistoryPage() {
                   <li key={s.id}>
                     <Link
                       href={`/train/sessions/${s.id}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#111] px-4 py-3 transition hover:border-[#da1f27]/30"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white px-4 py-3 transition hover:border-[#da1f27]/30"
                     >
                       <div>
-                        <p className="text-sm font-medium text-white">{s.title}</p>
+                        <p className="text-sm font-medium text-white light:text-zinc-900">{s.title}</p>
                         <p className="text-xs text-zinc-500">
                           {new Date(s.started_at).toLocaleString("vi-VN")} · {sessionSourceLabel(s.source)} ·{" "}
                           {s.items.length} bài tập
@@ -209,7 +209,7 @@ export default function SessionHistoryPage() {
               type="button"
               disabled={loadingMore}
               onClick={loadMore}
-              className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/40 hover:text-white disabled:opacity-50"
+              className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/40 hover:text-white light:hover:text-zinc-900 disabled:opacity-50"
             >
               {loadingMore ? "Đang tải…" : "Tải thêm"}
             </button>

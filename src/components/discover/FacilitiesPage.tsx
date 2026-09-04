@@ -32,17 +32,17 @@ export default function FacilitiesPage() {
     >
       <section>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Thiết bị</p>
-        <h2 className="mt-2 font-display text-3xl tracking-wide text-white sm:text-4xl">
+        <h2 className="mt-2 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">
           SỨC MẠNH · CARDIO · FUNCTIONAL
         </h2>
-        <p className="mt-3 max-w-2xl text-sm text-zinc-400">
+        <p className="mt-3 max-w-2xl text-sm text-zinc-400 light:text-zinc-600">
           Mỗi chi nhánh bố trí máy theo nhóm cơ rõ ràng. Không chắc form? Mở thư viện bài tập TrongCon trên
           điện thoại / máy tính để xem hướng dẫn ngay tại máy.
         </p>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-2 lg:items-start">
           <div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 light:border-black/10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={gallery[active].src}
@@ -60,7 +60,7 @@ export default function FacilitiesPage() {
                   type="button"
                   onClick={() => setActive(i)}
                   className={`relative aspect-[4/3] overflow-hidden rounded-lg border transition ${
-                    i === active ? "border-[#da1f27]" : "border-white/10 opacity-70 hover:opacity-100"
+                    i === active ? "border-[#da1f27]" : "border-white/10 light:border-black/10 opacity-70 hover:opacity-100"
                   }`}
                   aria-label={g.label}
                 >
@@ -123,10 +123,10 @@ export default function FacilitiesPage() {
                       <Link href="/body-map" className="rounded-md bg-[#da1f27] px-3 py-1.5 text-xs font-semibold text-white">
                         Bản đồ cơ
                       </Link>
-                      <Link href="/exercises" className="rounded-md border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-200">
+                      <Link href="/exercises" className="rounded-md border border-white/15 light:border-black/10 px-3 py-1.5 text-xs font-semibold text-zinc-200 light:text-zinc-600">
                         Thư viện bài tập
                       </Link>
-                      <Link href="/trainers" className="rounded-md border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-200">
+                      <Link href="/trainers" className="rounded-md border border-white/15 light:border-black/10 px-3 py-1.5 text-xs font-semibold text-zinc-200 light:text-zinc-600">
                         Gặp HLV
                       </Link>
                     </div>
@@ -139,14 +139,14 @@ export default function FacilitiesPage() {
       </section>
 
       <section className="mt-20 grid gap-8 lg:grid-cols-2 lg:items-center">
-        <div className="relative min-h-[16rem] overflow-hidden rounded-2xl border border-white/10">
+        <div className="relative min-h-[16rem] overflow-hidden rounded-2xl border border-white/10 light:border-black/10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={HIGHLIGHT_IMAGES[2]} alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent" />
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Tiện ích</p>
-          <h2 className="mt-2 font-display text-3xl tracking-wide text-white">TIỆN ÍCH PHÒNG TẬP</h2>
+          <h2 className="mt-2 font-display text-3xl tracking-wide text-white light:text-zinc-900">TIỆN ÍCH PHÒNG TẬP</h2>
           <ul className="mt-6 space-y-4">
             {amenities.map((a) => (
               <li key={a.title} className="flex gap-3">
@@ -154,7 +154,7 @@ export default function FacilitiesPage() {
                   ✓
                 </span>
                 <div>
-                  <p className="font-semibold text-white">{a.title}</p>
+                  <p className="font-semibold text-white light:text-zinc-900">{a.title}</p>
                   <p className="text-sm text-zinc-500">{a.desc}</p>
                 </div>
               </li>
@@ -164,8 +164,8 @@ export default function FacilitiesPage() {
       </section>
 
       <section className="mt-20 rounded-2xl border border-[#da1f27]/30 bg-gradient-to-br from-[#da1f27]/15 to-[#141414] p-8 text-center sm:p-10">
-        <h2 className="font-display text-3xl tracking-wide text-white sm:text-4xl">SẴN SÀNG BƯỚC VÀO SÀN?</h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-zinc-400">
+        <h2 className="font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">SẴN SÀNG BƯỚC VÀO SÀN?</h2>
+        <p className="mx-auto mt-3 max-w-xl text-sm text-zinc-400 light:text-zinc-600">
           Xem gói hội viên, tìm chi nhánh gần bạn, hoặc tạo tài khoản để dùng công cụ số ngay.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -177,13 +177,13 @@ export default function FacilitiesPage() {
           </Link>
           <Link
             href="/tim-phong-tap"
-            className="rounded-md border border-white/15 px-5 py-2.5 text-sm font-semibold text-zinc-200 hover:border-[#da1f27]/40"
+            className="rounded-md border border-white/15 light:border-black/10 px-5 py-2.5 text-sm font-semibold text-zinc-200 light:text-zinc-600 hover:border-[#da1f27]/40"
           >
             Tìm phòng tập
           </Link>
           <Link
             href="/chuan-bi"
-            className="rounded-md border border-white/15 px-5 py-2.5 text-sm font-semibold text-zinc-200 hover:border-[#da1f27]/40"
+            className="rounded-md border border-white/15 light:border-black/10 px-5 py-2.5 text-sm font-semibold text-zinc-200 light:text-zinc-600 hover:border-[#da1f27]/40"
           >
             Checklist lần đầu
           </Link>

@@ -38,12 +38,12 @@ function MacroRing({
   const pct = macroPct(consumed, goal);
   const remaining = Math.max(0, goal - consumed);
   return (
-    <div className="rounded-xl border border-white/8 bg-[#141414] p-4">
+    <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{label}</p>
-        <span className="text-xs text-zinc-600">{pct}%</span>
+        <span className="text-xs text-zinc-600 light:text-zinc-500">{pct}%</span>
       </div>
-      <p className="mt-2 font-display text-2xl text-white">
+      <p className="mt-2 font-display text-2xl text-white light:text-zinc-900">
         {Math.round(consumed)}
         <span className="text-sm font-normal text-zinc-500">
           {" "}
@@ -51,7 +51,7 @@ function MacroRing({
           {unit}
         </span>
       </p>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/8">
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/8 light:bg-black/5">
         <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: color }} />
       </div>
       <p className="mt-2 text-xs text-zinc-500">
@@ -71,7 +71,7 @@ function hintStyle(type: NutritionHint["type"]) {
 function SuggestionsPanel({ hints }: { hints: NutritionHint[] }) {
   if (hints.length === 0) return null;
   return (
-    <div className="mb-8 rounded-xl border border-white/8 bg-[#141414] p-5">
+    <div className="mb-8 rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white p-5">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Gợi ý từ PT</p>
       <ul className="mt-3 space-y-2">
         {hints.map((hint, i) => (
@@ -147,13 +147,13 @@ function AddFoodPanel({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center">
-      <div className="max-h-[85vh] w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-[#111] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/8 px-5 py-4">
+      <div className="max-h-[85vh] w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-white/8 light:border-black/10 px-5 py-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-[#da1f27]">Thêm món ăn</p>
-            <h3 className="font-semibold text-white">{mealName}</h3>
+            <h3 className="font-semibold text-white light:text-zinc-900">{mealName}</h3>
           </div>
-          <button type="button" onClick={onClose} className="text-zinc-500 hover:text-white">
+          <button type="button" onClick={onClose} className="text-zinc-500 hover:text-white light:hover:text-zinc-900">
             ✕
           </button>
         </div>
@@ -172,7 +172,7 @@ function AddFoodPanel({
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Tìm món ăn…"
-                  className="flex-1 rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-2 text-sm text-white"
+                  className="flex-1 rounded-lg border border-white/10 light:border-black/10 bg-[#0d0d0d] light:bg-white px-3 py-2 text-sm text-white light:text-zinc-900"
                 />
                 <button type="submit" className="rounded-lg bg-[#da1f27] px-4 py-2 text-sm font-medium text-white">
                   Tìm kiếm
@@ -188,9 +188,9 @@ function AddFoodPanel({
                         key={f.food_id}
                         type="button"
                         onClick={() => setSelected(f)}
-                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-white/5"
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-white/5 light:hover:bg-black/5"
                       >
-                        <span className="text-white">{f.food_name}</span>
+                        <span className="text-white light:text-zinc-900">{f.food_name}</span>
                         <span className="text-xs text-zinc-500">{Math.round(f.calories)} kcal</span>
                       </button>
                     ))}
@@ -211,9 +211,9 @@ function AddFoodPanel({
                         key={f.id}
                         type="button"
                         onClick={() => setSelected(f)}
-                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-white/5"
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-white/5 light:hover:bg-black/5"
                       >
-                        <span className="text-white">{f.name}</span>
+                        <span className="text-white light:text-zinc-900">{f.name}</span>
                         <span className="text-xs text-zinc-500">
                           {Math.round(f.calories)} kcal · P{Math.round(f.protein)} C{Math.round(f.carb)} F
                           {Math.round(f.fat)}
@@ -226,7 +226,7 @@ function AddFoodPanel({
             </>
           ) : (
             <div className="space-y-4">
-              <p className="font-semibold text-white">
+              <p className="font-semibold text-white light:text-zinc-900">
                 {"food_name" in selected ? selected.food_name : selected.name}
               </p>
               {(() => {
@@ -242,23 +242,23 @@ function AddFoodPanel({
                   </p>
                 );
               })()}
-              <label className="block text-sm text-zinc-400">
+              <label className="block text-sm text-zinc-400 light:text-zinc-600">
                 Số phần
-                <span className="ml-1 text-xs text-zinc-600">(không phải gram — là số lần nhân với khối lượng 1 phần ăn)</span>
+                <span className="ml-1 text-xs text-zinc-600 light:text-zinc-500">(không phải gram — là số lần nhân với khối lượng 1 phần ăn)</span>
                 <input
                   type="number"
                   min="0.25"
                   step="0.25"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-2 text-white"
+                  className="mt-1 w-full rounded-lg border border-white/10 light:border-black/10 bg-[#0d0d0d] light:bg-white px-3 py-2 text-white light:text-zinc-900"
                 />
               </label>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
-                  className="flex-1 rounded-lg border border-white/10 py-2 text-sm text-zinc-300"
+                  className="flex-1 rounded-lg border border-white/10 light:border-black/10 py-2 text-sm text-zinc-300 light:text-zinc-600"
                 >
                   Quay lại
                 </button>
@@ -301,8 +301,8 @@ function GoalsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111] p-6">
-        <h3 className="font-semibold text-white">Mục tiêu hàng ngày</h3>
+      <div className="w-full max-w-md rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white p-6">
+        <h3 className="font-semibold text-white light:text-zinc-900">Mục tiêu hàng ngày</h3>
         <p className="mt-1 text-sm text-zinc-500">Đặt mục tiêu từ trang Công cụ hoặc tùy chỉnh tại đây.</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           {(
@@ -313,19 +313,19 @@ function GoalsModal({
               ["daily_fat_g", "Chất béo (g)"],
             ] as const
           ).map(([key, label]) => (
-            <label key={key} className="text-xs text-zinc-400">
+            <label key={key} className="text-xs text-zinc-400 light:text-zinc-600">
               {label}
               <input
                 type="number"
                 value={form[key]}
                 onChange={(e) => setForm((prev) => ({ ...prev, [key]: Number(e.target.value) }))}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-lg border border-white/10 light:border-black/10 bg-[#0d0d0d] light:bg-white px-3 py-2 text-sm text-white light:text-zinc-900"
               />
             </label>
           ))}
         </div>
         <div className="mt-5 flex gap-2">
-          <button type="button" onClick={onClose} className="flex-1 rounded-lg border border-white/10 py-2 text-sm text-zinc-300">
+          <button type="button" onClick={onClose} className="flex-1 rounded-lg border border-white/10 light:border-black/10 py-2 text-sm text-zinc-300 light:text-zinc-600">
             Hủy
           </button>
           <button
@@ -374,8 +374,8 @@ function MealCard({
   }, [meal.name]);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-white/8 bg-[#141414]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-5 py-4">
+    <section className="overflow-hidden rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 light:border-black/10 px-5 py-4">
         <div className="min-w-0 flex-1">
           {editing ? (
             <form
@@ -390,7 +390,7 @@ function MealCard({
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-1.5 text-sm text-white"
+                className="rounded-lg border border-white/10 light:border-black/10 bg-[#0d0d0d] light:bg-white px-3 py-1.5 text-sm text-white light:text-zinc-900"
                 autoFocus
               />
               <button type="submit" className="text-xs text-[#ff8a90]">
@@ -399,7 +399,7 @@ function MealCard({
             </form>
           ) : (
             <button type="button" onClick={() => setEditing(true)} className="text-left">
-              <h2 className="font-semibold text-white hover:text-[#ff8a90]">{meal.name}</h2>
+              <h2 className="font-semibold text-white light:text-zinc-900 hover:text-[#ff8a90]">{meal.name}</h2>
             </button>
           )}
           <p className="text-xs text-zinc-500">
@@ -409,7 +409,7 @@ function MealCard({
         </div>
         <div className="flex items-center gap-2">
           {meal.entries.length === 0 ? (
-            <button type="button" onClick={onDelete} className="text-xs text-zinc-600 hover:text-[#da1f27]">
+            <button type="button" onClick={onDelete} className="text-xs text-zinc-600 light:text-zinc-500 hover:text-[#da1f27]">
               Xóa
             </button>
           ) : null}
@@ -423,13 +423,13 @@ function MealCard({
         </div>
       </div>
       {meal.entries.length === 0 ? (
-        <p className="px-5 py-6 text-sm text-zinc-600">Chưa ghi món ăn nào.</p>
+        <p className="px-5 py-6 text-sm text-zinc-600 light:text-zinc-500">Chưa ghi món ăn nào.</p>
       ) : (
-        <ul className="divide-y divide-white/6">
+        <ul className="divide-y divide-white/6 light:divide-black/10">
           {meal.entries.map((entry) => (
             <li key={entry.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-white">{entry.food_name}</p>
+                <p className="font-medium text-white light:text-zinc-900">{entry.food_name}</p>
                 <p className="text-xs text-zinc-500">
                   {entry.quantity} phần · {Math.round(entry.calories)} kcal · P
                   {Math.round(entry.protein)} C{Math.round(entry.carb)} F{Math.round(entry.fat)}
@@ -439,22 +439,22 @@ function MealCard({
                 <button
                   type="button"
                   onClick={() => onChangeQuantity(entry.id, entry.quantity - 0.5)}
-                  className="h-8 w-8 rounded border border-white/10 text-zinc-400 hover:text-white"
+                  className="h-8 w-8 rounded border border-white/10 light:border-black/10 text-zinc-400 light:text-zinc-600 hover:text-white light:hover:text-zinc-900"
                 >
                   −
                 </button>
-                <span className="w-8 text-center text-sm text-zinc-300">{entry.quantity}</span>
+                <span className="w-8 text-center text-sm text-zinc-300 light:text-zinc-600">{entry.quantity}</span>
                 <button
                   type="button"
                   onClick={() => onChangeQuantity(entry.id, entry.quantity + 0.5)}
-                  className="h-8 w-8 rounded border border-white/10 text-zinc-400 hover:text-white"
+                  className="h-8 w-8 rounded border border-white/10 light:border-black/10 text-zinc-400 light:text-zinc-600 hover:text-white light:hover:text-zinc-900"
                 >
                   +
                 </button>
                 <button
                   type="button"
                   onClick={() => onRemoveEntry(entry.id)}
-                  className="ml-2 text-xs text-zinc-600 hover:text-[#da1f27]"
+                  className="ml-2 text-xs text-zinc-600 light:text-zinc-500 hover:text-[#da1f27]"
                 >
                   Xóa
                 </button>
@@ -546,18 +546,18 @@ export default function FoodLogPage() {
           <button
             type="button"
             onClick={() => setDate((d) => shiftDate(d, -1))}
-            className="rounded-lg border border-white/10 px-3 py-2 text-sm text-zinc-400 hover:text-white"
+            className="rounded-lg border border-white/10 light:border-black/10 px-3 py-2 text-sm text-zinc-400 light:text-zinc-600 hover:text-white light:hover:text-zinc-900"
           >
             ←
           </button>
           <div className="min-w-[10rem] text-center">
-            <p className="font-semibold text-white">{formatDisplayDate(date)}</p>
+            <p className="font-semibold text-white light:text-zinc-900">{formatDisplayDate(date)}</p>
             {isToday ? <p className="text-xs text-[#da1f27]">Hôm nay</p> : null}
           </div>
           <button
             type="button"
             onClick={() => setDate((d) => shiftDate(d, 1))}
-            className="rounded-lg border border-white/10 px-3 py-2 text-sm text-zinc-400 hover:text-white"
+            className="rounded-lg border border-white/10 light:border-black/10 px-3 py-2 text-sm text-zinc-400 light:text-zinc-600 hover:text-white light:hover:text-zinc-900"
           >
             →
           </button>
@@ -565,7 +565,7 @@ export default function FoodLogPage() {
             <button
               type="button"
               onClick={() => setDate(todayISO())}
-              className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
+              className="rounded-lg border border-white/10 light:border-black/10 px-3 py-1.5 text-xs text-zinc-400 light:text-zinc-600 hover:text-white light:hover:text-zinc-900"
             >
               Hôm nay
             </button>
@@ -575,19 +575,19 @@ export default function FoodLogPage() {
           <button
             type="button"
             onClick={() => setGoalsOpen(true)}
-            className="rounded-lg border border-white/10 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/40"
+            className="rounded-lg border border-white/10 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/40"
           >
             Chỉnh sửa mục tiêu
           </button>
           <Link
             href="/foods"
-            className="rounded-lg bg-white/5 px-4 py-2 text-sm text-zinc-300 hover:text-white"
+            className="rounded-lg bg-white/5 light:bg-black/5 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:text-white light:hover:text-zinc-900"
           >
             Tra cứu món ăn →
           </Link>
           <Link
             href="/tools"
-            className="rounded-lg bg-white/5 px-4 py-2 text-sm text-zinc-300 hover:text-white"
+            className="rounded-lg bg-white/5 light:bg-black/5 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:text-white light:hover:text-zinc-900"
           >
             Máy tính TDEE →
           </Link>
@@ -597,7 +597,7 @@ export default function FoodLogPage() {
       {loading || !dayLog ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-xl bg-white/5" />
+            <div key={i} className="h-28 animate-pulse rounded-xl bg-white/5 light:bg-black/5" />
           ))}
         </div>
       ) : (
@@ -605,11 +605,11 @@ export default function FoodLogPage() {
           <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-[#da1f27]/30 bg-gradient-to-br from-[#da1f27]/10 to-[#141414] p-4 sm:col-span-2 lg:col-span-1">
               <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Calo</p>
-              <p className="mt-2 font-display text-4xl text-white">{Math.round(dayLog.totals.calories)}</p>
+              <p className="mt-2 font-display text-4xl text-white light:text-zinc-900">{Math.round(dayLog.totals.calories)}</p>
               <p className="text-sm text-zinc-500">
                 Mục tiêu {Math.round(dayLog.goals.daily_calories)} · còn {Math.round(dayLog.remaining.calories)}
               </p>
-              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/8">
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/8 light:bg-black/5">
                 <div
                   className="h-full rounded-full bg-[#da1f27] transition-all"
                   style={{ width: `${caloriePct}%` }}
@@ -649,7 +649,7 @@ export default function FoodLogPage() {
               type="button"
               disabled={addingMeal}
               onClick={handleAddMeal}
-              className="rounded-lg border border-[#da1f27]/35 px-4 py-2 text-sm font-medium text-[#ff8a90] hover:bg-[#da1f27]/10 disabled:opacity-60"
+              className="rounded-lg border border-[#da1f27]/35 px-4 py-2 text-sm font-medium text-[#ff8a90] hover:bg-[#da1f27]/10 disabled:opacity-60 light:text-[#da1f27]"
             >
               {addingMeal ? "Đang thêm…" : "+ Thêm bữa ăn"}
             </button>
@@ -675,31 +675,31 @@ export default function FoodLogPage() {
             ))}
           </div>
 
-          <div className="mt-8 rounded-xl border border-white/8 bg-[#111] p-5">
+          <div className="mt-8 rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white p-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Tổng kết ngày</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <p className="text-xs text-zinc-600">Đã ghi nhận</p>
-                <p className="font-medium text-white">
+                <p className="text-xs text-zinc-600 light:text-zinc-500">Đã ghi nhận</p>
+                <p className="font-medium text-white light:text-zinc-900">
                   {Math.round(dayLog.totals.calories)} kcal · P{Math.round(dayLog.totals.protein_g)} C
                   {Math.round(dayLog.totals.carb_g)} F{Math.round(dayLog.totals.fat_g)}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-zinc-600">Còn lại</p>
-                <p className="font-medium text-white">
+                <p className="text-xs text-zinc-600 light:text-zinc-500">Còn lại</p>
+                <p className="font-medium text-white light:text-zinc-900">
                   {Math.round(dayLog.remaining.calories)} kcal · P{Math.round(dayLog.remaining.protein_g)} C
                   {Math.round(dayLog.remaining.carb_g)} F{Math.round(dayLog.remaining.fat_g)}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-zinc-600">Bữa ăn có món</p>
-                <p className="font-medium text-white">
+                <p className="text-xs text-zinc-600 light:text-zinc-500">Bữa ăn có món</p>
+                <p className="font-medium text-white light:text-zinc-900">
                   {dayLog.meals.filter((m) => m.entries.length > 0).length} / {(dayLog.meals ?? []).length}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-zinc-600">Trạng thái lưu</p>
+                <p className="text-xs text-zinc-600 light:text-zinc-500">Trạng thái lưu</p>
                 <p className="font-medium text-emerald-400/90">
                   {dayLog.totals.calories > 0 ? "Tự động lưu khi bạn ghi nhận" : "Bắt đầu ghi nhận để lưu"}
                 </p>

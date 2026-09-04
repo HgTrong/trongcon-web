@@ -56,7 +56,7 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
   useEffect(() => {
     fetchTrainer(trainerId)
       .then(setTrainer)
-      .catch(() => setError("Trainer not found"));
+      .catch(() => setError("Không tìm thấy huấn luyện viên"));
     fetchTrainerWorkouts(trainerId).then((r) => setWorkouts(r.data)).catch(() => {});
     fetchTrainerRoutines(trainerId).then((r) => setRoutines(r.data)).catch(() => {});
     fetchTrainerMealPlans(trainerId).then((r) => setMealPlans(r.data)).catch(() => {});
@@ -116,10 +116,10 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
     try {
       const res = await checkoutPTPackageVNPay(id);
       const url = res.checkout_url || res.approve_url;
-      if (!url) throw new Error("Missing payment URL");
+      if (!url) throw new Error("Thiếu URL thanh toán");
       window.location.href = url;
     } catch (e) {
-      setBuyError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : "Checkout failed");
+      setBuyError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : "Thanh toán thất bại");
       setBusyKey(null);
     }
   }
@@ -134,10 +134,10 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
     try {
       const res = await checkoutPTPackageStripe(id);
       const url = res.checkout_url || res.approve_url;
-      if (!url) throw new Error("Missing payment URL");
+      if (!url) throw new Error("Thiếu URL thanh toán");
       window.location.href = url;
     } catch (e) {
-      setBuyError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : "Checkout failed");
+      setBuyError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : "Thanh toán thất bại");
       setBusyKey(null);
     }
   }
@@ -147,7 +147,7 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
       <div className="mx-auto max-w-3xl px-4 py-16">
         <p className="text-sm text-[#ff8a90]">{error}</p>
         <Link href="/trainers" className="mt-4 inline-block text-sm text-[#da1f27]">
-          ← Coaches
+          ← Danh sách HLV
         </Link>
       </div>
     );
@@ -156,7 +156,7 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
   if (!trainer) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <p className="text-sm text-zinc-500">Loading profile…</p>
+        <p className="text-sm text-zinc-500">Đang tải hồ sơ…</p>
       </div>
     );
   }
@@ -169,7 +169,7 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
       <Link href="/trainers" className="text-xs uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]">
-        ← Coaches
+        ← Danh sách HLV
       </Link>
 
       {training && primaryOwned ? (
@@ -181,31 +181,26 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
           <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-[#da1f27]" aria-hidden />
           <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#ff8a90]">Your coach</p>
-              <h2 className="mt-2 font-display text-3xl tracking-wide text-white sm:text-4xl">
-                TRAINING WITH {trainer.display_name.toUpperCase()}
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#ff8a90]">HLV của bạn</p>
+              <h2 className="mt-2 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">
+                ĐANG TẬP CÙNG {trainer.display_name.toUpperCase()}
               </h2>
-              <p className="mt-2 max-w-xl text-sm text-zinc-400">
-                Active package:{" "}
-                <span className="text-zinc-200">{primaryOwned.package_title || "PT package"}</span>
-                {leftDays != null ? (
-                  <>
-                    {" "}
-                    · {leftDays} day{leftDays === 1 ? "" : "s"} left
-                  </>
-                ) : null}
+              <p className="mt-2 max-w-xl text-sm text-zinc-400 light:text-zinc-600">
+                Gói đang dùng:{" "}
+                <span className="text-zinc-200">{primaryOwned.package_title || "Gói PT"}</span>
+                {leftDays != null ? <> · còn {leftDays} ngày</> : null}
               </p>
               <div className="mt-5 max-w-md">
                 <div className="flex items-end justify-between gap-3 text-sm">
-                  <p className="text-zinc-300">
-                    <span className="font-display text-2xl text-white">{primaryOwned.session_used}</span>
-                    <span className="text-zinc-500"> / {primaryOwned.session_total} sessions</span>
+                  <p className="text-zinc-300 light:text-zinc-600">
+                    <span className="font-display text-2xl text-white light:text-zinc-900">{primaryOwned.session_used}</span>
+                    <span className="text-zinc-500"> / {primaryOwned.session_total} buổi</span>
                   </p>
                   <p className="text-xs font-semibold uppercase tracking-wide text-[#ff8a90]">
-                    {primaryOwned.session_left} left
+                    còn {primaryOwned.session_left} buổi
                   </p>
                 </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10 light:bg-black/10">
                   <div
                     className="h-full rounded-full bg-[#da1f27] transition-[width] duration-500"
                     style={{ width: `${progressPct}%` }}
@@ -218,23 +213,22 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
                 href={`/packages/${primaryOwned.id}#chat`}
                 className="inline-flex items-center justify-center rounded-md bg-[#da1f27] px-5 py-3 text-sm font-semibold text-white hover:bg-[#e8353d]"
               >
-                Chat with {trainer.display_name.split(" ")[0] || "coach"}
+                Chat với {trainer.display_name.split(" ")[0] || "HLV"}
               </Link>
               <Link
                 href={`/packages/${primaryOwned.id}`}
-                className="inline-flex items-center justify-center rounded-md border border-white/14 px-5 py-3 text-sm text-zinc-300 hover:border-white/30"
+                className="inline-flex items-center justify-center rounded-md border border-white/14 px-5 py-3 text-sm text-zinc-300 light:text-zinc-600 hover:border-white/30"
               >
-                Open package
+                Mở gói
               </Link>
             </div>
           </div>
           {owned.length > 1 ? (
-            <div className="relative border-t border-white/8 px-6 py-3 sm:px-8">
+            <div className="relative border-t border-white/8 light:border-black/10 px-6 py-3 sm:px-8">
               <p className="text-xs text-zinc-500">
-                You also have {owned.length - 1} more active package
-                {owned.length - 1 === 1 ? "" : "s"} with this coach —{" "}
+                Bạn còn {owned.length - 1} gói khác đang hoạt động với HLV này —{" "}
                 <Link href="/packages" className="text-[#ff8a90] hover:underline">
-                  view all
+                  xem tất cả
                 </Link>
               </p>
             </div>
@@ -245,7 +239,7 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
       <div className="mt-6 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
         <div
           className={`flex flex-col items-center rounded-xl border p-6 text-center lg:items-stretch lg:text-left ${
-            training ? "border-[#da1f27]/25 bg-[#da1f27]/[0.06]" : "border-white/8 bg-white/[0.02]"
+            training ? "border-[#da1f27]/25 bg-[#da1f27]/[0.06]" : "border-white/8 light:border-black/10 bg-white/[0.02] light:bg-black/5"
           }`}
         >
           <div className="relative mx-auto lg:mx-0">
@@ -259,29 +253,27 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
             </div>
             {training ? (
               <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#da1f27] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-                Your PT
+                HLV của bạn
               </span>
             ) : null}
           </div>
-          <h1 className="mt-5 font-display text-3xl text-white">{trainer.display_name}</h1>
-          <p className="mt-1 text-sm text-zinc-400">{trainer.title || "Huấn luyện viên"}</p>
+          <h1 className="mt-5 font-display text-3xl text-white light:text-zinc-900">{trainer.display_name}</h1>
+          <p className="mt-1 text-sm text-zinc-400 light:text-zinc-600">{trainer.title || "Huấn luyện viên"}</p>
           {trainer.branch_name ? (
             <p className="mt-3 text-xs uppercase tracking-wide text-zinc-500">{trainer.branch_name}</p>
           ) : null}
           {trainer.years_experience > 0 ? (
-            <p className="mt-2 text-sm text-zinc-400">{trainer.years_experience}+ years coaching</p>
+            <p className="mt-2 text-sm text-zinc-400 light:text-zinc-600">{trainer.years_experience}+ năm kinh nghiệm</p>
           ) : null}
           {(trainer.views ?? 0) > 0 ? (
-            <p className="mt-2 text-xs text-zinc-500">
-              {trainer.views} profile view{trainer.views === 1 ? "" : "s"}
-            </p>
+            <p className="mt-2 text-xs text-zinc-500">{trainer.views} lượt xem hồ sơ</p>
           ) : null}
           {training && primaryOwned ? (
             <Link
               href={`/packages/${primaryOwned.id}#chat`}
               className="mt-5 inline-flex items-center justify-center rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d]"
             >
-              Message coach
+              Nhắn tin cho HLV
             </Link>
           ) : null}
         </div>
@@ -289,17 +281,17 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
         <div className="space-y-6">
           {trainer.bio ? (
             <section>
-              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">About</h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-300">{trainer.bio}</p>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Giới thiệu</h2>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-300 light:text-zinc-600">{trainer.bio}</p>
             </section>
           ) : null}
 
           {specialties.length > 0 ? (
             <section>
-              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Specialties</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Chuyên môn</h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {specialties.map((s) => (
-                  <span key={s} className="rounded-md border border-white/10 px-2.5 py-1 text-xs text-zinc-300">
+                  <span key={s} className="rounded-md border border-white/10 light:border-black/10 px-2.5 py-1 text-xs text-zinc-300 light:text-zinc-600">
                     {s}
                   </span>
                 ))}
@@ -309,8 +301,8 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
 
           {trainer.certifications ? (
             <section>
-              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Certifications</h2>
-              <p className="mt-2 text-sm text-zinc-400">{trainer.certifications}</p>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Chứng chỉ</h2>
+              <p className="mt-2 text-sm text-zinc-400 light:text-zinc-600">{trainer.certifications}</p>
             </section>
           ) : null}
 
@@ -325,24 +317,24 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
                 </Link>
                 <Link
                   href={`/packages/${primaryOwned.id}`}
-                  className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300 hover:border-white/25"
+                  className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-white/25"
                 >
-                  Sessions &amp; proof
+                  Buổi tập &amp; bằng chứng
                 </Link>
               </>
             ) : (
               <>
                 <Link
                   href="/membership"
-                  className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300 hover:border-white/25"
+                  className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-white/25"
                 >
-                  Gym membership
+                  Thẻ hội viên gym
                 </Link>
                 <Link
                   href="/tim-phong-tap"
-                  className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300 hover:border-white/25"
+                  className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-white/25"
                 >
-                  Find a club
+                  Tìm phòng tập
                 </Link>
               </>
             )}
@@ -352,11 +344,11 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
 
       {packages.length > 0 ? (
         <section className="mt-10">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">PT packages</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Gói PT</h2>
           <p className="mt-2 text-sm text-zinc-500">
             {training
-              ? "You already train with this coach — buy another bundle anytime, or open your active package."
-              : "1-1 session bundles priced by this coach."}
+              ? "Bạn đang tập cùng HLV này — có thể mua thêm gói bất cứ lúc nào, hoặc mở gói đang dùng."
+              : "Gói buổi tập 1-1 do HLV này tự định giá."}
           </p>
           {buyError ? <p className="mt-2 text-sm text-[#ff8a90]">{buyError}</p> : null}
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -366,28 +358,28 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
                 <article
                   key={p.id}
                   className={`rounded-xl border p-4 ${
-                    mine ? "border-[#da1f27]/35 bg-[#da1f27]/[0.07]" : "border-white/8 bg-[#141414]"
+                    mine ? "border-[#da1f27]/35 bg-[#da1f27]/[0.07]" : "border-white/8 light:border-black/10 bg-[#141414] light:bg-white"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold text-white">{p.title}</h3>
+                    <h3 className="font-semibold text-white light:text-zinc-900">{p.title}</h3>
                     {mine ? (
                       <span className="shrink-0 rounded bg-[#da1f27] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-                        Yours
+                        Của bạn
                       </span>
                     ) : null}
                   </div>
                   {p.description ? <p className="mt-1 text-xs text-zinc-500">{p.description}</p> : null}
-                  <p className="mt-3 text-sm text-zinc-400">
-                    {p.session_count} sessions · valid {p.valid_days} days
+                  <p className="mt-3 text-sm text-zinc-400 light:text-zinc-600">
+                    {p.session_count} buổi · hiệu lực {p.valid_days} ngày
                   </p>
                   {mine ? (
                     <>
-                      <p className="mt-2 text-sm text-zinc-300">
-                        <span className="font-semibold text-white">
+                      <p className="mt-2 text-sm text-zinc-300 light:text-zinc-600">
+                        <span className="font-semibold text-white light:text-zinc-900">
                           {mine.session_used}/{mine.session_total}
                         </span>{" "}
-                        used · {mine.session_left} left
+                        đã dùng · còn {mine.session_left}
                       </p>
                       <div className="mt-3 space-y-2">
                         <Link
@@ -398,15 +390,15 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
                         </Link>
                         <Link
                           href={`/packages/${mine.id}`}
-                          className="flex w-full items-center justify-center rounded-md border border-white/14 px-3 py-1.5 text-xs text-zinc-300 hover:border-white/30"
+                          className="flex w-full items-center justify-center rounded-md border border-white/14 px-3 py-1.5 text-xs text-zinc-300 light:text-zinc-600 hover:border-white/30"
                         >
-                          Manage package
+                          Quản lý gói
                         </Link>
                       </div>
                     </>
                   ) : (
                     <>
-                      <p className="mt-2 font-display text-xl text-white">{formatVND(p.price)}</p>
+                      <p className="mt-2 font-display text-xl text-white light:text-zinc-900">{formatVND(p.price)}</p>
                       <div className="mt-3 space-y-2">
                         <button
                           type="button"
@@ -414,15 +406,15 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
                           onClick={() => void buyPackageVNPay(p.id)}
                           className="w-full rounded-md bg-[#da1f27] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#e8353d] disabled:opacity-50"
                         >
-                          {busyKey === `vnpay-${p.id}` ? "…" : "Pay with VNPay"}
+                          {busyKey === `vnpay-${p.id}` ? "…" : "Thanh toán VNPay"}
                         </button>
                         <button
                           type="button"
                           disabled={busyKey !== null}
                           onClick={() => void buyPackageStripe(p.id)}
-                          className="w-full rounded-md border border-white/14 px-3 py-1.5 text-xs text-zinc-300 hover:border-white/30 disabled:opacity-50"
+                          className="w-full rounded-md border border-white/14 px-3 py-1.5 text-xs text-zinc-300 light:text-zinc-600 hover:border-white/30 disabled:opacity-50"
                         >
-                          {busyKey === `stripe-${p.id}` ? "…" : "Pay with Stripe"}
+                          {busyKey === `stripe-${p.id}` ? "…" : "Thanh toán Stripe"}
                         </button>
                       </div>
                     </>
@@ -461,16 +453,16 @@ function PublishedContent({
   if (empty) return null;
 
   return (
-    <div className="mt-8 border-t border-white/8 pt-6">
-      <h2 className="font-display text-2xl text-white">Published by this coach</h2>
+    <div className="mt-8 border-t border-white/8 light:border-black/10 pt-6">
+      <h2 className="font-display text-2xl text-white light:text-zinc-900">Nội dung do HLV này đăng</h2>
 
       {routines.length > 0 ? (
-        <ContentGrid title="Programs">
+        <ContentGrid title="Giáo án">
           {routines.map((r) => (
             <Link
               key={r.id}
               href={`/routines/${r.id}`}
-              className="group overflow-hidden rounded-xl border border-white/8 bg-[#141414] transition hover:border-[#da1f27]/30"
+              className="group overflow-hidden rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white transition hover:border-[#da1f27]/30"
             >
               <div className="relative aspect-[16/9] bg-[#0c0c0c]">
                 {r.image_url ? (
@@ -483,9 +475,9 @@ function PublishedContent({
                 ) : null}
               </div>
               <div className="p-4">
-                <p className="font-semibold text-white group-hover:text-[#ff8a90]">{r.title}</p>
+                <p className="font-semibold text-white light:text-zinc-900 group-hover:text-[#ff8a90]">{r.title}</p>
                 <p className="mt-2 text-xs text-zinc-600">
-                  {r.workout_count} workouts · {r.exercise_count} exercises
+                  {r.workout_count} buổi tập · {r.exercise_count} bài tập
                 </p>
               </div>
             </Link>
@@ -494,12 +486,12 @@ function PublishedContent({
       ) : null}
 
       {workouts.length > 0 ? (
-        <ContentGrid title="Workouts">
+        <ContentGrid title="Buổi tập">
           {workouts.map((w) => (
             <Link
               key={w.id}
               href={`/workouts/${w.id}`}
-              className="group overflow-hidden rounded-xl border border-white/8 bg-[#141414] transition hover:border-[#da1f27]/30"
+              className="group overflow-hidden rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white transition hover:border-[#da1f27]/30"
             >
               <div className="relative aspect-[16/9] bg-[#0c0c0c]">
                 {w.image_url ? (
@@ -512,9 +504,9 @@ function PublishedContent({
                 ) : null}
               </div>
               <div className="p-4">
-                <p className="font-semibold text-white group-hover:text-[#ff8a90]">{w.title}</p>
+                <p className="font-semibold text-white light:text-zinc-900 group-hover:text-[#ff8a90]">{w.title}</p>
                 <p className="mt-2 text-xs text-zinc-600">
-                  {w.exercise_count} exercises · {w.total_sets} sets
+                  {w.exercise_count} bài tập · {w.total_sets} hiệp
                 </p>
               </div>
             </Link>
@@ -523,16 +515,16 @@ function PublishedContent({
       ) : null}
 
       {mealPlans.length > 0 ? (
-        <ContentGrid title="Meal plans">
+        <ContentGrid title="Thực đơn">
           {mealPlans.map((m) => (
             <Link
               key={m.id}
               href={`/meal-plans/${m.id}`}
-              className="group rounded-xl border border-white/8 bg-[#141414] p-4 transition hover:border-[#da1f27]/30"
+              className="group rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white p-4 transition hover:border-[#da1f27]/30"
             >
-              <p className="font-semibold text-white group-hover:text-[#ff8a90]">{m.title}</p>
+              <p className="font-semibold text-white light:text-zinc-900 group-hover:text-[#ff8a90]">{m.title}</p>
               <p className="mt-2 text-xs text-zinc-600">
-                {m.meal_count} meals · {Math.round(m.total_calories)} kcal
+                {m.meal_count} bữa · {Math.round(m.total_calories)} kcal
               </p>
             </Link>
           ))}

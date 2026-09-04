@@ -40,10 +40,10 @@ export default function WorkoutExerciseTable({ items }: Props) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-white/8">
+    <div className="overflow-x-auto rounded-lg border border-white/8 light:border-black/10">
       <table className="w-full min-w-[420px] text-left text-sm">
         <thead>
-          <tr className="border-b border-white/8 bg-[#0d0d0d] text-xs uppercase tracking-wide text-zinc-500">
+          <tr className="border-b border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-white text-xs uppercase tracking-wide text-zinc-500">
             <th className="px-4 py-2.5 font-medium">#</th>
             <th className="px-4 py-2.5 font-medium">Exercise</th>
             <th className="px-4 py-2.5 font-medium">Sets</th>
@@ -54,9 +54,9 @@ export default function WorkoutExerciseTable({ items }: Props) {
           {items.map((item) => {
             const slug = slugMap[item.exercise_id];
             return (
-              <tr key={item.id || `${item.exercise_id}-${item.sort_order}`} className="border-b border-white/6 last:border-0">
+              <tr key={item.id || `${item.exercise_id}-${item.sort_order}`} className="border-b border-white/6 light:border-black/10 last:border-0">
                 <td className="px-4 py-3 text-zinc-500">{item.sort_order}</td>
-                <td className="px-4 py-3 font-medium text-white">
+                <td className="px-4 py-3 font-medium text-white light:text-zinc-900">
                   {slug ? (
                     <Link href={`/exercises/${slug}`} className="transition hover:text-[#ff8a90]">
                       {item.exercise_name}
@@ -65,8 +65,8 @@ export default function WorkoutExerciseTable({ items }: Props) {
                     item.exercise_name
                   )}
                 </td>
-                <td className="px-4 py-3 text-zinc-300">{item.sets || "—"}</td>
-                <td className="px-4 py-3 text-zinc-300">{item.reps || "—"}</td>
+                <td className="px-4 py-3 text-zinc-300 light:text-zinc-600">{item.sets || "—"}</td>
+                <td className="px-4 py-3 text-zinc-300 light:text-zinc-600">{item.reps || "—"}</td>
               </tr>
             );
           })}

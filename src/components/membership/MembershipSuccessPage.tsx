@@ -1,17 +1,27 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import RequireAuth from "@/components/auth/RequireAuth";
+import { PaymentResultPanel } from "@/components/payments/PaymentResultPanel";
+import { useAuth } from "@/context/AuthProvider";
 import { confirmGymMembershipStripe, confirmGymMembershipVNPay } from "@/lib/gym-commerce-api";
 
-/** Survives React Strict Mode remount — prevents double confirm/email. */
-const confirmLocks = new Set<string>();
+/**
+ * Survives React Strict Mode's dev-only double-invoke of effects. The in-flight
+ * confirm request is cached per payment key so it only ever fires once (no
+ * duplicate confirm/email) — but each effect invocation still attaches its own
+ * .then()/.catch() to that shared promise, so whichever invocation survives the
+ * mount→cleanup→remount cycle is the one that updates the UI. (Bailing out early
+ * on a cache hit — without still attaching a handler — left the UI stuck on
+ * "confirming" forever in dev, even though the request itself had succeeded.)
+ */
+const confirmPromises = new Map<string, Promise<void>>();
 
 function Body() {
   const params = useSearchParams();
   const router = useRouter();
+  const { refreshProfile } = useAuth();
   const [status, setStatus] = useState<"working" | "ok" | "err">("working");
   const [message, setMessage] = useState("Đang xác nhận thẻ hội viên…");
 
@@ -40,53 +50,55 @@ function Body() {
       return;
     }
 
-    const lockKey = `gym-membership:${paymentKey}`;
-    if (confirmLocks.has(lockKey)) {
-      return;
-    }
-    confirmLocks.add(lockKey);
-
     let cancelled = false;
-    (async () => {
-      try {
-        if (sessionId) {
-          setMessage("Đang xác nhận thanh toán Stripe…");
-          await confirmGymMembershipStripe(sessionId);
-        } else if (vnpParams) {
-          setMessage("Đang xác nhận thanh toán VNPay…");
-          await confirmGymMembershipVNPay(vnpParams);
-        } else {
-          throw new Error("Không hỗ trợ loại thanh toán này");
-        }
+    const lockKey = `gym-membership:${paymentKey}`;
+    let promise = confirmPromises.get(lockKey);
+    if (!promise) {
+      promise = sessionId
+        ? confirmGymMembershipStripe(sessionId).then(() => {})
+        : vnpParams
+          ? confirmGymMembershipVNPay(vnpParams).then(() => {})
+          : Promise.reject(new Error("Không hỗ trợ loại thanh toán này"));
+      confirmPromises.set(lockKey, promise);
+    }
+    setMessage(sessionId ? "Đang xác nhận thanh toán Stripe…" : "Đang xác nhận thanh toán VNPay…");
+
+    promise
+      // Buying a gym membership also grants Premium server-side (see
+      // GrantPremiumFromMembership) — refresh the cached profile so
+      // hasPremiumAccess() picks it up without needing a re-login.
+      .then(() => refreshProfile())
+      .then(() => {
         if (cancelled) return;
         setStatus("ok");
         setMessage("Thẻ đã kích hoạt. Đang chuyển hướng…");
         window.setTimeout(() => router.replace("/membership"), 800);
-      } catch (e) {
-        confirmLocks.delete(lockKey);
+      })
+      .catch((e) => {
+        confirmPromises.delete(lockKey);
         if (cancelled) return;
         setStatus("err");
         setMessage(e instanceof Error ? e.message : "Xác nhận thất bại");
-      }
-    })();
+      });
+
     return () => {
       cancelled = true;
     };
-  }, [paymentKey, sessionId, vnpParams, router]);
+  }, [paymentKey, sessionId, vnpParams, router, refreshProfile]);
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-20 text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Hội viên</p>
-      <h1 className="mt-3 font-display text-3xl text-white">
-        {status === "ok" ? "THÀNH CÔNG" : status === "err" ? "THẤT BẠI" : "ĐANG XÁC NHẬN"}
-      </h1>
-      <p className="mt-3 text-sm text-zinc-400">{message}</p>
-      {status === "err" ? (
-        <Link href="/membership" className="mt-6 inline-block text-sm text-[#da1f27] hover:underline">
-          ← Về trang hội viên
-        </Link>
-      ) : null}
-    </div>
+    <PaymentResultPanel
+      eyebrow="Hội viên"
+      status={status}
+      message={message}
+      paymentKey={status === "err" ? paymentKey : undefined}
+      okHref="/membership"
+      okLabel="Xem thẻ của tôi →"
+      retryHref="/membership"
+      retryLabel="Thử lại"
+      backHref="/member"
+      backLabel="Về khu hội viên"
+    />
   );
 }
 

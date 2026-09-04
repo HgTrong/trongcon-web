@@ -108,9 +108,9 @@ export default function TrainersPage() {
               <li key={t.id}>
                 <Link
                   href={`/trainers/${t.id}`}
-                  className="group block h-full overflow-hidden rounded-2xl border border-white/8 bg-[#111] transition hover:border-[#da1f27]/40 hover:shadow-[0_16px_40px_rgba(218,31,39,0.12)]"
+                  className="group block h-full overflow-hidden rounded-2xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white transition hover:border-[#da1f27]/40 hover:shadow-[0_16px_40px_rgba(218,31,39,0.12)]"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[#1a1a1a]">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#1a1a1a] light:bg-white">
                     {t.avatar_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -126,7 +126,7 @@ export default function TrainersPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#111] via-transparent to-transparent" />
                   </div>
                   <div className="p-5">
-                    <p className="font-display text-xl tracking-wide text-white">{t.display_name}</p>
+                    <p className="font-display text-xl tracking-wide text-white light:text-zinc-900">{t.display_name}</p>
                     <p className="mt-1 text-sm text-zinc-500">{t.title || "Huấn luyện viên"}</p>
                     {t.branch_name ? (
                       <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#da1f27]">
@@ -139,7 +139,7 @@ export default function TrainersPage() {
                         .map((s) => (
                           <span
                             key={s}
-                            className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-zinc-400"
+                            className="rounded bg-white/5 light:bg-black/5 px-1.5 py-0.5 text-[10px] text-zinc-400 light:text-zinc-600"
                           >
                             {s}
                           </span>

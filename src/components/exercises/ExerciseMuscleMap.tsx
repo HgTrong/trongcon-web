@@ -22,8 +22,8 @@ export default function ExerciseMuscleMap({ highlights }: { highlights: RegionHi
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
         {views.map((view) => (
-          <div key={view} className="rounded-lg border border-white/8 bg-[#0d0d0d] p-2">
-            <p className="mb-1 text-center text-[10px] font-semibold uppercase tracking-wide text-zinc-600">
+          <div key={view} className="rounded-lg border border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-white p-2">
+            <p className="mb-1 text-center text-[10px] font-semibold uppercase tracking-wide text-zinc-600 light:text-zinc-500">
               {view}
             </p>
             <BodyMapSvg view={view} highlights={highlightMap} />

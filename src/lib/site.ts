@@ -88,7 +88,6 @@ export const memberTopNav: MemberTopNavEntry[] = [
       { label: "Máy tính", href: "/tools", description: "TDEE, macro, 1RM" },
     ],
   },
-  { type: "link", label: "Tiến độ", href: "/my/progress", description: "Streak & thống kê ngày" },
 ];
 
 /** PT-focused nav — content & catalog, not member streaks / premium upsell. */

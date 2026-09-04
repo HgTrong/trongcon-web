@@ -5,7 +5,10 @@ export const metadata = { title: "Trợ lý AI" };
 
 export default function Page() {
   return (
-    <RequirePremium title="AI Coach is Premium" description="Generate meal plans and routines from the live catalog.">
+    <RequirePremium
+      title="Trợ lý AI là tính năng Premium"
+      description="Tạo thực đơn và giáo án dựa trên dữ liệu thực tế của hệ thống."
+    >
       <CoachPage />
     </RequirePremium>
   );

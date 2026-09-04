@@ -139,7 +139,7 @@ export default function HeroSection() {
   }
 
   return (
-    <section className="relative overflow-hidden border-b border-white/8 bg-[#050505]">
+    <section className="relative overflow-hidden border-b border-white/8 light:border-black/10 bg-[#050505] light:bg-[#f6f5f3]">
       {/* Full-bleed athlete plane — right-weighted */}
       <div className="absolute inset-0">
         <div
@@ -194,7 +194,7 @@ export default function HeroSection() {
             </Link>
             <Link
               href="/tim-phong-tap"
-              className="inline-flex items-center gap-2 rounded-md border border-white/20 bg-black/25 px-5 py-3 text-sm font-semibold text-zinc-100 backdrop-blur-sm transition hover:border-[#da1f27]/45 hover:text-white"
+              className="inline-flex items-center gap-2 rounded-md border border-white/20 bg-black/25 px-5 py-3 text-sm font-semibold text-zinc-100 light:text-zinc-900 backdrop-blur-sm transition hover:border-[#da1f27]/45 hover:text-white"
             >
               <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-[#da1f27]" aria-hidden>
                 <path
@@ -212,10 +212,10 @@ export default function HeroSection() {
         {/* Floating find-gym bar */}
         <form
           onSubmit={onFindBranch}
-          className="motion-fade-up-delay-2 mt-12 overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0d]/92 shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-md lg:mt-16"
+          className="motion-fade-up-delay-2 mt-12 overflow-hidden rounded-xl border border-white/10 light:border-black/10 bg-[#0d0d0d]/92 light:bg-white shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-md lg:mt-16"
         >
           <div className="flex flex-col lg:flex-row lg:items-stretch">
-            <div className="flex flex-1 items-center gap-3 border-b border-white/8 px-5 py-4 lg:border-b-0 lg:border-r">
+            <div className="flex flex-1 items-center gap-3 border-b border-white/8 light:border-black/10 px-5 py-4 lg:border-b-0 lg:border-r">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#da1f27]/15 text-[#da1f27]">
                 <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden>
                   <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.6" />
@@ -223,14 +223,14 @@ export default function HeroSection() {
                 </svg>
               </span>
               <div>
-                <p className="font-display text-sm tracking-[0.12em] text-white uppercase">
+                <p className="font-display text-sm tracking-[0.12em] text-white light:text-zinc-900 uppercase">
                   Tìm phòng tập phù hợp
                 </p>
                 <p className="text-xs text-zinc-500">Chọn thành phố của bạn</p>
               </div>
             </div>
 
-            <div className="flex flex-[1.2] items-center border-b border-white/8 px-5 py-3 lg:border-b-0 lg:border-r">
+            <div className="flex flex-[1.2] items-center border-b border-white/8 light:border-black/10 px-5 py-3 lg:border-b-0 lg:border-r">
               <label className="sr-only" htmlFor="hero-city">
                 Thành phố
               </label>
@@ -238,13 +238,13 @@ export default function HeroSection() {
                 id="hero-city"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full appearance-none bg-transparent py-2 text-sm text-white outline-none"
+                className="w-full appearance-none bg-transparent py-2 text-sm text-white light:text-zinc-900 outline-none"
               >
-                <option value="" className="bg-[#0d0d0d]">
+                <option value="" className="bg-[#0d0d0d] light:bg-white">
                   Tất cả thành phố
                 </option>
                 {cities.map((c) => (
-                  <option key={c} value={c} className="bg-[#0d0d0d]">
+                  <option key={c} value={c} className="bg-[#0d0d0d] light:bg-white">
                     {c}
                   </option>
                 ))}
@@ -265,7 +265,7 @@ export default function HeroSection() {
         </form>
 
         {/* Trust row */}
-        <ul className="motion-fade-up-delay-2 mt-8 grid gap-5 border-t border-white/8 pt-8 sm:grid-cols-3">
+        <ul className="motion-fade-up-delay-2 mt-8 grid gap-5 border-t border-white/8 light:border-black/10 pt-8 sm:grid-cols-3">
           {TRUST.map((t) => (
             <li key={t.title} className="flex items-start gap-3">
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#da1f27]/15 text-[#da1f27]">

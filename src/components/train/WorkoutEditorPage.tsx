@@ -144,27 +144,27 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
 
         {error ? <p className="text-sm text-[#ff8a90]">{error}</p> : null}
 
-        <label className="block text-sm text-zinc-400">
+        <label className="block text-sm text-zinc-400 light:text-zinc-600">
           Tiêu đề
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 w-full rounded-md border border-white/12 bg-black/40 px-3 py-2 text-white outline-none focus:border-[#da1f27]/50"
+            className="mt-1 w-full rounded-md border border-white/12 light:border-black/10 bg-black/40 px-3 py-2 text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
           />
         </label>
 
         <div>
-          <p className="text-sm text-zinc-400">Ảnh bìa</p>
-          <div className="mt-2 overflow-hidden rounded-xl border border-white/10 bg-[#111]">
+          <p className="text-sm text-zinc-400 light:text-zinc-600">Ảnh bìa</p>
+          <div className="mt-2 overflow-hidden rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white">
             {imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={imageUrl} alt="" className="h-44 w-full object-cover" />
             ) : (
-              <div className="flex h-36 items-center justify-center text-xs uppercase tracking-wide text-zinc-600">
+              <div className="flex h-36 items-center justify-center text-xs uppercase tracking-wide text-zinc-600 light:text-zinc-500">
                 Chưa có ảnh bìa
               </div>
             )}
-            <div className="flex flex-wrap items-center gap-2 border-t border-white/8 px-3 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-white/8 light:border-black/10 px-3 py-3">
               <input
                 ref={fileRef}
                 type="file"
@@ -185,42 +185,42 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
                   type="button"
                   disabled={uploading}
                   onClick={() => setImageUrl("")}
-                  className="rounded-md border border-white/12 px-3 py-1.5 text-xs text-zinc-400 hover:text-white disabled:opacity-50"
+                  className="rounded-md border border-white/12 light:border-black/10 px-3 py-1.5 text-xs text-zinc-400 light:text-zinc-600 hover:text-white light:hover:text-zinc-900 disabled:opacity-50"
                 >
                   Xóa
                 </button>
               ) : null}
             </div>
-            <div className="border-t border-white/8 px-3 py-2">
+            <div className="border-t border-white/8 light:border-black/10 px-3 py-2">
               <input
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="Hoặc dán URL ảnh"
-                className="w-full rounded-md border border-white/10 bg-black/30 px-2 py-1.5 text-xs text-zinc-300 outline-none focus:border-[#da1f27]/40"
+                className="w-full rounded-md border border-white/10 light:border-black/10 bg-black/30 px-2 py-1.5 text-xs text-zinc-300 light:text-zinc-600 outline-none focus:border-[#da1f27]/40"
               />
             </div>
           </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm text-zinc-400">
+          <label className="block text-sm text-zinc-400 light:text-zinc-600">
             Độ khó
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value)}
-              className="mt-1 w-full rounded-md border border-white/12 bg-black/40 px-3 py-2 text-white"
+              className="mt-1 w-full rounded-md border border-white/12 light:border-black/10 bg-black/40 px-3 py-2 text-white light:text-zinc-900"
             >
               <option value="novice">Cơ bản</option>
               <option value="intermediate">Trung cấp</option>
               <option value="advanced">Nâng cao</option>
             </select>
           </label>
-          <label className="block text-sm text-zinc-400">
+          <label className="block text-sm text-zinc-400 light:text-zinc-600">
             Mục tiêu
             <select
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
-              className="mt-1 w-full rounded-md border border-white/12 bg-black/40 px-3 py-2 text-white"
+              className="mt-1 w-full rounded-md border border-white/12 light:border-black/10 bg-black/40 px-3 py-2 text-white light:text-zinc-900"
             >
               <option value="gain_muscle">Tăng cơ</option>
               <option value="gain_strength">Tăng sức mạnh</option>
@@ -229,7 +229,7 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
           </label>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/8 bg-[#111] px-4 py-3">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-4 py-3">
           <input
             type="checkbox"
             checked={isPublic}
@@ -237,7 +237,7 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
             className="mt-1"
           />
           <span>
-            <span className="block text-sm font-medium text-white">Đăng lên catalog công khai</span>
+            <span className="block text-sm font-medium text-white light:text-zinc-900">Đăng lên catalog công khai</span>
             <span className="mt-0.5 block text-xs text-zinc-500">
               Hội viên sẽ tìm thấy bài tập này trong Catalog và trên hồ sơ HLV của bạn.{" "}
               {isEdit ? `Đã có ${views} lượt xem.` : null}
@@ -246,21 +246,21 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
         </label>
 
         <div>
-          <p className="text-sm text-zinc-400">Thêm bài tập</p>
+          <p className="text-sm text-zinc-400 light:text-zinc-600">Thêm bài tập</p>
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Tìm trong danh mục…"
-            className="mt-1 w-full rounded-md border border-white/12 bg-black/40 px-3 py-2 text-sm text-white outline-none focus:border-[#da1f27]/50"
+            className="mt-1 w-full rounded-md border border-white/12 light:border-black/10 bg-black/40 px-3 py-2 text-sm text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
           />
           {results.length > 0 ? (
-            <ul className="mt-1 max-h-48 overflow-auto rounded-md border border-white/10 bg-[#0a0a0a]">
+            <ul className="mt-1 max-h-48 overflow-auto rounded-md border border-white/10 light:border-black/10 bg-[#0a0a0a] light:bg-[#f6f5f3]">
               {results.map((ex) => (
                 <li key={ex.id}>
                   <button
                     type="button"
                     onClick={() => addExercise(ex)}
-                    className="w-full px-3 py-2 text-left text-sm text-zinc-300 hover:bg-white/5"
+                    className="w-full px-3 py-2 text-left text-sm text-zinc-300 light:text-zinc-600 hover:bg-white/5 light:hover:bg-black/5"
                   >
                     {ex.name}
                   </button>
@@ -274,9 +274,9 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
           {items.map((it, idx) => (
             <li
               key={it.exercise_id}
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-white/8 bg-[#111] px-3 py-2"
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-3 py-2"
             >
-              <span className="min-w-0 flex-1 text-sm text-white">{it.exercise_name}</span>
+              <span className="min-w-0 flex-1 text-sm text-white light:text-zinc-900">{it.exercise_name}</span>
               <input
                 type="number"
                 min={1}
@@ -285,7 +285,7 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
                   const v = Number(e.target.value) || 1;
                   setItems((prev) => prev.map((p, i) => (i === idx ? { ...p, sets: v } : p)));
                 }}
-                className="w-16 rounded border border-white/10 bg-black/30 px-2 py-1 text-sm text-white"
+                className="w-16 rounded border border-white/10 light:border-black/10 bg-black/30 px-2 py-1 text-sm text-white light:text-zinc-900"
                 title="Số hiệp"
               />
               <input
@@ -294,7 +294,7 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
                   const v = e.target.value;
                   setItems((prev) => prev.map((p, i) => (i === idx ? { ...p, reps: v } : p)));
                 }}
-                className="w-20 rounded border border-white/10 bg-black/30 px-2 py-1 text-sm text-white"
+                className="w-20 rounded border border-white/10 light:border-black/10 bg-black/30 px-2 py-1 text-sm text-white light:text-zinc-900"
                 title="Số lần lặp"
               />
               <button

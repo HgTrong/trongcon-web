@@ -37,7 +37,7 @@ export default function AuthorBadge({
   const dim = size === "md" ? "h-8 w-8" : "h-6 w-6";
   const nameCls =
     tone === "dark"
-      ? "text-zinc-200 group-hover/author:text-white"
+      ? "text-zinc-200 light:text-zinc-600 group-hover/author:text-white light:group-hover/author:text-zinc-900"
       : "text-zinc-700 group-hover/author:text-black";
   const title = `${author.display_name}${author.title ? " · " + author.title : ""}`;
 
@@ -46,12 +46,12 @@ export default function AuthorBadge({
     <img
       src={author.avatar_url}
       alt={author.display_name}
-      className={`${dim} shrink-0 rounded-full object-cover ring-1 ring-white/30`}
+      className={`${dim} shrink-0 rounded-full object-cover ring-1 ring-white/30 light:ring-black/10`}
       loading="lazy"
     />
   ) : (
     <span
-      className={`${dim} flex shrink-0 items-center justify-center rounded-full bg-[#da1f27] text-[10px] font-bold text-white ring-1 ring-white/30`}
+      className={`${dim} flex shrink-0 items-center justify-center rounded-full bg-[#da1f27] text-[10px] font-bold text-white ring-1 ring-white/30 light:ring-black/10`}
     >
       {initials(author.display_name)}
     </span>

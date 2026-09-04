@@ -219,7 +219,7 @@ function ExercisesContent() {
       {regionFilter ? (
         <div className="mb-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#da1f27]/25 bg-[#da1f27]/8 px-4 py-3">
-            <p className="text-sm text-zinc-300">
+            <p className="text-sm text-zinc-300 light:text-zinc-600">
               Từ bản đồ cơ:{" "}
               <span className="font-medium text-[#ff8a90]">
                 {bodyRegionMeta[regionFilter].label}
@@ -247,7 +247,7 @@ function ExercisesContent() {
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                     !muscleId
                       ? "bg-[#da1f27] text-white"
-                      : "border border-white/10 text-zinc-400 hover:border-[#da1f27]/30"
+                      : "border border-white/10 light:border-black/10 text-zinc-400 light:text-zinc-600 hover:border-[#da1f27]/30"
                   }`}
                 >
                   Tất cả {bodyRegionMeta[regionFilter].label}
@@ -260,7 +260,7 @@ function ExercisesContent() {
                     className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                       muscleId === m.id
                         ? "bg-[#da1f27] text-white"
-                        : "border border-white/10 text-zinc-400 hover:border-[#da1f27]/30 hover:text-zinc-200"
+                        : "border border-white/10 light:border-black/10 text-zinc-400 light:text-zinc-600 hover:border-[#da1f27]/30 hover:text-zinc-200"
                     }`}
                   >
                     {m.name}
@@ -278,7 +278,7 @@ function ExercisesContent() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Tìm bài tập…"
-          className="flex-1 rounded-lg border border-white/12 bg-[#111] px-4 py-2.5 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-[#da1f27]/40"
+          className="flex-1 rounded-lg border border-white/12 light:border-black/10 bg-[#111] light:bg-white px-4 py-2.5 text-sm text-white light:text-zinc-900 outline-none placeholder:text-zinc-600 light:placeholder:text-zinc-400 focus:border-[#da1f27]/40"
         />
         {!regionFilter ? (
           <select
@@ -286,7 +286,7 @@ function ExercisesContent() {
             onChange={(e) =>
               updateMuscleFilter(e.target.value ? Number(e.target.value) : undefined)
             }
-            className="rounded-lg border border-white/12 bg-[#111] px-3 py-2.5 text-sm text-white outline-none focus:border-[#da1f27]/40"
+            className="rounded-lg border border-white/12 light:border-black/10 bg-[#111] light:bg-white px-3 py-2.5 text-sm text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/40"
           >
             <option value="">Tất cả nhóm cơ</option>
             {filteredMuscleOptions.map((m) => (
@@ -307,7 +307,7 @@ function ExercisesContent() {
             className={`rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wide transition ${
               difficulty === d
                 ? "bg-[#da1f27] text-white"
-                : "border border-white/10 text-zinc-400 hover:border-[#da1f27]/30"
+                : "border border-white/10 light:border-black/10 text-zinc-400 light:text-zinc-600 hover:border-[#da1f27]/30"
             }`}
           >
             {difficultyLabels[d] ?? d}
@@ -324,7 +324,7 @@ function ExercisesContent() {
       {loading ? (
         <div className="mt-10 space-y-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-72 animate-pulse rounded-xl bg-white/5" />
+            <div key={i} className="h-72 animate-pulse rounded-xl bg-white/5 light:bg-black/5" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -344,7 +344,7 @@ function ExercisesContent() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300 disabled:opacity-40"
+                className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 disabled:opacity-40"
               >
                 Trước
               </button>
@@ -355,7 +355,7 @@ function ExercisesContent() {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded-md border border-white/12 px-4 py-2 text-sm text-zinc-300 disabled:opacity-40"
+                className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 disabled:opacity-40"
               >
                 Sau
               </button>
@@ -372,7 +372,7 @@ export default function ExercisesPage() {
     <Suspense
       fallback={
         <MemberPageShell requireAuth={false} title="THƯ VIỆN BÀI TẬP">
-          <div className="h-64 animate-pulse rounded-xl bg-white/5" />
+          <div className="h-64 animate-pulse rounded-xl bg-white/5 light:bg-black/5" />
         </MemberPageShell>
       }
     >

@@ -73,9 +73,9 @@ export default function MemberProgressPanel({ compact = false }: Props) {
 
   if (!stats) {
     return (
-      <div className="animate-pulse rounded-2xl border border-white/8 bg-[#111] p-6">
-        <div className="h-4 w-32 rounded bg-white/10" />
-        <div className="mt-4 h-10 w-20 rounded bg-white/10" />
+      <div className="animate-pulse rounded-2xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white p-6">
+        <div className="h-4 w-32 rounded bg-white/10 light:bg-black/10" />
+        <div className="mt-4 h-10 w-20 rounded bg-white/10 light:bg-black/10" />
       </div>
     );
   }
@@ -86,24 +86,24 @@ export default function MemberProgressPanel({ compact = false }: Props) {
   if (compact) {
     return (
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-white/8 bg-[#111]/80 px-5 py-4 backdrop-blur-sm">
+        <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#111]/80 light:bg-white px-5 py-4 backdrop-blur-sm">
           <p className="text-xs uppercase tracking-wide text-zinc-500">Streak nhật ký</p>
-          <p className="mt-1 font-display text-3xl text-white">{streak.current}</p>
-          <p className="text-xs text-zinc-600">
+          <p className="mt-1 font-display text-3xl text-white light:text-zinc-900">{streak.current}</p>
+          <p className="text-xs text-zinc-600 light:text-zinc-500">
             {streak.logged_today ? "Đã ghi hôm nay" : "Ghi hôm nay để giữ streak"} · kỷ lục {streak.longest}
           </p>
         </div>
-        <div className="rounded-xl border border-white/8 bg-[#111]/80 px-5 py-4 backdrop-blur-sm">
+        <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#111]/80 light:bg-white px-5 py-4 backdrop-blur-sm">
           <p className="text-xs uppercase tracking-wide text-zinc-500">Kcal hôm nay</p>
-          <p className="mt-1 font-display text-3xl text-white">{Math.round(today.calories)}</p>
-          <p className="text-xs text-zinc-600">
+          <p className="mt-1 font-display text-3xl text-white light:text-zinc-900">{Math.round(today.calories)}</p>
+          <p className="text-xs text-zinc-600 light:text-zinc-500">
             {caloriePct}% mục tiêu {Math.round(today.goal_calories)} kcal
           </p>
         </div>
-        <div className="rounded-xl border border-white/8 bg-[#111]/80 px-5 py-4 backdrop-blur-sm">
+        <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#111]/80 light:bg-white px-5 py-4 backdrop-blur-sm">
           <p className="text-xs uppercase tracking-wide text-zinc-500">Tuần này</p>
-          <p className="mt-1 font-display text-3xl text-white">{streak.days_this_week}/7</p>
-          <p className="text-xs text-zinc-600">ngày đã ghi nhật ký ăn</p>
+          <p className="mt-1 font-display text-3xl text-white light:text-zinc-900">{streak.days_this_week}/7</p>
+          <p className="text-xs text-zinc-600 light:text-zinc-500">ngày đã ghi nhật ký ăn</p>
         </div>
       </div>
     );
@@ -135,11 +135,11 @@ export default function MemberProgressPanel({ compact = false }: Props) {
         />
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#141414] to-[#111] p-6">
+      <div className="rounded-2xl border border-white/10 light:border-black/10 bg-gradient-to-br from-[#141414] to-[#111] p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Hôm nay</p>
-            <h3 className="mt-1 font-display text-2xl text-white">Tiến độ dinh dưỡng</h3>
+            <h3 className="mt-1 font-display text-2xl text-white light:text-zinc-900">Tiến độ dinh dưỡng</h3>
             <p className="mt-1 text-sm text-zinc-500">
               {Math.round(today.calories)} / {Math.round(today.goal_calories)} kcal ·{" "}
               {Math.round(today.protein_g)} / {Math.round(today.goal_protein_g)}g đạm
@@ -155,7 +155,7 @@ export default function MemberProgressPanel({ compact = false }: Props) {
             {!goalsSaved ? (
               <Link
                 href="/tools"
-                className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 hover:border-[#da1f27]/35"
+                className="rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/35"
               >
                 Đặt mục tiêu từ TDEE
               </Link>
@@ -168,7 +168,7 @@ export default function MemberProgressPanel({ compact = false }: Props) {
             <span>Calo</span>
             <span>{caloriePct}%</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-white/8">
+          <div className="h-2 overflow-hidden rounded-full bg-white/8 light:bg-black/5">
             <div
               className="h-full rounded-full bg-gradient-to-r from-[#da1f27] to-[#ff6b72] transition-all"
               style={{ width: `${caloriePct}%` }}
@@ -194,12 +194,12 @@ function StatCard({
   return (
     <div
       className={`rounded-xl border px-5 py-4 ${
-        accent ? "border-[#da1f27]/25 bg-[#da1f27]/8" : "border-white/8 bg-[#111]/80"
+        accent ? "border-[#da1f27]/25 bg-[#da1f27]/8" : "border-white/8 light:border-black/10 bg-[#111]/80 light:bg-white"
       }`}
     >
       <p className="text-xs uppercase tracking-wide text-zinc-500">{label}</p>
-      <p className={`mt-1 font-display text-2xl ${accent ? "text-[#ff8a90]" : "text-white"}`}>{value}</p>
-      <p className="mt-1 text-xs text-zinc-600">{hint}</p>
+      <p className={`mt-1 font-display text-2xl ${accent ? "text-[#ff8a90]" : "text-white light:text-zinc-900"}`}>{value}</p>
+      <p className="mt-1 text-xs text-zinc-600 light:text-zinc-500">{hint}</p>
     </div>
   );
 }

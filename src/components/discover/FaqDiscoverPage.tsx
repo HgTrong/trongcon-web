@@ -67,7 +67,7 @@ export default function FaqDiscoverPage() {
       subtitle="Câu hỏi thường gặp về hội viên, phòng tập và công cụ số TrongCon. Quản trị có thể cập nhật FAQ trong admin."
     >
       {!loaded ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-white/5" />
+        <div className="h-64 animate-pulse rounded-2xl bg-white/5 light:bg-black/5" />
       ) : (
         <DiscoverAccordion items={items} defaultOpen={items[0]?.id} />
       )}
@@ -81,7 +81,7 @@ export default function FaqDiscoverPage() {
         </Link>
         <Link
           href="/chuan-bi"
-          className="rounded-md border border-white/15 px-5 py-2.5 text-sm font-semibold text-zinc-200"
+          className="rounded-md border border-white/15 px-5 py-2.5 text-sm font-semibold text-zinc-200 light:text-zinc-600"
         >
           Checklist lần đầu →
         </Link>

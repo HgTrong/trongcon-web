@@ -19,7 +19,7 @@ export default function RequirePremium({
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-16">
-        <div className="h-32 animate-pulse rounded-xl bg-white/5" />
+        <div className="h-32 animate-pulse rounded-xl bg-white/5 light:bg-black/5" />
       </div>
     );
   }

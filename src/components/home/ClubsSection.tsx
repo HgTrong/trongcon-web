@@ -48,7 +48,7 @@ function ClubsSectionInner() {
   }, [cityFilter]);
 
   return (
-    <section id="clubs" className="relative overflow-hidden border-t border-white/8 bg-[#0d0d0d]">
+    <section id="clubs" className="relative overflow-hidden border-t border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-white">
       <div className="pointer-events-none absolute -left-24 top-10 h-64 w-64 rounded-full bg-[#da1f27]/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-16 bottom-0 h-48 w-48 rounded-full bg-[#da1f27]/8 blur-3xl" />
 
@@ -56,17 +56,17 @@ function ClubsSectionInner() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Địa điểm</p>
-            <h2 className="mt-2 font-display text-3xl tracking-wide text-white sm:text-4xl">
+            <h2 className="mt-2 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">
               PHÒNG TẬP GẦN BẠN
             </h2>
-            <p className="mt-3 max-w-xl text-sm text-zinc-400">{subtitle}</p>
+            <p className="mt-3 max-w-xl text-sm text-zinc-400 light:text-zinc-600">{subtitle}</p>
           </div>
           {clubs.length > 1 ? (
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setActive((i) => (i - 1 + clubs.length) % clubs.length)}
-                className="flex h-10 w-10 items-center justify-center rounded-md border border-white/12 text-white transition hover:border-[#da1f27]/50"
+                className="flex h-10 w-10 items-center justify-center rounded-md border border-white/12 light:border-black/10 text-white light:text-zinc-900 transition hover:border-[#da1f27]/50"
                 aria-label="Chi nhánh trước"
               >
                 ←
@@ -74,7 +74,7 @@ function ClubsSectionInner() {
               <button
                 type="button"
                 onClick={() => setActive((i) => (i + 1) % clubs.length)}
-                className="flex h-10 w-10 items-center justify-center rounded-md border border-white/12 text-white transition hover:border-[#da1f27]/50"
+                className="flex h-10 w-10 items-center justify-center rounded-md border border-white/12 light:border-black/10 text-white light:text-zinc-900 transition hover:border-[#da1f27]/50"
                 aria-label="Chi nhánh sau"
               >
                 →
@@ -86,7 +86,7 @@ function ClubsSectionInner() {
         {!loaded ? (
           <div className="mt-10 flex gap-4 overflow-hidden">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-72 min-w-[280px] flex-1 animate-pulse rounded-2xl bg-white/5" />
+              <div key={i} className="h-72 min-w-[280px] flex-1 animate-pulse rounded-2xl bg-white/5 light:bg-black/5" />
             ))}
           </div>
         ) : clubs.length === 0 ? (
@@ -110,7 +110,7 @@ function ClubsSectionInner() {
                     className={`group relative h-[22rem] w-[min(86vw,22rem)] shrink-0 snap-center overflow-hidden rounded-2xl border transition duration-500 ${
                       isActive
                         ? "border-[#da1f27]/45 shadow-[0_20px_50px_rgba(218,31,39,0.18)]"
-                        : "border-white/8 opacity-80"
+                        : "border-white/8 light:border-black/10 opacity-80"
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}

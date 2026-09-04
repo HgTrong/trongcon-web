@@ -116,9 +116,9 @@ export default function ThisWeekPage() {
 
       {!en ? (
         <div className="mt-6 space-y-8">
-          <div className="rounded-xl border border-white/8 bg-[#111] px-5 py-8 text-center">
-            <p className="text-sm text-zinc-400">Chưa có chương trình đang theo.</p>
-            <p className="mt-1 text-sm text-zinc-600">
+          <div className="rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-5 py-8 text-center">
+            <p className="text-sm text-zinc-400 light:text-zinc-600">Chưa có chương trình đang theo.</p>
+            <p className="mt-1 text-sm text-zinc-600 light:text-zinc-500">
               Áp dụng một workout/chương trình công khai dưới đây, hoặc tự tạo chương trình của riêng bạn.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -130,7 +130,7 @@ export default function ThisWeekPage() {
               </Link>
               <Link
                 href="/train/routines"
-                className="inline-flex rounded-md border border-white/14 px-4 py-2 text-sm text-zinc-300"
+                className="inline-flex rounded-md border border-white/14 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600"
               >
                 Chương trình của tôi
               </Link>
@@ -143,15 +143,15 @@ export default function ThisWeekPage() {
             </h2>
             <ul className="mt-3 space-y-2">
               {publicRoutines.length === 0 ? (
-                <li className="text-sm text-zinc-600">Chưa có chương trình công khai nào.</li>
+                <li className="text-sm text-zinc-600 light:text-zinc-500">Chưa có chương trình công khai nào.</li>
               ) : (
                 publicRoutines.map((r) => (
                   <li
                     key={r.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#111] px-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white px-4 py-3"
                   >
                     <div>
-                      <p className="text-sm font-medium text-white">{r.title}</p>
+                      <p className="text-sm font-medium text-white light:text-zinc-900">{r.title}</p>
                       <p className="text-xs text-zinc-500">
                         {r.workout_count} ngày · {r.difficulty}
                       </p>
@@ -170,15 +170,15 @@ export default function ThisWeekPage() {
             <p className="mt-1 text-xs text-zinc-600">Lên lịch buổi tập đó mỗi tuần một lần, kéo dài trong N tuần.</p>
             <ul className="mt-3 space-y-2">
               {publicWorkouts.length === 0 ? (
-                <li className="text-sm text-zinc-600">Chưa có workout công khai nào.</li>
+                <li className="text-sm text-zinc-600 light:text-zinc-500">Chưa có workout công khai nào.</li>
               ) : (
                 publicWorkouts.map((w) => (
                   <li
                     key={w.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#111] px-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white px-4 py-3"
                   >
                     <div>
-                      <Link href={`/workouts/${w.id}`} className="text-sm font-medium text-white hover:text-[#ff8a90]">
+                      <Link href={`/workouts/${w.id}`} className="text-sm font-medium text-white light:text-zinc-900 hover:text-[#ff8a90]">
                         {w.title}
                       </Link>
                       <p className="text-xs text-zinc-500">
@@ -197,14 +197,14 @@ export default function ThisWeekPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs uppercase tracking-wide text-[#da1f27]">{en.title}</p>
-              <p className="font-display text-2xl text-white">
+              <p className="font-display text-2xl text-white light:text-zinc-900">
                 Tuần {week} / {en.weeks}
               </p>
               <p className="text-xs text-zinc-500">
                 Bắt đầu {en.start_date.slice(0, 10)} · trạng thái {enrollmentStatusLabel(en.status)}
               </p>
             </div>
-            <Link href={`/train/enrollments/${en.id}`} className="text-sm text-[#ff8a90] hover:text-white">
+            <Link href={`/train/enrollments/${en.id}`} className="text-sm text-[#ff8a90] hover:text-white light:hover:text-zinc-900">
               Xem toàn bộ lịch & so sánh →
             </Link>
           </div>
@@ -216,10 +216,10 @@ export default function ThisWeekPage() {
               return (
                 <li
                   key={slot.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#111] px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white px-4 py-3"
                 >
                   <div>
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-sm font-medium text-white light:text-zinc-900">
                       Ngày {slot.day_index + 1}: {slot.workout_title}
                     </p>
                     <p className="text-xs text-zinc-500">
@@ -326,22 +326,22 @@ export function EnrollmentDetailPage({ enrollmentId }: { enrollmentId: number })
       <div className="mt-8 space-y-8">
         {Array.from(byWeek.entries()).map(([week, weekSlots]) => (
           <section key={week}>
-            <h2 className="font-display text-xl text-white">Tuần {week}</h2>
+            <h2 className="font-display text-xl text-white light:text-zinc-900">Tuần {week}</h2>
             <ul className="mt-3 space-y-2">
               {weekSlots.map((slot) => (
                 <li
                   key={slot.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/8 bg-[#111] px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-4 py-3"
                 >
-                  <span className="text-sm text-zinc-300">
+                  <span className="text-sm text-zinc-300 light:text-zinc-600">
                     Ngày {slot.day_index + 1}: {slot.workout_title}
-                    <span className="ml-2 text-xs text-zinc-600">{slotStatusLabel(slot.session_status)}</span>
+                    <span className="ml-2 text-xs text-zinc-600 light:text-zinc-500">{slotStatusLabel(slot.session_status)}</span>
                   </span>
                   <button
                     type="button"
                     disabled={busy === slot.id || en.status !== "active"}
                     onClick={() => void logSlot(slot)}
-                    className="rounded-md border border-white/14 px-3 py-1 text-xs text-zinc-300 hover:border-[#da1f27]/35 disabled:opacity-40"
+                    className="rounded-md border border-white/14 light:border-black/10 px-3 py-1 text-xs text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/35 disabled:opacity-40"
                   >
                     {slot.session_id ? "Mở" : "Ghi nhận"}
                   </button>
@@ -354,18 +354,18 @@ export function EnrollmentDetailPage({ enrollmentId }: { enrollmentId: number })
 
       {compare && compare.weeks.some((w) => w.exercises.length > 0) ? (
         <section className="mt-12">
-          <h2 className="font-display text-2xl text-white">Khối lượng tập theo từng tuần</h2>
+          <h2 className="font-display text-2xl text-white light:text-zinc-900">Khối lượng tập theo từng tuần</h2>
           <p className="mt-1 text-sm text-zinc-500">Khối lượng = Σ (kg × số lần lặp) trên các set đã hoàn thành.</p>
           <div className="mt-4 space-y-4">
             {compare.weeks.map((w) => (
-              <div key={w.week_index} className="rounded-xl border border-white/8 bg-[#111] p-4">
+              <div key={w.week_index} className="rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white p-4">
                 <div className="flex justify-between text-sm">
-                  <span className="text-white">Tuần {w.week_index}</span>
+                  <span className="text-white light:text-zinc-900">Tuần {w.week_index}</span>
                   <span className="text-zinc-500">{Math.round(w.total_volume)} kg khối lượng</span>
                 </div>
                 <ul className="mt-2 space-y-1">
                   {w.exercises.map((ex) => (
-                    <li key={ex.exercise_id} className="flex flex-wrap justify-between gap-2 text-xs text-zinc-400">
+                    <li key={ex.exercise_id} className="flex flex-wrap justify-between gap-2 text-xs text-zinc-400 light:text-zinc-600">
                       <span>{ex.exercise_name}</span>
                       <span>
                         {Math.round(ex.volume)}

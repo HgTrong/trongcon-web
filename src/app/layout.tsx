@@ -37,7 +37,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className={`${beVietnam.variable} ${display.variable} h-full antialiased`}>
-      <body suppressHydrationWarning className="flex min-h-full flex-col bg-[#0a0a0a] text-zinc-100">
+      <head>
+        <script
+          // Set data-theme before hydration so the page never flashes the wrong theme on load.
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('trongcon-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}",
+          }}
+        />
+      </head>
+      <body suppressHydrationWarning className="flex min-h-full flex-col bg-background text-foreground">
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>

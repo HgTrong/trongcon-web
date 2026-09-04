@@ -31,7 +31,7 @@ export default function ExerciseMedia({
   if (isYouTubeUrl(src)) {
     return (
       <div
-        className={`flex items-center justify-center bg-[#111] text-xs text-zinc-600 ${className}`}
+        className={`flex items-center justify-center bg-[#111] light:bg-white text-xs text-zinc-600 light:text-zinc-500 ${className}`}
       >
         Video YouTube ở trang chi tiết
       </div>
@@ -42,7 +42,7 @@ export default function ExerciseMedia({
     const posterUrl = poster && isImageUrl(poster) ? poster : undefined;
 
     return (
-      <div className={`relative overflow-hidden bg-[#0a0a0a] ${className}`}>
+      <div className={`relative overflow-hidden bg-[#0a0a0a] light:bg-[#f6f5f3] ${className}`}>
         {posterUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

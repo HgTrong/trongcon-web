@@ -58,7 +58,7 @@ export default function LikeContentButton({
       className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-60 ${
         liked
           ? "border-[#da1f27]/40 bg-[#da1f27]/15 text-[#ff8a90]"
-          : "border-white/14 text-zinc-300 hover:border-[#da1f27]/40 hover:text-white"
+          : "border-white/14 light:border-black/10 text-zinc-300 light:text-zinc-600 hover:border-[#da1f27]/40 hover:text-white"
       } ${className}`}
       aria-pressed={liked}
     >

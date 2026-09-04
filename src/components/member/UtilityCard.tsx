@@ -55,18 +55,18 @@ export default function UtilityCard({
       <div className="flex items-start justify-between gap-3">
         <div
           className={`flex h-11 w-11 items-center justify-center rounded-lg ${
-            locked ? "bg-white/5 text-zinc-600" : "bg-[#da1f27]/15 text-[#ff8a90]"
+            locked ? "bg-white/5 light:bg-black/5 text-zinc-600 light:text-zinc-500" : "bg-[#da1f27]/15 text-[#ff8a90]"
           }`}
         >
           {icons[icon] ?? icons.dumbbell}
         </div>
         {stat ? (
-          <span className="rounded-full bg-white/6 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-500">
+          <span className="rounded-full bg-white/6 light:bg-black/5 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-500">
             {stat}
           </span>
         ) : null}
       </div>
-      <h3 className={`mt-4 font-semibold ${locked ? "text-zinc-500" : "text-white"}`}>{label}</h3>
+      <h3 className={`mt-4 font-semibold ${locked ? "text-zinc-500" : "text-white light:text-zinc-900"}`}>{label}</h3>
       <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">{description}</p>
       {locked ? (
         <p className="mt-3 text-xs font-medium uppercase tracking-wide text-[#ff8a90]">
@@ -80,7 +80,7 @@ export default function UtilityCard({
 
   if (locked) {
     return (
-      <div className="relative overflow-hidden rounded-xl border border-white/6 bg-[#141414]/80 p-5 opacity-80">
+      <div className="relative overflow-hidden rounded-xl border border-white/6 light:border-black/10 bg-[#141414]/80 light:bg-white p-5 opacity-80">
         <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(-45deg,transparent,transparent_8px,rgba(255,255,255,0.02)_8px,rgba(255,255,255,0.02)_16px)]" />
         <div className="relative">{inner}</div>
       </div>
@@ -90,7 +90,7 @@ export default function UtilityCard({
   return (
     <Link
       href={href}
-      className="group rounded-xl border border-white/8 bg-[#141414] p-5 transition hover:-translate-y-0.5 hover:border-[#da1f27]/40 hover:shadow-[0_12px_40px_rgba(218,31,39,0.12)]"
+      className="group rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#da1f27]/40 hover:shadow-[0_12px_40px_rgba(218,31,39,0.12)]"
     >
       {inner}
     </Link>
@@ -109,7 +109,7 @@ export function DifficultyBadge({ value }: { value: string }) {
     advanced: "Nâng cao",
   };
   return (
-    <span className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${colors[value] ?? "bg-white/8 text-zinc-400"}`}>
+    <span className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${colors[value] ?? "bg-white/8 light:bg-black/5 text-zinc-400 light:text-zinc-600"}`}>
       {labels[value] ?? value}
     </span>
   );
@@ -127,7 +127,7 @@ export function GoalBadge({ value }: { value: string }) {
     lose_weight: "Giảm cân",
   };
   return (
-    <span className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${colors[value] ?? "bg-white/8 text-zinc-400"}`}>
+    <span className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${colors[value] ?? "bg-white/8 light:bg-black/5 text-zinc-400 light:text-zinc-600"}`}>
       {labels[value] ?? value.replace(/_/g, " ")}
     </span>
   );

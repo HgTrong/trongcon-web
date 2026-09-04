@@ -360,6 +360,8 @@ export type PTChatMessage = {
   message_type?: string;
   session_offer_id?: number;
   session_offer?: PTSessionOffer;
+  shared_content_type?: "workout" | "routine" | "meal_plan";
+  shared_content_id?: number;
   created_at: string;
 };
 
@@ -390,6 +392,16 @@ export async function fetchPTSessionOffers(packageId: number) {
 
 export async function createPTSessionOffer(packageId: number, body: { starts_at: string; note?: string }) {
   return apiFetch<PTSessionOffer>(`/user/user-pt-packages/${packageId}/session-offers`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function logSessionDirect(
+  packageId: number,
+  body: { taught_at?: string; proof_image_url: string; note?: string },
+) {
+  return apiFetch<PTSessionOffer>(`/user/user-pt-packages/${packageId}/session-offers/log-direct`, {
     method: "POST",
     body: JSON.stringify(body),
   });
@@ -457,6 +469,35 @@ export async function markPTSessionNoShow(packageId: number, offerId: number) {
 
 export async function fetchMyPTEarnings() {
   return apiFetch<EarningsSummary>("/user/pt-earnings/me");
+}
+
+export type TodayPackageItem = {
+  id: number;
+  student_name: string;
+  student_email: string;
+  package_title: string;
+  price: number;
+  currency: string;
+  created_at: string;
+};
+
+export type MyTodayActivity = {
+  date: string;
+  today_revenue: number;
+  today_pt_earnings: number;
+  today_new_students: number;
+  today_packages: TodayPackageItem[];
+  currency: string;
+  unseen_count: number;
+  unseen_packages: TodayPackageItem[];
+};
+
+export async function fetchMyTodayActivity() {
+  return apiFetch<MyTodayActivity>("/user/pt-earnings/today");
+}
+
+export async function markStudentsSeen() {
+  return apiFetch<{ status: string }>("/user/pt-earnings/mark-seen", { method: "POST" });
 }
 
 export type PTBookingSettings = {
@@ -542,6 +583,43 @@ export async function bookPTSlot(body: {
     method: "POST",
     body: JSON.stringify(body),
   });
+}
+
+export type PTRecurringBooking = {
+  id: number;
+  user_pt_package_id: number;
+  trainer_profile_id: number;
+  student_user_id: number;
+  student_name?: string;
+  student_email?: string;
+  package_title?: string;
+  weekday: number;
+  start_minute: number;
+  end_minute: number;
+  status: "active" | "paused" | "canceled";
+  occurrences_queued?: number;
+  created_at: string;
+  last_generated_for?: string;
+};
+
+export async function createRecurringBooking(body: {
+  user_pt_package_id: number;
+  weekday: number;
+  start_minute: number;
+}) {
+  return apiFetch<PTRecurringBooking>("/user/pt-booking/recurring", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function fetchMyRecurringBookings(role?: "student" | "trainer") {
+  const qs = role ? `?role=${role}` : "";
+  return apiFetch<{ total: number; data: PTRecurringBooking[] }>(`/user/pt-booking/recurring${qs}`);
+}
+
+export async function cancelRecurringBooking(id: number) {
+  return apiFetch<{ status: string }>(`/user/pt-booking/recurring/${id}/cancel`, { method: "POST" });
 }
 
 export async function touchPTFunnel(body: {

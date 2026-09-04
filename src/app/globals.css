@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `light:` variant applies whenever the closest ancestor (or self) carries data-theme="light". */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
 :root {
   --background: #0a0a0a;
   --foreground: #ededed;
@@ -7,6 +10,15 @@
   --surface: #141414;
   --surface-2: #1a1a1a;
   --border: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] {
+  --background: #f6f5f3;
+  --foreground: #17151a;
+  --brand-red: #c81c24;
+  --surface: #ffffff;
+  --surface-2: #f0ece9;
+  --border: rgba(0, 0, 0, 0.08);
 }
 
 @theme inline {
@@ -34,6 +46,11 @@ body {
 ::selection {
   background: rgba(218, 31, 39, 0.35);
   color: #fff;
+}
+
+[data-theme="light"] ::selection {
+  background: rgba(200, 28, 36, 0.22);
+  color: #17151a;
 }
 
 /* —— AI Coach motion —— */
@@ -186,6 +203,12 @@ body {
 .coach-fab-btn:hover {
   transform: translateY(-2px);
 }
+[data-theme="light"] .coach-fab-btn {
+  border-color: rgba(200, 28, 36, 0.35);
+  background: linear-gradient(145deg, #ffffff, #f3e6e7);
+  color: #17151a;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 0 20px rgba(200, 28, 36, 0.18);
+}
 
 .coach-fab-btn-orb {
   position: absolute;
@@ -207,6 +230,11 @@ body {
   background: #111;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
   animation: coachFloatIn 0.28s ease both;
+}
+[data-theme="light"] .coach-fab-panel {
+  border-color: rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.18);
 }
 
 .coach-fab-mini-orb {

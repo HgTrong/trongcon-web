@@ -118,7 +118,7 @@ function DesktopGroup({
         className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition ${
           active || open
             ? "bg-[#da1f27]/15 text-[#ff8a90]"
-            : "text-zinc-300 hover:bg-white/5 hover:text-white"
+            : "text-zinc-300 light:text-zinc-600 hover:bg-white/5 light:hover:bg-black/5 hover:text-white light:hover:text-zinc-900"
         }`}
         aria-expanded={open}
       >
@@ -135,7 +135,7 @@ function DesktopGroup({
         </svg>
       </button>
       {open ? (
-        <div className="absolute left-0 top-full z-50 mt-1.5 min-w-[17rem] overflow-hidden rounded-xl border border-white/10 bg-[#121212] py-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.55)]">
+        <div className="absolute left-0 top-full z-50 mt-1.5 min-w-[17rem] overflow-hidden rounded-xl border border-white/10 light:border-black/10 bg-[#121212] light:bg-white py-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.55)]">
           {items.map((item) => {
             const on = linkActive(pathname, item.href);
             return (
@@ -143,9 +143,9 @@ function DesktopGroup({
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`block px-4 py-2.5 transition hover:bg-white/5 ${on ? "bg-[#da1f27]/10" : ""}`}
+                className={`block px-4 py-2.5 transition hover:bg-white/5 light:hover:bg-black/5 ${on ? "bg-[#da1f27]/10" : ""}`}
               >
-                <span className={`text-sm font-medium ${on ? "text-[#ff8a90]" : "text-white"}`}>
+                <span className={`text-sm font-medium ${on ? "text-[#ff8a90]" : "text-white light:text-zinc-900"}`}>
                   {item.label}
                 </span>
                 {item.description ? (
@@ -170,7 +170,7 @@ export default function ToolsChrome() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/8 bg-[#0a0a0a]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-white/8 light:border-black/10 bg-[#0a0a0a]/95 light:bg-[#f6f5f3]/95 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
         <Link href="/cong-cu" className="flex shrink-0 items-center gap-2.5">
           <Image
@@ -182,7 +182,7 @@ export default function ToolsChrome() {
             priority
           />
           <div className="hidden min-[420px]:block">
-            <p className="font-display text-base leading-none tracking-widest text-white">TRONGCON</p>
+            <p className="font-display text-base leading-none tracking-widest text-white light:text-zinc-900">TRONGCON</p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-[#da1f27]">Công cụ số</p>
           </div>
         </Link>
@@ -199,7 +199,7 @@ export default function ToolsChrome() {
                   className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition ${
                     active
                       ? "bg-[#da1f27]/15 text-[#ff8a90]"
-                      : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                      : "text-zinc-300 light:text-zinc-600 hover:bg-white/5 light:hover:bg-black/5 hover:text-white light:hover:text-zinc-900"
                   }`}
                 >
                   {entry.label}
@@ -223,7 +223,7 @@ export default function ToolsChrome() {
             <>
               <Link
                 href={homePathForUser(user)}
-                className="hidden rounded-md border border-white/12 px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-white/25 hover:text-white sm:inline-flex"
+                className="hidden rounded-md border border-white/12 light:border-black/10 px-3 py-1.5 text-xs font-medium text-zinc-400 light:text-zinc-600 transition hover:border-white/25 hover:text-white sm:inline-flex"
               >
                 ← Hub
               </Link>
@@ -238,13 +238,13 @@ export default function ToolsChrome() {
             <>
               <Link
                 href="/"
-                className="hidden rounded-md border border-white/12 px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-white/25 hover:text-white sm:inline-flex"
+                className="hidden rounded-md border border-white/12 light:border-black/10 px-3 py-1.5 text-xs font-medium text-zinc-400 light:text-zinc-600 transition hover:border-white/25 hover:text-white sm:inline-flex"
               >
                 ← Trang gym
               </Link>
               <Link
                 href="/login?next=/cong-cu"
-                className="rounded-md border border-white/12 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-white"
+                className="rounded-md border border-white/12 light:border-black/10 px-3 py-1.5 text-xs font-medium text-zinc-300 light:text-zinc-600 hover:text-white"
               >
                 Đăng nhập
               </Link>
@@ -253,7 +253,7 @@ export default function ToolsChrome() {
 
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/12 text-zinc-300 transition hover:border-white/25 hover:text-white lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/12 light:border-black/10 text-zinc-300 light:text-zinc-600 transition hover:border-white/25 hover:text-white lg:hidden"
             aria-expanded={menuOpen}
             aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
             onClick={() => setMenuOpen((v) => !v)}
@@ -273,12 +273,12 @@ export default function ToolsChrome() {
 
       {/* Mobile / tablet panel */}
       {menuOpen ? (
-        <div className="border-t border-white/8 bg-[#0d0d0d] lg:hidden">
+        <div className="border-t border-white/8 light:border-black/10 bg-[#0d0d0d] light:bg-white lg:hidden">
           <div className="mx-auto max-w-6xl space-y-5 px-4 py-4 sm:px-6">
             <Link
               href="/cong-cu"
               className={`block rounded-lg px-3 py-2.5 text-sm font-medium ${
-                pathname === "/cong-cu" ? "bg-[#da1f27]/15 text-[#ff8a90]" : "text-zinc-200"
+                pathname === "/cong-cu" ? "bg-[#da1f27]/15 text-[#ff8a90]" : "text-zinc-200 light:text-zinc-600"
               }`}
             >
               Tổng quan
@@ -297,7 +297,7 @@ export default function ToolsChrome() {
                         className={`block rounded-lg px-3 py-2.5 text-sm ${
                           linkActive(pathname, item.href)
                             ? "bg-[#da1f27]/15 text-[#ff8a90]"
-                            : "text-zinc-300"
+                            : "text-zinc-300 light:text-zinc-600"
                         }`}
                       >
                         {item.label}
@@ -320,7 +320,7 @@ export default function ToolsChrome() {
                         className={`block rounded-lg px-3 py-2.5 text-sm ${
                           linkActive(pathname, item.href)
                             ? "bg-[#da1f27]/15 text-[#ff8a90]"
-                            : "text-zinc-300"
+                            : "text-zinc-300 light:text-zinc-600"
                         }`}
                       >
                         {item.label}
@@ -333,7 +333,7 @@ export default function ToolsChrome() {
             <Link
               href="/articles"
               className={`block rounded-lg px-3 py-2.5 text-sm font-medium ${
-                linkActive(pathname, "/articles") ? "bg-[#da1f27]/15 text-[#ff8a90]" : "text-zinc-200"
+                linkActive(pathname, "/articles") ? "bg-[#da1f27]/15 text-[#ff8a90]" : "text-zinc-200 light:text-zinc-600"
               }`}
             >
               Bài viết

@@ -79,7 +79,7 @@ export default function AvatarUpload({ user, onUpdated }: Props) {
           type="button"
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
-          className="rounded-md border border-white/14 px-4 py-2 text-sm font-semibold text-zinc-200 hover:border-[#da1f27]/35 disabled:opacity-50"
+          className="rounded-md border border-white/14 light:border-black/10 px-4 py-2 text-sm font-semibold text-zinc-200 light:text-zinc-700 hover:border-[#da1f27]/35 disabled:opacity-50"
         >
           {user.profile_picture ? "Change photo" : "Add photo"}
         </button>

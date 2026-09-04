@@ -20,10 +20,10 @@ const promos = [
 
 export default function PromoNewsSection() {
   return (
-    <section className="border-t border-white/8">
+    <section className="border-t border-white/8 light:border-black/10">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Tin & ưu đãi</p>
-        <h2 className="mt-2 font-display text-3xl tracking-wide text-white sm:text-4xl">
+        <h2 className="mt-2 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">
           CẬP NHẬT TỪ TRONGCON
         </h2>
 
@@ -31,7 +31,7 @@ export default function PromoNewsSection() {
           {promos.map((item) => (
             <article
               key={item.title}
-              className="group relative min-h-[16rem] overflow-hidden rounded-2xl border border-white/10"
+              className="group relative min-h-[16rem] overflow-hidden rounded-2xl border border-white/10 light:border-black/10"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

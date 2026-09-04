@@ -172,14 +172,14 @@ function ArticlesContent() {
 
         <div>
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="font-display text-xl tracking-wide text-white">{listTitle}</h2>
+            <h2 className="font-display text-xl tracking-wide text-white light:text-zinc-900">{listTitle}</h2>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
               <input
                 type="search"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Tìm bài viết…"
-                className="w-full rounded-md border border-white/12 bg-[#111] px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-[#da1f27]/50 focus:outline-none sm:w-64"
+                className="w-full rounded-md border border-white/12 light:border-black/10 bg-[#111] light:bg-white px-3 py-2 text-sm text-zinc-200 light:text-zinc-900 placeholder:text-zinc-600 focus:border-[#da1f27]/50 focus:outline-none sm:w-64"
               />
               {!loading ? (
                 <span className="text-xs text-zinc-500 sm:whitespace-nowrap">
@@ -205,7 +205,7 @@ function ArticlesContent() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded-md border border-white/12 px-3 py-1.5 text-sm text-zinc-300 disabled:opacity-40"
+                className="rounded-md border border-white/12 light:border-black/10 px-3 py-1.5 text-sm text-zinc-300 light:text-zinc-600 disabled:opacity-40"
               >
                 Trước
               </button>
@@ -216,7 +216,7 @@ function ArticlesContent() {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded-md border border-white/12 px-3 py-1.5 text-sm text-zinc-300 disabled:opacity-40"
+                className="rounded-md border border-white/12 light:border-black/10 px-3 py-1.5 text-sm text-zinc-300 light:text-zinc-600 disabled:opacity-40"
               >
                 Sau
               </button>
