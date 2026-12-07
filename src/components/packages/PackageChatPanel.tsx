@@ -139,7 +139,7 @@ export default function PackageChatPanel({
   const [logNote, setLogNote] = useState("");
   const [logFile, setLogFile] = useState<File | null>(null);
   const [logging, setLogging] = useState(false);
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const lastIdRef = useRef(0);
 
   const myName =
@@ -149,7 +149,10 @@ export default function PackageChatPanel({
   const myPicture = user?.profile_picture?.trim() || "";
 
   const scrollBottom = useCallback(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Scroll only the message list itself — scrollIntoView() would also drag
+    // the whole page down to bring this container into the window's view.
+    const el = scrollContainerRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, []);
 
   const mergeOffers = useCallback((list: PTSessionOffer[]) => {
@@ -514,7 +517,7 @@ export default function PackageChatPanel({
           </div>
         ) : null}
 
-        <div className="flex max-h-[30rem] min-h-[16rem] flex-col gap-3 overflow-y-auto px-3 py-4 sm:px-5">
+        <div ref={scrollContainerRef} className="flex max-h-[30rem] min-h-[16rem] flex-col gap-3 overflow-y-auto px-3 py-4 sm:px-5">
           {loading ? (
             <p className="py-8 text-center text-xs text-zinc-600">Đang tải tin nhắn…</p>
           ) : resolvedMessages.length === 0 ? (
@@ -819,7 +822,6 @@ export default function PackageChatPanel({
               );
             })
           )}
-          <div ref={bottomRef} />
         </div>
 
         {error ? (

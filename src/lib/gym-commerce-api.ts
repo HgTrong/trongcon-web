@@ -347,6 +347,8 @@ export type PTSessionOffer = {
   confirmed_at?: string;
   proof_submitted_at?: string;
   booked_via_slot?: boolean;
+  student_name?: string;
+  student_email?: string;
   created_at: string;
 };
 
@@ -505,8 +507,22 @@ export type PTBookingSettings = {
   session_duration_min: number;
   accepting_new_clients: boolean;
   booking_paused: boolean;
+  max_active_clients: number;
   active_clients: number;
 };
+
+export type TrainerBookingStatus = {
+  trainer_profile_id: number;
+  accepting_new_clients: boolean;
+  booking_paused: boolean;
+  max_active_clients: number;
+  active_clients: number;
+  is_full: boolean;
+};
+
+export async function fetchTrainerBookingStatus(trainerId: number) {
+  return apiFetch<TrainerBookingStatus>(`/trainers/${trainerId}/booking-status`);
+}
 
 export type PTWorkingHours = {
   weekday: number;
@@ -651,4 +667,63 @@ export async function fetchTrainerReviews(trainerId: number) {
   return apiFetch<{ total: number; data: { id: number; rating: number; comment?: string; created_at: string }[] }>(
     `/trainers/${trainerId}/reviews?limit=20`,
   );
+}
+
+// ————— Lịch của tôi (calendar) —————
+
+export type CalendarDaySlot = {
+  hour: number;
+  minute: number;
+  status: "available" | "booked" | "blocked" | "empty";
+  offer?: PTSessionOffer;
+  label?: string;
+};
+
+export type CalendarDay = {
+  date: string;
+  slots: CalendarDaySlot[];
+};
+
+export type TrainerCalendar = {
+  trainer_profile_id: number;
+  from: string;
+  to: string;
+  days: CalendarDay[];
+};
+
+export async function fetchMyTrainerCalendar(from: string, to: string) {
+  const qs = new URLSearchParams({ from, to });
+  return apiFetch<TrainerCalendar>(`/user/pt-booking/calendar?${qs}`);
+}
+
+// ————— Phễu nội dung (content funnel) —————
+
+export type ContentFunnelItem = {
+  content_type: string;
+  content_id: number;
+  title: string;
+  views: number;
+  likes: number;
+  saves: number;
+  profile_visits: number;
+  bookings_generated: number;
+};
+
+export type ContentFunnel = {
+  trainer_profile_id: number;
+  display_name: string;
+  articles: number;
+  workouts: number;
+  routines: number;
+  meal_plans: number;
+  total_views: number;
+  total_likes: number;
+  total_saves: number;
+  profile_visits: number;
+  bookings_from_content: number;
+  items: ContentFunnelItem[];
+};
+
+export async function fetchMyContentFunnel() {
+  return apiFetch<ContentFunnel>("/user/pt-content-funnel");
 }

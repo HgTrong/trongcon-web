@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import RequireAuth from "@/components/auth/RequireAuth";
+import TrainerProfilePanel from "@/components/pt/TrainerProfilePanel";
 import UserAvatar from "@/components/profile/UserAvatar";
 import { useAuth } from "@/context/AuthProvider";
 import { useMyStatus } from "@/hooks/useMyStatus";
@@ -172,7 +173,19 @@ export default function ProfilePage() {
                   <MyPackagesSummary />
                 </div>
               </div>
-            ) : null}
+            ) : (
+              <div className="border-b border-white/6 light:border-black/10 p-6 sm:px-8">
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  Hồ sơ HLV công khai
+                </h2>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Thông tin hiển thị trên hồ sơ HLV — hội viên xem trước khi mua gói.
+                </p>
+                <div className="mt-3">
+                  <TrainerProfilePanel />
+                </div>
+              </div>
+            )}
 
             <div className="grid gap-0 sm:grid-cols-2">
               <div className="border-b border-white/6 light:border-black/10 p-6 sm:border-b-0 sm:border-r">

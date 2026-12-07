@@ -36,6 +36,7 @@ export type Trainer = {
   years_experience: number;
   is_public: boolean;
   views?: number;
+  result_images?: string[];
 };
 
 export async function fetchBranches(params?: { page?: number; limit?: number; city?: string }) {
@@ -75,4 +76,30 @@ export async function fetchTrainerRoutines(id: number) {
 
 export async function fetchTrainerMealPlans(id: number) {
   return apiFetch<{ total: number; data: MealPlan[] }>(`/trainers/${id}/meal-plans`);
+}
+
+export type UpdateMyTrainerProfilePayload = {
+  branch_id?: number | null;
+  clear_branch?: boolean;
+  display_name?: string;
+  title?: string;
+  bio?: string;
+  specialties?: string;
+  certifications?: string;
+  years_experience?: number;
+  is_public?: boolean;
+  result_images?: string[];
+};
+
+export async function fetchMyTrainerProfile() {
+  const res = await apiFetch<{ trainer: Trainer }>("/user/trainer-profile/me");
+  return res.trainer;
+}
+
+export async function updateMyTrainerProfile(payload: UpdateMyTrainerProfilePayload) {
+  const res = await apiFetch<{ trainer: Trainer }>("/user/trainer-profile/me", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  return res.trainer;
 }

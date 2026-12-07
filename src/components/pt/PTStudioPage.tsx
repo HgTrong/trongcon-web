@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { useAuth } from "@/context/AuthProvider";
 import { useToast } from "@/context/ToastProvider";
@@ -17,12 +17,16 @@ import { listMyMealPlans, updateMyMealPlan } from "@/lib/ai-api";
 import {
   createMyPTPackage,
   deleteMyPTPackage,
+  fetchMyContentFunnel,
   fetchMyPTEarnings,
   fetchMyPTPackagesStudio,
   fetchMyTodayActivity,
+  fetchMyTrainerCalendar,
   fetchSoldPTPackages,
   markStudentsSeen,
   updateMyPTPackage,
+  type CalendarDay,
+  type ContentFunnel,
   type EarningsSummary,
   type MyTodayActivity,
   type PTPackage,
@@ -190,6 +194,247 @@ function Section({
       </div>
       <div className="mt-4 grid gap-2">{children}</div>
     </section>
+  );
+}
+
+const WEEKDAY_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+
+function startOfWeek(d: Date) {
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  const monday = new Date(d);
+  monday.setDate(d.getDate() + diff);
+  monday.setHours(0, 0, 0, 0);
+  return monday;
+}
+
+function fmtDMY(dateStr: string) {
+  return `${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)}`;
+}
+
+function slotColorCls(status: string) {
+  switch (status) {
+    case "booked":
+      return "bg-[#da1f27]/70 text-white";
+    case "blocked":
+      return "bg-amber-600/50 text-white";
+    case "available":
+      return "bg-emerald-600/20 text-emerald-300";
+    default:
+      return "bg-white/[0.03] light:bg-black/[0.03] text-zinc-700 light:text-zinc-400";
+  }
+}
+
+function PTCalendarPanel() {
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [days, setDays] = useState<CalendarDay[]>([]);
+  const [range, setRange] = useState<{ from: string; to: string } | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const monday = startOfWeek(new Date());
+    monday.setDate(monday.getDate() + weekOffset * 7);
+    const from = new Date(monday);
+    const to = new Date(monday);
+    to.setDate(to.getDate() + 7);
+    setLoading(true);
+    fetchMyTrainerCalendar(from.toISOString(), to.toISOString())
+      .then((res) => {
+        setDays(res.days);
+        setRange({ from: res.from, to: res.to });
+      })
+      .catch(() => setDays([]))
+      .finally(() => setLoading(false));
+  }, [weekOffset]);
+
+  const hourLabels = useMemo(() => {
+    const set = new Set<string>();
+    days.forEach((d) => d.slots.forEach((s) => set.add(`${s.hour}:${String(s.minute).padStart(2, "0")}`)));
+    return Array.from(set).sort((a, b) => {
+      const [ah, am] = a.split(":").map(Number);
+      const [bh, bm] = b.split(":").map(Number);
+      return ah * 60 + am - (bh * 60 + bm);
+    });
+  }, [days]);
+
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setWeekOffset((w) => w - 1)}
+          className="rounded-md border border-white/12 light:border-black/10 px-2.5 py-1.5 text-xs text-zinc-300 light:text-zinc-600 hover:text-white light:hover:text-zinc-900"
+        >
+          ‹ Tuần trước
+        </button>
+        <span className="text-xs text-zinc-400 light:text-zinc-600">
+          {range ? `${fmtDMY(range.from)} – ${fmtDMY(range.to)}` : ""}
+        </span>
+        <button
+          type="button"
+          onClick={() => setWeekOffset((w) => w + 1)}
+          className="rounded-md border border-white/12 light:border-black/10 px-2.5 py-1.5 text-xs text-zinc-300 light:text-zinc-600 hover:text-white light:hover:text-zinc-900"
+        >
+          Tuần sau ›
+        </button>
+      </div>
+
+      {loading ? (
+        <p className="text-sm text-zinc-600 light:text-zinc-500">Đang tải lịch…</p>
+      ) : hourLabels.length === 0 ? (
+        <p className="text-sm text-zinc-600 light:text-zinc-500">Chưa mở giờ làm việc cho tuần này.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-white/8 light:border-black/10">
+          <table className="w-full min-w-[640px] border-collapse text-[11px]">
+            <thead>
+              <tr className="bg-[#111] light:bg-black/5">
+                <th className="w-14 px-2 py-2 text-left font-medium text-zinc-500"> </th>
+                {days.map((d) => (
+                  <th key={d.date} className="px-2 py-2 text-center font-medium text-zinc-400 light:text-zinc-600">
+                    {WEEKDAY_LABELS[new Date(`${d.date}T00:00:00`).getDay()]}
+                    <div className="font-normal text-zinc-600 light:text-zinc-500">{fmtDMY(d.date)}</div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {hourLabels.map((h) => (
+                <tr key={h} className="border-t border-white/8 light:border-black/10">
+                  <td className="px-2 py-1 text-zinc-500">{h}</td>
+                  {days.map((d) => {
+                    const slot = d.slots.find((s) => `${s.hour}:${String(s.minute).padStart(2, "0")}` === h);
+                    return (
+                      <td key={d.date + h} className="px-1 py-1">
+                        <div
+                          title={slot?.label || slot?.status || ""}
+                          className={`truncate rounded px-1.5 py-1 text-center ${slot ? slotColorCls(slot.status) : ""}`}
+                        >
+                          {slot?.status === "booked" ? slot.label || "Đã đặt" : slot?.status === "blocked" ? "Đóng" : ""}
+                        </div>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-zinc-500">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-600/40" /> Còn trống
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#da1f27]/70" /> Đã đặt
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-amber-600/50" /> Đóng/Nghỉ
+        </span>
+      </div>
+    </div>
+  );
+}
+
+const CONTENT_TYPE_LABEL: Record<string, string> = {
+  article: "Bài viết",
+  workout: "Buổi tập",
+  routine: "Giáo án",
+  meal_plan: "Thực đơn",
+};
+
+function FunnelBar({ label, value, pct, color }: { label: string; value: number; pct: number; color: string }) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between text-xs">
+        <span className="text-zinc-400 light:text-zinc-600">{label}</span>
+        <span className="font-display text-lg tabular-nums text-white light:text-zinc-900">
+          {value.toLocaleString("vi-VN")}
+        </span>
+      </div>
+      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/8 light:bg-black/8">
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.max(pct, value > 0 ? 4 : 0)}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function PTContentFunnelPanel() {
+  const [data, setData] = useState<ContentFunnel | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchMyContentFunnel()
+      .then(setData)
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <p className="text-sm text-zinc-600 light:text-zinc-500">Đang tải…</p>;
+  if (!data) return <p className="text-sm text-zinc-600 light:text-zinc-500">Chưa có dữ liệu.</p>;
+
+  const maxV = Math.max(data.total_views, 1);
+  const topItems = [...data.items].sort((a, b) => b.views - a.views).slice(0, 5);
+
+  return (
+    <div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { label: "Buổi tập", value: data.workouts },
+          { label: "Giáo án", value: data.routines },
+          { label: "Thực đơn", value: data.meal_plans },
+          { label: "Bài viết", value: data.articles },
+        ].map((c) => (
+          <div
+            key={c.label}
+            className="rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white p-3 text-center"
+          >
+            <p className="font-display text-2xl text-white light:text-zinc-900">{c.value}</p>
+            <p className="mt-0.5 text-[11px] uppercase tracking-wide text-zinc-500">{c.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-5 space-y-4 rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white p-4">
+        <FunnelBar label="Lượt xem nội dung" value={data.total_views} pct={100} color="bg-[#da1f27]" />
+        <FunnelBar
+          label="Lượt ghé hồ sơ"
+          value={data.profile_visits}
+          pct={(data.profile_visits / maxV) * 100}
+          color="bg-amber-500"
+        />
+        <FunnelBar
+          label="Đặt lịch từ nội dung"
+          value={data.bookings_from_content}
+          pct={(data.bookings_from_content / maxV) * 100}
+          color="bg-emerald-500"
+        />
+        <div className="flex gap-4 pt-1 text-xs text-zinc-500">
+          <span>{data.total_likes.toLocaleString("vi-VN")} lượt thích</span>
+          <span>{data.total_saves.toLocaleString("vi-VN")} lượt lưu</span>
+        </div>
+      </div>
+
+      {topItems.length > 0 ? (
+        <div className="mt-5">
+          <p className="mb-2 text-xs uppercase tracking-wide text-zinc-500">Nội dung nổi bật</p>
+          <ul className="divide-y divide-white/8 light:divide-black/10 overflow-hidden rounded-xl border border-white/8 light:border-black/10 bg-[#141414] light:bg-white">
+            {topItems.map((it) => (
+              <li
+                key={`${it.content_type}-${it.content_id}`}
+                className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-white light:text-zinc-900">{it.title || "(không có tiêu đề)"}</p>
+                  <p className="text-[11px] text-zinc-500">{CONTENT_TYPE_LABEL[it.content_type] || it.content_type}</p>
+                </div>
+                <span className="shrink-0 text-xs text-zinc-500">{it.views.toLocaleString("vi-VN")} lượt xem</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -514,8 +759,8 @@ function StudioBody() {
                     <span className="text-zinc-500"> · {p.package_title}</span>
                   </div>
                   <div className="flex items-center gap-3 text-xs text-zinc-500">
-                    <span className="text-zinc-300 light:text-zinc-600">
-                      +{p.price.toLocaleString("vi-VN")} {p.currency}
+                    <span title="Giá gói học viên đã thanh toán cho phòng gym — không phải hoa hồng của bạn">
+                      Giá gói: {p.price.toLocaleString("vi-VN")} {p.currency}
                     </span>
                     <span>{new Date(p.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>
                   </div>
@@ -618,6 +863,14 @@ function StudioBody() {
         subtitle="Mở giờ làm việc → hệ thống tạo slot → học viên tự đặt. Có thể đóng slot, tạm ngừng nhận mới, hoặc tạm dừng toàn bộ."
       >
         <PTSchedulePanel />
+      </Section>
+
+      <Section title="Lịch của tôi" subtitle="Xem theo tuần — slot còn trống, đã đặt, hoặc đã đóng">
+        <PTCalendarPanel />
+      </Section>
+
+      <Section title="Phễu nội dung" subtitle="Nội dung bạn đăng công khai đang mang lại bao nhiêu lượt xem, lượt ghé hồ sơ và đặt lịch">
+        <PTContentFunnelPanel />
       </Section>
 
       <Section title="Gói PT" subtitle="Gói buổi tập 1-1 — bạn tự đặt giá">

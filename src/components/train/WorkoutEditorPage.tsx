@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import MemberPageShell from "@/components/member/MemberPageShell";
+import { useAuth } from "@/context/AuthProvider";
 import { ApiError } from "@/lib/api";
 import { fetchExercises } from "@/lib/catalog-api";
 import type { ExerciseListItem } from "@/lib/catalog-types";
 import { createMyWorkout, getMyWorkout, updateMyWorkout } from "@/lib/train-api";
 import { uploadUserFile } from "@/lib/upload-api";
+import { isPTUser } from "@/lib/user-utils";
 
 type DraftItem = {
   exercise_id: number;
@@ -23,6 +25,10 @@ type Props = {
 
 export default function WorkoutEditorPage({ workoutId }: Props) {
   const router = useRouter();
+  const { user } = useAuth();
+  const isPT = isPTUser(user);
+  const backHref = isPT ? "/pt" : "/train/workouts";
+  const backLabel = isPT ? "← Studio PT" : "← Buổi tập của tôi";
   const fileRef = useRef<HTMLInputElement>(null);
   const isEdit = Boolean(workoutId);
   const [title, setTitle] = useState("");
@@ -102,12 +108,13 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
     }
     setSaving(true);
     setError(null);
+    const willBePublic = isPT && isPublic;
     const body = {
       title: title.trim(),
       difficulty,
       goal,
       image_url: imageUrl.trim(),
-      is_public: isPublic,
+      is_public: willBePublic,
       items: items.map((i) => ({
         exercise_id: i.exercise_id,
         sets: i.sets,
@@ -116,7 +123,7 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
     };
     try {
       const w = isEdit && workoutId ? await updateMyWorkout(workoutId, body) : await createMyWorkout(body);
-      router.push(isPublic ? `/workouts/${w.id}` : "/pt");
+      router.push(willBePublic ? `/workouts/${w.id}` : backHref);
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Lưu thất bại");
@@ -132,8 +139,8 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
     >
       <div className="mx-auto max-w-2xl space-y-5">
         <div className="flex flex-wrap gap-3 text-xs uppercase tracking-wide text-zinc-500">
-          <Link href="/pt" className="hover:text-[#da1f27]">
-            ← Studio PT
+          <Link href={backHref} className="hover:text-[#da1f27]">
+            {backLabel}
           </Link>
           {isEdit && workoutId && isPublic ? (
             <Link href={`/workouts/${workoutId}`} className="hover:text-[#da1f27]">
@@ -229,21 +236,27 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
           </label>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-4 py-3">
-          <input
-            type="checkbox"
-            checked={isPublic}
-            onChange={(e) => setIsPublic(e.target.checked)}
-            className="mt-1"
-          />
-          <span>
-            <span className="block text-sm font-medium text-white light:text-zinc-900">Đăng lên catalog công khai</span>
-            <span className="mt-0.5 block text-xs text-zinc-500">
-              Hội viên sẽ tìm thấy bài tập này trong Catalog và trên hồ sơ HLV của bạn.{" "}
-              {isEdit ? `Đã có ${views} lượt xem.` : null}
+        {isPT ? (
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-4 py-3">
+            <input
+              type="checkbox"
+              checked={isPublic}
+              onChange={(e) => setIsPublic(e.target.checked)}
+              className="mt-1"
+            />
+            <span>
+              <span className="block text-sm font-medium text-white light:text-zinc-900">Đăng lên catalog công khai</span>
+              <span className="mt-0.5 block text-xs text-zinc-500">
+                Hội viên sẽ tìm thấy bài tập này trong Catalog và trên hồ sơ HLV của bạn.{" "}
+                {isEdit ? `Đã có ${views} lượt xem.` : null}
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        ) : (
+          <p className="rounded-xl border border-white/8 light:border-black/10 bg-[#111] light:bg-white px-4 py-3 text-xs text-zinc-500">
+            Buổi tập này chỉ hiển thị riêng cho bạn, dùng để tự ghi lại lịch sử tập luyện.
+          </p>
+        )}
 
         <div>
           <p className="text-sm text-zinc-400 light:text-zinc-600">Thêm bài tập</p>

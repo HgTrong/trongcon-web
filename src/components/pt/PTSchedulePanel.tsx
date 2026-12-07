@@ -345,12 +345,29 @@ export default function PTSchedulePanel() {
             </div>
           </label>
 
-          <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.04] to-transparent p-4">
+          <label className="group rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.04] to-transparent p-4">
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
-              Học viên active
+              Học viên active / Giới hạn tối đa
             </span>
-            <p className="mt-2 text-2xl font-semibold tracking-tight text-white light:text-zinc-900">{settings.active_clients}</p>
-          </div>
+            <div className="mt-2 flex items-end gap-2">
+              <span className="text-2xl font-semibold tabular-nums text-white light:text-zinc-900">
+                {settings.active_clients}
+              </span>
+              <span className="pb-0.5 text-lg text-zinc-600">/</span>
+              <input
+                type="number"
+                min={0}
+                value={settings.max_active_clients}
+                disabled={saving}
+                onChange={(e) =>
+                  setSettings({ ...settings, max_active_clients: Number(e.target.value) || 0 })
+                }
+                onBlur={() => void saveSettings({ max_active_clients: settings.max_active_clients })}
+                className="w-20 rounded-lg border border-white/10 light:border-black/10 bg-black/40 px-2.5 py-1.5 text-lg font-semibold tabular-nums text-white light:text-zinc-900 outline-none focus:border-[#da1f27]/50"
+              />
+            </div>
+            <p className="mt-1.5 text-[11px] text-zinc-600 light:text-zinc-500">0 = không giới hạn</p>
+          </label>
 
           <button
             type="button"

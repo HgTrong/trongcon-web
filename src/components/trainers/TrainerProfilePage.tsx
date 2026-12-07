@@ -13,8 +13,10 @@ import {
   checkoutPTPackageStripe,
   checkoutPTPackageVNPay,
   fetchMyPurchasedPTPackages,
+  fetchTrainerBookingStatus,
   fetchTrainerPTPackages,
   type PTPackage,
+  type TrainerBookingStatus,
   type UserPTPackage,
 } from "@/lib/gym-commerce-api";
 import type { MealPlan, Routine, Workout } from "@/lib/catalog-types";
@@ -52,11 +54,15 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
   const [owned, setOwned] = useState<UserPTPackage[]>([]);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [buyError, setBuyError] = useState<string | null>(null);
+  const [bookingStatus, setBookingStatus] = useState<TrainerBookingStatus | null>(null);
 
   useEffect(() => {
     fetchTrainer(trainerId)
       .then(setTrainer)
       .catch(() => setError("Không tìm thấy huấn luyện viên"));
+    fetchTrainerBookingStatus(trainerId)
+      .then(setBookingStatus)
+      .catch(() => setBookingStatus(null));
     fetchTrainerWorkouts(trainerId).then((r) => setWorkouts(r.data)).catch(() => {});
     fetchTrainerRoutines(trainerId).then((r) => setRoutines(r.data)).catch(() => {});
     fetchTrainerMealPlans(trainerId).then((r) => setMealPlans(r.data)).catch(() => {});
@@ -101,6 +107,9 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
   }, [owned]);
 
   const training = primaryOwned != null;
+  // Existing clients of this trainer are never blocked by capacity — only a
+  // brand-new client can't start a package once the trainer is full/paused.
+  const blockNewClients = Boolean(bookingStatus?.is_full) && !training;
   const leftDays = daysLeft(primaryOwned?.expires_at);
   const progressPct = primaryOwned?.session_total
     ? Math.min(100, (primaryOwned.session_used / primaryOwned.session_total) * 100)
@@ -265,6 +274,11 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
           {trainer.years_experience > 0 ? (
             <p className="mt-2 text-sm text-zinc-400 light:text-zinc-600">{trainer.years_experience}+ năm kinh nghiệm</p>
           ) : null}
+          {bookingStatus ? (
+            <p className="mt-2 text-sm text-zinc-400 light:text-zinc-600">
+              {bookingStatus.active_clients} học viên đang theo học
+            </p>
+          ) : null}
           {(trainer.views ?? 0) > 0 ? (
             <p className="mt-2 text-xs text-zinc-500">{trainer.views} lượt xem hồ sơ</p>
           ) : null}
@@ -303,6 +317,20 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
             <section>
               <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Chứng chỉ</h2>
               <p className="mt-2 text-sm text-zinc-400 light:text-zinc-600">{trainer.certifications}</p>
+            </section>
+          ) : null}
+
+          {trainer.result_images && trainer.result_images.length > 0 ? (
+            <section>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Kết quả học viên</h2>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {trainer.result_images.map((url) => (
+                  <div key={url} className="aspect-square overflow-hidden rounded-lg border border-white/8 light:border-black/10 bg-[#111] light:bg-white">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt="" className="h-full w-full object-cover" />
+                  </div>
+                ))}
+              </div>
             </section>
           ) : null}
 
@@ -350,6 +378,13 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
               ? "Bạn đang tập cùng HLV này — có thể mua thêm gói bất cứ lúc nào, hoặc mở gói đang dùng."
               : "Gói buổi tập 1-1 do HLV này tự định giá."}
           </p>
+          {blockNewClients ? (
+            <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">
+              {bookingStatus?.booking_paused
+                ? "HLV đang tạm dừng nhận lịch, chưa thể mua gói mới lúc này."
+                : "HLV đã đạt số lượng học viên tối đa, tạm thời không nhận thêm học viên mới."}
+            </p>
+          ) : null}
           {buyError ? <p className="mt-2 text-sm text-[#ff8a90]">{buyError}</p> : null}
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {packages.map((p) => {
@@ -402,19 +437,19 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
                       <div className="mt-3 space-y-2">
                         <button
                           type="button"
-                          disabled={busyKey !== null}
+                          disabled={busyKey !== null || blockNewClients}
                           onClick={() => void buyPackageVNPay(p.id)}
                           className="w-full rounded-md bg-[#da1f27] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#e8353d] disabled:opacity-50"
                         >
-                          {busyKey === `vnpay-${p.id}` ? "…" : "Thanh toán VNPay"}
+                          {blockNewClients ? "Đã đủ học viên" : busyKey === `vnpay-${p.id}` ? "…" : "Thanh toán VNPay"}
                         </button>
                         <button
                           type="button"
-                          disabled={busyKey !== null}
+                          disabled={busyKey !== null || blockNewClients}
                           onClick={() => void buyPackageStripe(p.id)}
                           className="w-full rounded-md border border-white/14 px-3 py-1.5 text-xs text-zinc-300 light:text-zinc-600 hover:border-white/30 disabled:opacity-50"
                         >
-                          {busyKey === `stripe-${p.id}` ? "…" : "Thanh toán Stripe"}
+                          {blockNewClients ? "Đã đủ học viên" : busyKey === `stripe-${p.id}` ? "…" : "Thanh toán Stripe"}
                         </button>
                       </div>
                     </>
