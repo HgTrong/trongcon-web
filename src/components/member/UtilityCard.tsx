@@ -34,8 +34,8 @@ const icons: Record<string, React.ReactNode> = {
 type UtilityCardProps = {
   label: string;
   href: string;
-  description: string;
-  icon: string;
+  description?: string;
+  icon?: string;
   locked?: boolean;
   lockReason?: string;
   stat?: string;
@@ -58,7 +58,7 @@ export default function UtilityCard({
             locked ? "bg-white/5 light:bg-black/5 text-zinc-600 light:text-zinc-500" : "bg-[#da1f27]/15 text-[#ff8a90]"
           }`}
         >
-          {icons[icon] ?? icons.dumbbell}
+          {(icon ? icons[icon] : undefined) ?? icons.dumbbell}
         </div>
         {stat ? (
           <span className="rounded-full bg-white/6 light:bg-black/5 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-500">
