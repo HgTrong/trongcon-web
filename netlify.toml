@@ -1,0 +1,9 @@
+# Netlify config cho trongcon-web (Next.js 16).
+# Netlify tự nhận diện Next.js và dùng Next Runtime adapter v5 (zero-config) —
+# KHÔNG cần thêm @netlify/plugin-nextjs thủ công.
+[build]
+  command = "npm run build"
+
+# Next.js 16 yêu cầu Node >= 20.9; pin 22 cho chắc (mặc định Netlify có thể thấp hơn).
+[build.environment]
+  NODE_VERSION = "22"
