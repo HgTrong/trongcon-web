@@ -27,8 +27,8 @@ export default function WorkoutEditorPage({ workoutId }: Props) {
   const router = useRouter();
   const { user } = useAuth();
   const isPT = isPTUser(user);
-  const backHref = isPT ? "/pt" : "/train/workouts";
-  const backLabel = isPT ? "← Studio PT" : "← Buổi tập của tôi";
+  const backHref = isPT ? "/pt/content" : "/train/workouts";
+  const backLabel = isPT ? "← Nội dung của tôi" : "← Buổi tập của tôi";
   const fileRef = useRef<HTMLInputElement>(null);
   const isEdit = Boolean(workoutId);
   const [title, setTitle] = useState("");

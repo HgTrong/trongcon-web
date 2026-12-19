@@ -270,8 +270,8 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
           {isOwner ? (
             <>
               <span>·</span>
-              <Link href="/pt" className="font-medium uppercase tracking-wide hover:text-[#da1f27]">
-                Studio PT
+              <Link href="/pt/content" className="font-medium uppercase tracking-wide hover:text-[#da1f27]">
+                Quản lý nội dung
               </Link>
             </>
           ) : null}

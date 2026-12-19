@@ -85,9 +85,9 @@ export default function RoutinesPage() {
       )}
 
       <div className="mt-10 rounded-xl border border-dashed border-white/10 light:border-black/10 p-6 text-center">
-        <p className="text-sm text-zinc-400 light:text-zinc-600">Muốn giáo án gắn với check-in tại CLB?</p>
-        <Link href="/#membership" className="mt-3 inline-block text-sm font-medium text-[#da1f27] hover:underline">
-          Xem gói hội viên →
+        <p className="text-sm text-zinc-400 light:text-zinc-600">Muốn giáo án được HLV soạn riêng cho bạn?</p>
+        <Link href="/trainers" className="mt-3 inline-block text-sm font-medium text-[#da1f27] hover:underline">
+          Tìm HLV 1-1 →
         </Link>
       </div>
     </MemberPageShell>

@@ -70,7 +70,7 @@ export default function UtilityCard({
       <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">{description}</p>
       {locked ? (
         <p className="mt-3 text-xs font-medium uppercase tracking-wide text-[#ff8a90]">
-          {lockReason ?? "Cần hội viên"}
+          {lockReason ?? "Cần Premium"}
         </p>
       ) : (
         <p className="mt-4 text-sm font-medium text-[#da1f27]">Mở →</p>

@@ -91,7 +91,7 @@ function Body() {
       retryHref="/trainers"
       retryLabel="Chọn lại HLV"
       backHref="/member"
-      backLabel="Về khu hội viên"
+      backLabel="Về không gian tập luyện"
     />
   );
 }

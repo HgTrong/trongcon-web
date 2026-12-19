@@ -7,7 +7,6 @@ import TrainerProfilePanel from "@/components/pt/TrainerProfilePanel";
 import UserAvatar from "@/components/profile/UserAvatar";
 import { useAuth } from "@/context/AuthProvider";
 import { useMyStatus } from "@/hooks/useMyStatus";
-import { daysLeft, formatDaysLeftLabel } from "@/lib/membership-format";
 import {
   accountLabel,
   displayName,
@@ -36,19 +35,15 @@ function genderLabel(gender: string) {
 }
 
 function MyPackagesSummary() {
-  const { loading, gym, ptPackages } = useMyStatus();
+  const { loading, ptPackages } = useMyStatus();
 
   if (loading) return <div className="h-20 animate-pulse rounded-xl bg-white/5 light:bg-black/5" />;
-  if (!gym && ptPackages.length === 0) {
+  if (ptPackages.length === 0) {
     return (
       <p className="text-sm text-zinc-500">
-        Chưa có gói nào đang hoạt động.{" "}
-        <Link href="/membership" className="text-[#ff8a90] hover:underline">
-          Xem thẻ hội viên
-        </Link>{" "}
-        hoặc{" "}
+        Chưa có gói PT nào đang hoạt động.{" "}
         <Link href="/trainers" className="text-[#ff8a90] hover:underline">
-          tìm HLV
+          Tìm HLV
         </Link>
         .
       </p>
@@ -57,20 +52,6 @@ function MyPackagesSummary() {
 
   return (
     <ul className="space-y-3">
-      {gym ? (
-        <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-3">
-          <div>
-            <p className="text-sm font-medium text-white light:text-zinc-900">Hội viên TrongCon</p>
-            <p className="text-xs text-emerald-200/80">{formatDaysLeftLabel(daysLeft(gym.end_date))}</p>
-            {gym.plan_name ? (
-              <p className="text-xs text-zinc-500">Gia hạn gần nhất: {gym.plan_name}</p>
-            ) : null}
-          </div>
-          <Link href="/membership" className="text-xs font-medium text-emerald-300 hover:text-white">
-            Xem QR check-in →
-          </Link>
-        </li>
-      ) : null}
       {ptPackages.map((p) => (
         <li
           key={p.id}
@@ -126,7 +107,7 @@ export default function ProfilePage() {
             href={home}
             className="text-xs font-medium uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]"
           >
-            ← {pt ? "Studio PT" : "Khu hội viên"}
+            ← {pt ? "Studio PT" : "Không gian tập luyện"}
           </Link>
 
           <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-[#111] light:bg-white">
@@ -167,7 +148,7 @@ export default function ProfilePage() {
             {!pt ? (
               <div className="border-b border-white/6 light:border-black/10 p-6 sm:px-8">
                 <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                  Gói của tôi
+                  Gói PT của tôi
                 </h2>
                 <div className="mt-3">
                   <MyPackagesSummary />
@@ -179,7 +160,7 @@ export default function ProfilePage() {
                   Hồ sơ HLV công khai
                 </h2>
                 <p className="mt-1 text-xs text-zinc-500">
-                  Thông tin hiển thị trên hồ sơ HLV — hội viên xem trước khi mua gói.
+                  Thông tin hiển thị trên hồ sơ HLV — học viên xem trước khi mua gói.
                 </p>
                 <div className="mt-3">
                   <TrainerProfilePanel />

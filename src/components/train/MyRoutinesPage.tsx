@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ApplyEnrollmentButton from "@/components/train/ApplyEnrollmentButton";
 import MemberPageShell from "@/components/member/MemberPageShell";
+import { useAuth } from "@/context/AuthProvider";
+import { isPTUser } from "@/lib/user-utils";
 import { ApiError } from "@/lib/api";
 import { fetchRoutines, fetchWorkouts } from "@/lib/catalog-api";
 import type { Routine, Workout } from "@/lib/catalog-types";
@@ -206,7 +208,11 @@ type PickerWorkout = { id: number; title: string; exercise_count: number; source
 
 export function RoutineEditorPage({ routineId }: EditorProps) {
   const router = useRouter();
+  const { user } = useAuth();
+  const isPT = isPTUser(user);
+  const backHref = isPT ? "/pt/content" : "/train/routines";
   const isEdit = Boolean(routineId);
+  const [isPublic, setIsPublic] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [difficulty, setDifficulty] = useState("novice");
@@ -249,6 +255,7 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
         setTitle(r.title);
         setDescription(r.description || "");
         setDifficulty(r.difficulty);
+        setIsPublic(Boolean(r.is_public));
         setWorkoutIds(r.items.map((i) => i.workout_id));
       })
       .catch((err) => setError(err instanceof ApiError ? err.message : "Tải dữ liệu thất bại"));
@@ -285,13 +292,14 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
       title: title.trim(),
       description,
       difficulty,
-      is_public: false,
+      // Keep the current visibility when editing; publishing is done from the studio.
+      is_public: isEdit ? isPublic : false,
       items: workoutIds.map((workout_id) => ({ workout_id })),
     };
     try {
       if (isEdit && routineId) await updateMyRoutine(routineId, body);
       else await createMyRoutine(body);
-      router.push("/train/routines");
+      router.push(backHref);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Lưu thất bại");
     } finally {
@@ -306,8 +314,8 @@ export function RoutineEditorPage({ routineId }: EditorProps) {
   return (
     <MemberPageShell title={isEdit ? "SỬA LỊCH TẬP" : "TẠO LỊCH TẬP MỚI"} subtitle="Kết hợp buổi tập của bạn với các buổi tập trong danh mục công khai.">
       <div className="mx-auto max-w-2xl space-y-5">
-        <Link href="/train/routines" className="text-xs uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]">
-          ← Lịch tập của tôi
+        <Link href={backHref} className="text-xs uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]">
+          {isPT ? "← Nội dung của tôi" : "← Lịch tập của tôi"}
         </Link>
         {error ? <p className="text-sm text-[#ff8a90]">{error}</p> : null}
 

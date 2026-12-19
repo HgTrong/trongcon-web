@@ -29,7 +29,7 @@ export default function CoachesStrip() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Huấn luyện viên</p>
             <h2 className="mt-2 font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">
-              ĐỘI NGŨ HLV
+              TẬP CÙNG HLV
             </h2>
           </div>
           <Link

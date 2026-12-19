@@ -3,10 +3,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useMyStatus } from "@/hooks/useMyStatus";
-import { daysLeft, formatDaysLeftLabel } from "@/lib/membership-format";
 
 export default function MyStatusPanel() {
-  const { loading, gym, ptPackages, nextSlot } = useMyStatus();
+  const { loading, ptPackages, nextSlot } = useMyStatus();
 
   if (loading) {
     return (
@@ -18,7 +17,6 @@ export default function MyStatusPanel() {
     );
   }
 
-  if (!gym && ptPackages.length === 0 && !nextSlot) return null;
 
   const cards: ReactNode[] = [];
 
@@ -40,31 +38,6 @@ export default function MyStatusPanel() {
         </div>
         <span className="mt-4 text-sm font-medium text-[#ff8a90] group-hover:text-white">
           {nextSlot.slot.session_id ? "Tiếp tục buổi tập →" : "Bắt đầu ngay →"}
-        </span>
-      </Link>,
-    );
-  }
-
-  if (gym) {
-    const left = daysLeft(gym.end_date);
-    cards.push(
-      <Link
-        key="gym"
-        href="/membership"
-        className="group flex flex-col justify-between rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.08] p-5 transition hover:border-emerald-500/55"
-      >
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/80">
-            Thẻ hội viên
-          </p>
-          <p className="mt-2 font-display text-lg text-white light:text-zinc-900">Hội viên TrongCon</p>
-          <p className="mt-1 text-sm text-emerald-100/80">{formatDaysLeftLabel(left)}</p>
-          {gym.plan_name ? (
-            <p className="mt-0.5 text-xs text-zinc-500">Gia hạn gần nhất: {gym.plan_name}</p>
-          ) : null}
-        </div>
-        <span className="mt-4 text-sm font-medium text-emerald-300 group-hover:text-white">
-          Xem mã QR check-in →
         </span>
       </Link>,
     );
@@ -109,13 +82,39 @@ export default function MyStatusPanel() {
     );
   }
 
-  return (
-    <section>
-      <div className="mb-5">
-        <h2 className="font-display text-2xl text-white light:text-zinc-900 sm:text-3xl">Trạng thái của bạn</h2>
-        <p className="mt-1 text-sm text-zinc-500">Gói đang dùng và buổi tập sắp tới — cập nhật theo thời gian thực.</p>
+  if (ptPackages.length === 0) {
+    cards.push(
+      <Link
+        key="find-coach"
+        href="/trainers"
+        className="group flex flex-col justify-between rounded-2xl border border-dashed border-white/15 light:border-black/15 p-5 transition hover:border-[#da1f27]/45"
+      >
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">Huấn luyện 1-1</p>
+          <p className="mt-2 font-display text-lg text-white light:text-zinc-900">Chưa tập cùng HLV nào</p>
+          <p className="mt-1 text-sm text-zinc-400 light:text-zinc-600">
+            Xem hồ sơ HLV qua nội dung họ đăng, mua gói và tự đặt lịch trống.
+          </p>
+        </div>
+        <span className="mt-4 text-sm font-medium text-[#ff8a90] group-hover:text-white">Tìm HLV →</span>
+      </Link>,
+    );
+  }
+
+  cards.push(
+    <Link
+      key="shared"
+      href="/shared-with-me"
+      className="group flex flex-col justify-between rounded-2xl border border-white/10 light:border-black/10 bg-[#141414] light:bg-white p-5 transition hover:border-[#da1f27]/40"
+    >
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">Nội dung riêng</p>
+        <p className="mt-2 font-display text-lg text-white light:text-zinc-900">PT gửi cho bạn</p>
+        <p className="mt-1 text-sm text-zinc-400 light:text-zinc-600">Giáo án, buổi tập, thực đơn HLV gửi riêng.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{cards}</div>
-    </section>
+      <span className="mt-4 text-sm font-medium text-[#ff8a90] group-hover:text-white">Xem nội dung →</span>
+    </Link>,
   );
+
+  return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{cards}</div>;
 }

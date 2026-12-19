@@ -432,7 +432,7 @@ export default function PackageChatPanel({
                 value={offerNote}
                 onChange={(e) => setOfferNote(e.target.value)}
                 disabled={!canSend || proposing}
-                placeholder="Nội dung buổi / phòng tập (tuỳ chọn)"
+                placeholder="Nội dung buổi / địa điểm (tuỳ chọn)"
                 className="w-full rounded-xl border border-white/12 light:border-black/10 bg-black/50 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-[#da1f27]/50 focus:ring-2 focus:ring-[#da1f27]/25 disabled:opacity-50"
               />
             </label>

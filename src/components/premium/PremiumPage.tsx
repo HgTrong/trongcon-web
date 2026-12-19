@@ -9,7 +9,6 @@ import {
   fetchSubscriptionPlans,
   type SubscriptionPlan,
 } from "@/lib/subscription-api";
-import { fetchHighlightedGymMembershipPlans, type GymMembershipPlan } from "@/lib/gym-commerce-api";
 import { hasPremiumAccess, isPTUser } from "@/lib/user-utils";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { formatVND } from "@/lib/money";
@@ -17,7 +16,6 @@ import { formatVND } from "@/lib/money";
 function PremiumBody() {
   const { user, refreshProfile } = useAuth();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
-  const [gymPlans, setGymPlans] = useState<GymMembershipPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -27,9 +25,6 @@ function PremiumBody() {
       .then((res) => setPlans(res.data || []))
       .catch(() => setError("Không tải được các gói"))
       .finally(() => setLoading(false));
-    fetchHighlightedGymMembershipPlans()
-      .then((res) => setGymPlans(res.data || []))
-      .catch(() => setGymPlans([]));
   }, []);
 
   const buyVNPay = useCallback(async (planId: number) => {
@@ -117,7 +112,7 @@ function PremiumBody() {
             <span>
               Bạn đã có Premium đang hoạt động.{" "}
               <Link href="/member" className="font-medium underline hover:text-white">
-                Về khu hội viên
+                Về không gian tập luyện
               </Link>
             </span>
           </div>
@@ -198,42 +193,6 @@ function PremiumBody() {
             })}
           </div>
         )}
-
-        {gymPlans.length > 0 ? (
-          <div className="relative mt-20 overflow-hidden rounded-2xl border border-white/10 light:border-black/10 bg-gradient-to-b from-white/[0.04] to-transparent p-8 sm:p-10">
-            <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#da1f27]/10 blur-3xl" />
-            <div className="relative">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Cách khác</p>
-              <h2 className="mt-2 font-display text-2xl tracking-wide text-white light:text-zinc-900 sm:text-3xl">
-                ĐĂNG KÝ HỘI VIÊN — MỞ PREMIUM KÈM THEO
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-zinc-400 light:text-zinc-600">
-                Mua thẻ hội viên phòng gym cũng tự động mở Premium app theo đúng thời hạn thẻ, không cần mua
-                riêng.
-              </p>
-              <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {gymPlans.map((p) => (
-                  <article
-                    key={p.id}
-                    className="flex flex-col rounded-xl border border-white/10 light:border-black/10 bg-[#141414] light:bg-white p-6 transition hover:-translate-y-1 hover:border-[#da1f27]/35"
-                  >
-                    <h3 className="font-display text-xl text-white light:text-zinc-900">{p.name}</h3>
-                    <p className="mt-1 text-xs text-zinc-500">
-                      {p.duration_months} tháng{p.branch_name ? ` · ${p.branch_name}` : " · Mọi chi nhánh"}
-                    </p>
-                    <p className="mt-4 font-display text-2xl text-white light:text-zinc-900">{formatVND(p.price)}</p>
-                    <Link
-                      href={`/membership?plan=${p.id}`}
-                      className="mt-6 inline-flex justify-center rounded-md bg-[#da1f27] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e8353d]"
-                    >
-                      Xem &amp; đăng ký →
-                    </Link>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        ) : null}
       </div>
     </div>
   );

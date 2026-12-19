@@ -1,7 +1,7 @@
-import PTStudioPage from "@/components/pt/PTStudioPage";
+import PTOverviewPage from "@/components/pt/PTOverviewPage";
 
 export const metadata = { title: "Studio PT" };
 
 export default function Page() {
-  return <PTStudioPage />;
+  return <PTOverviewPage />;
 }

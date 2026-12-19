@@ -106,7 +106,7 @@ export default function SignupForm() {
       title="TẠO TÀI KHOẢN"
       subtitle={
         step === "info"
-          ? "Tài khoản miễn phí mở khu vực tra cứu. Một số tính năng phòng tập có thể cần thẻ hội viên."
+          ? "Tài khoản miễn phí mở toàn bộ công cụ tra cứu. Premium mở khóa ghi buổi tập, nhật ký ăn và trợ lý AI."
           : "Nhập mã 6 số từ email để hoàn tất đăng ký."
       }
       footer={

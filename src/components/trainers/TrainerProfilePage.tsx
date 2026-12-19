@@ -268,9 +268,6 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
           </div>
           <h1 className="mt-5 font-display text-3xl text-white light:text-zinc-900">{trainer.display_name}</h1>
           <p className="mt-1 text-sm text-zinc-400 light:text-zinc-600">{trainer.title || "Huấn luyện viên"}</p>
-          {trainer.branch_name ? (
-            <p className="mt-3 text-xs uppercase tracking-wide text-zinc-500">{trainer.branch_name}</p>
-          ) : null}
           {trainer.years_experience > 0 ? (
             <p className="mt-2 text-sm text-zinc-400 light:text-zinc-600">{trainer.years_experience}+ năm kinh nghiệm</p>
           ) : null}
@@ -352,17 +349,19 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
               </>
             ) : (
               <>
+                {packages.length > 0 ? (
+                  <a
+                    href="#pt-packages"
+                    className="rounded-md bg-[#da1f27] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e8353d]"
+                  >
+                    Xem gói tập 1-1
+                  </a>
+                ) : null}
                 <Link
-                  href="/membership"
+                  href="/trainers"
                   className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-white/25"
                 >
-                  Thẻ hội viên gym
-                </Link>
-                <Link
-                  href="/tim-phong-tap"
-                  className="rounded-md border border-white/12 light:border-black/10 px-4 py-2 text-sm text-zinc-300 light:text-zinc-600 hover:border-white/25"
-                >
-                  Tìm phòng tập
+                  HLV khác
                 </Link>
               </>
             )}
@@ -371,7 +370,7 @@ export default function TrainerProfilePage({ trainerId }: { trainerId: number })
       </div>
 
       {packages.length > 0 ? (
-        <section className="mt-10">
+        <section id="pt-packages" className="mt-10 scroll-mt-24">
           <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Gói PT</h2>
           <p className="mt-2 text-sm text-zinc-500">
             {training

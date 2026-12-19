@@ -6,14 +6,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthProvider";
 import { useMyStatus } from "@/hooks/useMyStatus";
-import { mainNav, memberTopNav, ptTopNav, type MemberTopNavEntry, type NavLink } from "@/lib/site";
+import { guestTopNav, memberTopNav, ptTopNav, type MemberTopNavEntry, type NavLink } from "@/lib/site";
 import { displayName, hasPremiumAccess, homePathForUser, isPTUser } from "@/lib/user-utils";
 import UserAvatar from "@/components/profile/UserAvatar";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import type { User } from "@/lib/auth-types";
 
 function StatusBadge({ user }: { user: User }) {
-  const { loading, gym, ptPackages } = useMyStatus();
+  const { loading, ptPackages } = useMyStatus();
   if (loading) return null;
 
   if (ptPackages.length > 0) {
@@ -24,14 +24,6 @@ function StatusBadge({ user }: { user: User }) {
     return (
       <span className="hidden rounded-full bg-[#da1f27]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ff8a90] sm:inline-block">
         Gói PT · còn {totalLeft} buổi
-      </span>
-    );
-  }
-
-  if (gym) {
-    return (
-      <span className="hidden rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300 sm:inline-block">
-        Hội viên gym
       </span>
     );
   }
@@ -47,8 +39,8 @@ function StatusBadge({ user }: { user: User }) {
   return null;
 }
 
-function pathActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
+function pathActive(pathname: string, href: string, exact?: boolean) {
+  if (exact || href === "/") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -137,7 +129,7 @@ function DesktopNavGroup({
               href={item.href}
               onClick={() => setOpen(false)}
               className={`block px-4 py-2.5 transition hover:bg-white/5 light:hover:bg-black/5 ${
-                pathActive(pathname, item.href) ? "bg-[#da1f27]/10" : ""
+                pathActive(pathname, item.href, item.exact) ? "bg-[#da1f27]/10" : ""
               }`}
             >
               <span className="text-sm font-medium text-white light:text-zinc-900">{item.label}</span>
@@ -182,7 +174,7 @@ function MobileNavGroup({
               href={item.href}
               onClick={onNavigate}
               className={`block px-4 py-2 text-sm ${
-                pathActive(pathname, item.href)
+                pathActive(pathname, item.href, item.exact)
                   ? "text-[#ff8a90] light:text-[#c81c24]"
                   : "text-zinc-400 hover:text-white light:text-zinc-500 light:hover:text-zinc-900"
               }`}
@@ -209,7 +201,7 @@ function renderAppNav(
           key={entry.href}
           href={entry.href}
           label={entry.label}
-          active={pathActive(pathname, entry.href)}
+          active={pathActive(pathname, entry.href, entry.exact)}
           onClick={onNavigate}
         />
       );
@@ -237,29 +229,29 @@ function renderAppNav(
   });
 }
 
+const APP_PREFIXES = [
+  "/member",
+  "/body-map",
+  "/exercises",
+  "/articles",
+  "/routines",
+  "/workouts",
+  "/train",
+  "/tools",
+  "/foods",
+  "/meal-plans",
+  "/food-log",
+  "/profile",
+  "/my",
+  "/coach",
+  "/trainers",
+  "/packages",
+  "/shared-with-me",
+  "/pt",
+];
+
 function isMemberPath(pathname: string) {
-  return (
-    pathname.startsWith("/member") ||
-    pathname.startsWith("/body-map") ||
-    pathname.startsWith("/exercises") ||
-    pathname.startsWith("/articles") ||
-    pathname.startsWith("/routines") ||
-    pathname.startsWith("/workouts") ||
-    pathname.startsWith("/train") ||
-    pathname.startsWith("/tools") ||
-    pathname.startsWith("/foods") ||
-    pathname.startsWith("/meal-plans") ||
-    pathname.startsWith("/food-log") ||
-    pathname.startsWith("/profile") ||
-    pathname.startsWith("/my") ||
-    pathname.startsWith("/coach") ||
-    pathname.startsWith("/trainers") ||
-    pathname.startsWith("/tim-phong-tap") ||
-    pathname.startsWith("/membership") ||
-    pathname.startsWith("/classes") ||
-    pathname.startsWith("/packages") ||
-    pathname.startsWith("/pt")
-  );
+  return APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
 export default function SiteHeader() {
@@ -271,7 +263,7 @@ export default function SiteHeader() {
   const inMemberArea = isMemberPath(pathname);
   const isPT = isPTUser(user);
   const appHome = homePathForUser(user);
-  const appNav = isPT ? ptTopNav : memberTopNav;
+  const appNav = user ? (isPT ? ptTopNav : memberTopNav) : guestTopNav;
 
   return (
     <header
@@ -285,24 +277,31 @@ export default function SiteHeader() {
         <div className="border-b border-[#da1f27]/15 bg-[#da1f27]/8">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 text-[11px] sm:px-6">
             <Link href={appHome} className="font-medium text-[#ff8a90] hover:text-white light:text-[#c81c24] light:hover:text-zinc-900">
-              {isPT ? "Studio PT" : "Hub hội viên"}
+              {isPT ? "Studio PT" : "Không gian tập luyện"}
             </Link>
             <div className="flex items-center gap-3">
-              <Link href="/tim-phong-tap" className="text-zinc-400 transition hover:text-white light:text-zinc-600 light:hover:text-zinc-900">
-                Tìm CLB
-              </Link>
-              <span className="text-zinc-700 light:text-zinc-400" aria-hidden>
-                ·
-              </span>
-              <Link href="/cong-cu" className="text-zinc-400 transition hover:text-white light:text-zinc-600 light:hover:text-zinc-900">
-                Công cụ số
-              </Link>
-              <span className="text-zinc-700 light:text-zinc-400" aria-hidden>
-                ·
-              </span>
-              <Link href="/" className="text-zinc-500 transition hover:text-zinc-300 light:text-zinc-500 light:hover:text-zinc-700">
-                Trang gym
-              </Link>
+              {(isPT
+                ? [
+                    { href: "/pt/students", label: "Học viên" },
+                    { href: "/pt/content", label: "Nội dung" },
+                    { href: "/", label: "Công cụ số" },
+                  ]
+                : [
+                    { href: "/packages", label: "HLV của tôi" },
+                    { href: "/", label: "Công cụ số" },
+                  ]
+              ).map((l, idx) => (
+                <span key={l.href} className="flex items-center gap-3">
+                  {idx > 0 ? (
+                    <span className="text-zinc-700 light:text-zinc-400" aria-hidden>
+                      ·
+                    </span>
+                  ) : null}
+                  <Link href={l.href} className="text-zinc-400 transition hover:text-white light:text-zinc-600 light:hover:text-zinc-900">
+                    {l.label}
+                  </Link>
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -321,22 +320,13 @@ export default function SiteHeader() {
           <div className="hidden sm:block">
             <p className="font-display text-lg leading-none tracking-widest text-white light:text-zinc-900">TRONGCON</p>
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#da1f27]">
-              {user ? (isPT ? "Khu vực PT" : "Khu vực HV") : "Gym & Training"}
+              {user ? (isPT ? "Studio PT" : "Học viên") : "Công cụ số"}
             </p>
           </div>
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
-          {user
-            ? renderAppNav(pathname, appNav, "desktop")
-            : mainNav.map((item) => (
-                <NavLinkButton
-                  key={item.href}
-                  href={item.href}
-                  label={item.label}
-                  active={pathActive(pathname, item.href)}
-                />
-              ))}
+          {renderAppNav(pathname, appNav, "desktop")}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -408,17 +398,7 @@ export default function SiteHeader() {
             <div className="flex justify-end pb-1 sm:hidden">
               <ThemeToggle />
             </div>
-            {user
-              ? renderAppNav(pathname, appNav, "mobile", () => setOpen(false))
-              : mainNav.map((item) => (
-                  <NavLinkButton
-                    key={item.href}
-                    href={item.href}
-                    label={item.label}
-                    active={pathActive(pathname, item.href)}
-                    onClick={() => setOpen(false)}
-                  />
-                ))}
+            {renderAppNav(pathname, appNav, "mobile", () => setOpen(false))}
             {user ? (
               <>
                 <Link

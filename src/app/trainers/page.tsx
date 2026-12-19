@@ -3,7 +3,7 @@ import TrainersPage from "@/components/trainers/TrainersPage";
 
 export const metadata = {
   title: "Huấn luyện viên",
-  description: "Đội ngũ HLV tại các chi nhánh TrongCon.",
+  description: "Huấn luyện viên 1-1 — hồ sơ, nội dung đã đăng và gói tập.",
 };
 
 export default function Page() {

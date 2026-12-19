@@ -2,12 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthProvider";
-import {
-  fetchMyGymMemberships,
-  fetchMyPurchasedPTPackages,
-  type UserGymMembership,
-  type UserPTPackage,
-} from "@/lib/gym-commerce-api";
+import { fetchMyPurchasedPTPackages, type UserPTPackage } from "@/lib/gym-commerce-api";
 import { getThisWeekEnrollment } from "@/lib/train-api";
 import type { EnrollmentSlot, TrainingEnrollment } from "@/lib/train-types";
 import { isPTUser } from "@/lib/user-utils";
@@ -21,7 +16,6 @@ export type NextSlotInfo = {
 
 export type MyStatus = {
   loading: boolean;
-  gym: UserGymMembership | null;
   ptPackages: UserPTPackage[];
   nextSlot: NextSlotInfo | null;
 };
@@ -37,11 +31,9 @@ function currentWeekIndex(en: TrainingEnrollment): number {
   return Math.min(Math.max(week, 1), en.weeks);
 }
 
-/** Aggregates gym membership, PT packages and this-week schedule so the UI can prioritize
- * a member's active plan instead of treating every logged-in user the same. */
+/** A student's active PT packages and this-week schedule, so the UI can surface their coach and plan first. */
 export function useMyStatus(): MyStatus {
   const { user } = useAuth();
-  const [gym, setGym] = useState<UserGymMembership | null>(null);
   const [ptPackages, setPtPackages] = useState<UserPTPackage[]>([]);
   const [nextSlot, setNextSlot] = useState<NextSlotInfo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -50,13 +42,8 @@ export function useMyStatus(): MyStatus {
   useEffect(() => {
     if (!applicable) return;
     let cancelled = false;
-    Promise.allSettled([
-      fetchMyGymMemberships(),
-      fetchMyPurchasedPTPackages(),
-      getThisWeekEnrollment(),
-    ]).then(([gymRes, ptRes, weekRes]) => {
+    Promise.allSettled([fetchMyPurchasedPTPackages(), getThisWeekEnrollment()]).then(([ptRes, weekRes]) => {
       if (cancelled) return;
-      setGym(gymRes.status === "fulfilled" ? gymRes.value.active ?? null : null);
       setPtPackages(
         ptRes.status === "fulfilled" ? (ptRes.value.data || []).filter((p) => p.status === "active") : [],
       );
@@ -77,5 +64,5 @@ export function useMyStatus(): MyStatus {
     };
   }, [applicable]);
 
-  return { loading: applicable && loading, gym, ptPackages, nextSlot };
+  return { loading: applicable && loading, ptPackages, nextSlot };
 }

@@ -65,7 +65,7 @@ export default function LoginForm() {
   return (
     <AuthShell
       title="ĐĂNG NHẬP"
-      subtitle="Hội viên mở khóa công cụ tra cứu. HLV vào Studio PT sau khi đăng nhập."
+      subtitle="Học viên vào không gian tập luyện. HLV vào Studio PT để quản lý nội dung & học viên."
       footer={
         <>
           Chưa có tài khoản? <AuthLink href="/signup">Đăng ký</AuthLink>

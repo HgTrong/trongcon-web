@@ -2,12 +2,11 @@ export const siteConfig = {
   name: "TrongCon",
   tagline: "Tập khỏe. Tập thông minh.",
   description:
-    "Trải nghiệm phòng tập hiện đại với công cụ số cho hội viên — hướng dẫn bài tập, giáo án và máy tính dinh dưỡng khi bạn tham gia.",
+    "Công cụ tập luyện số và huấn luyện 1-1 cùng HLV — bản đồ cơ, thư viện bài tập, giáo án, thực đơn và máy tính dinh dưỡng.",
   apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1",
   contact: {
     phone: "+84 912 345 678",
     email: "hello@trongcon.vn",
-    hours: "T2–T6 5:30–21:30 · T7–CN 5:30–20:30",
   },
 } as const;
 
@@ -23,6 +22,8 @@ export type NavLink = {
   label: string;
   href: string;
   description?: string;
+  /** Only active on an exact path match (for section roots like /pt). */
+  exact?: boolean;
 };
 
 export type NavGroup = {
@@ -35,40 +36,47 @@ export type MemberTopNavEntry =
   | ({ type: "link" } & NavLink)
   | ({ type: "group" } & NavGroup);
 
-/** Public marketing navigation (gym website). */
-export const mainNav: NavItem[] = [
-  { label: "Gói hội viên", href: "/#membership", description: "Bảng giá thẻ sàn" },
-  { label: "Tìm phòng tập", href: "/tim-phong-tap", description: "Bản đồ chi nhánh" },
-  { label: "Cơ sở vật chất", href: "/co-so-vat-chat", description: "Thiết bị & tiện ích" },
-  { label: "Công cụ số", href: "/cong-cu", description: "Bài tập, giáo án, thực đơn, bài viết" },
-  { label: "Liên hệ", href: "/#contact", description: "Kết nối với phòng tập" },
+const trainingLibrary: NavLink[] = [
+  { label: "Bản đồ cơ", href: "/body-map", description: "Chọn nhóm cơ → bài tập" },
+  { label: "Bài tập", href: "/exercises", description: "Thư viện form & video" },
+  { label: "Giáo án", href: "/routines", description: "Chương trình nhiều ngày" },
+  { label: "Buổi tập", href: "/workouts", description: "Session mẫu theo mục tiêu" },
 ];
 
-/** Compact member header — grouped by training vs nutrition flows. */
-export const memberTopNav: MemberTopNavEntry[] = [
-  { type: "link", label: "Trang chủ", href: "/member", description: "Tổng quan & streak" },
-  { type: "link", label: "Trợ lý AI", href: "/coach", description: "Thực đơn, giáo án & chat AI" },
+const nutritionLibrary: NavLink[] = [
+  { label: "Thực đơn mẫu", href: "/meal-plans", description: "Menu cả ngày tham khảo" },
+  { label: "Tra thực phẩm", href: "/foods", description: "Macro theo khẩu phần" },
+  { label: "Máy tính", href: "/tools", description: "TDEE · macro · 1RM" },
+];
+
+/** Guest navigation — the site is the digital toolkit itself. */
+export const guestTopNav: MemberTopNavEntry[] = [
+  { type: "link", label: "Công cụ số", href: "/", exact: true },
   {
     type: "group",
-    label: "Phòng tập",
-    matchPrefixes: ["/tim-phong-tap", "/trainers", "/membership", "/classes", "/packages"],
-    items: [
-      { label: "Tìm phòng tập", href: "/tim-phong-tap", description: "Bản đồ chi nhánh" },
-      { label: "HLV", href: "/trainers", description: "Danh sách PT theo CLB" },
-      { label: "Thẻ hội viên", href: "/membership", description: "Thẻ sàn & gia hạn" },
-      { label: "Lớp nhóm", href: "/classes", description: "Đặt lịch lớp sắp tới" },
-      { label: "Gói PT của tôi", href: "/packages", description: "Buổi 1-1 với HLV" },
-    ],
+    label: "Tập luyện",
+    matchPrefixes: ["/body-map", "/exercises", "/routines", "/workouts"],
+    items: trainingLibrary,
   },
+  {
+    type: "group",
+    label: "Dinh dưỡng",
+    matchPrefixes: ["/meal-plans", "/foods", "/tools"],
+    items: nutritionLibrary,
+  },
+  { type: "link", label: "Bài viết", href: "/articles" },
+  { type: "link", label: "Huấn luyện viên", href: "/trainers" },
+];
+
+/** Student navigation — digital tools first, then the coach they train with. */
+export const memberTopNav: MemberTopNavEntry[] = [
+  { type: "link", label: "Tổng quan", href: "/member", description: "Công cụ & tiến độ của bạn" },
   {
     type: "group",
     label: "Tập luyện",
     matchPrefixes: ["/body-map", "/exercises", "/routines", "/workouts", "/train", "/articles"],
     items: [
-      { label: "Bản đồ cơ", href: "/body-map", description: "Duyệt theo nhóm cơ" },
-      { label: "Bài tập", href: "/exercises", description: "Form, dụng cụ, video" },
-      { label: "Giáo án", href: "/routines", description: "Chương trình nhiều ngày" },
-      { label: "Buổi tập", href: "/workouts", description: "Session theo mục tiêu" },
+      ...trainingLibrary,
       { label: "Buổi tập của tôi", href: "/train/workouts", description: "Mẫu & freestyle" },
       { label: "Giáo án của tôi", href: "/train/routines", description: "Xây & áp dụng N tuần" },
       { label: "Tuần này", href: "/train/this-week", description: "Log ngày được kê" },
@@ -79,33 +87,44 @@ export const memberTopNav: MemberTopNavEntry[] = [
   {
     type: "group",
     label: "Dinh dưỡng",
-    matchPrefixes: ["/foods", "/food-log", "/tools", "/meal-plans", "/coach"],
+    matchPrefixes: ["/foods", "/food-log", "/tools", "/meal-plans", "/coach/meal-plans"],
     items: [
-      { label: "Tra thực phẩm", href: "/foods", description: "Tìm macro" },
-      { label: "Thực đơn mẫu", href: "/meal-plans", description: "Menu tham khảo cả ngày" },
+      ...nutritionLibrary,
       { label: "Thực đơn của tôi", href: "/coach/meal-plans", description: "Menu AI / cá nhân" },
       { label: "Nhật ký ăn", href: "/food-log", description: "Ghi bữa & theo mục tiêu" },
-      { label: "Máy tính", href: "/tools", description: "TDEE, macro, 1RM" },
     ],
   },
-];
-
-/** PT-focused nav — content & catalog, not member streaks / premium upsell. */
-export const ptTopNav: MemberTopNavEntry[] = [
-  { type: "link", label: "Studio PT", href: "/pt", description: "Đăng nội dung coaching" },
   {
     type: "group",
-    label: "Tạo nội dung",
-    matchPrefixes: ["/train/workouts", "/train/routines", "/coach"],
+    label: "HLV của tôi",
+    matchPrefixes: ["/packages", "/shared-with-me", "/trainers"],
     items: [
-      { label: "Buổi tập mới", href: "/train/workouts/new", description: "Tạo mẫu session" },
-      { label: "Buổi tập của tôi", href: "/train/workouts", description: "Sửa & đăng" },
-      { label: "Giáo án mới", href: "/train/routines/new", description: "Kế hoạch nhiều ngày" },
-      { label: "Giáo án của tôi", href: "/train/routines", description: "Sửa & đăng giáo án" },
-      { label: "Thực đơn", href: "/coach/meal-plans", description: "Menu dinh dưỡng bạn sở hữu" },
-      { label: "Trợ lý AI", href: "/coach", description: "Gợi ý rồi đăng" },
+      { label: "Gói PT của tôi", href: "/packages", description: "Chat, đặt lịch, buổi đã tập" },
+      { label: "PT gửi cho bạn", href: "/shared-with-me", description: "Giáo án, buổi tập, thực đơn riêng" },
+      { label: "Tìm HLV", href: "/trainers", description: "Hồ sơ & gói tập 1-1" },
     ],
   },
+  { type: "link", label: "Trợ lý AI", href: "/coach", exact: true, description: "Thực đơn, giáo án & chat AI" },
+];
+
+/** PT navigation — manage own content and own students, nothing gym-related. */
+export const ptTopNav: MemberTopNavEntry[] = [
+  { type: "link", label: "Tổng quan", href: "/pt", exact: true, description: "Việc cần làm hôm nay" },
+  {
+    type: "group",
+    label: "Nội dung",
+    matchPrefixes: ["/pt/content", "/train/workouts", "/train/routines", "/coach"],
+    items: [
+      { label: "Quản lý nội dung", href: "/pt/content", description: "Đăng, ẩn, gửi riêng, lượt xem" },
+      { label: "Buổi tập mới", href: "/train/workouts/new", description: "Soạn một session" },
+      { label: "Giáo án mới", href: "/train/routines/new", description: "Kế hoạch nhiều ngày" },
+      { label: "Thực đơn mới", href: "/coach/meal-plans/new", description: "Menu dinh dưỡng" },
+      { label: "Trợ lý AI", href: "/coach", description: "Gợi ý nhanh rồi chỉnh & đăng" },
+    ],
+  },
+  { type: "link", label: "Học viên", href: "/pt/students", description: "Chat, buổi tập, tiến độ" },
+  { type: "link", label: "Lịch dạy", href: "/pt/schedule", description: "Giờ nhận khách & slot" },
+  { type: "link", label: "Gói tập", href: "/pt/packages", description: "Gói 1-1 & thu nhập" },
   {
     type: "group",
     label: "Thư viện",
@@ -113,68 +132,29 @@ export const ptTopNav: MemberTopNavEntry[] = [
     items: [
       { label: "Bài tập", href: "/exercises", description: "Thư viện tham khảo" },
       { label: "Bản đồ cơ", href: "/body-map", description: "Khám phá nhóm cơ" },
-      { label: "Giáo án công khai", href: "/routines", description: "Catalog đang live" },
-      { label: "Buổi tập công khai", href: "/workouts", description: "Catalog đang live" },
+      { label: "Giáo án công khai", href: "/routines", description: "Catalog đang hiển thị" },
+      { label: "Buổi tập công khai", href: "/workouts", description: "Catalog đang hiển thị" },
       { label: "Thực đơn", href: "/meal-plans", description: "Menu công khai" },
       { label: "Bài viết", href: "/articles", description: "Hướng dẫn" },
     ],
   },
-  { type: "link", label: "Tìm phòng tập", href: "/tim-phong-tap", description: "Bản đồ chi nhánh" },
-  { type: "link", label: "HLV", href: "/trainers", description: "Danh sách PT" },
-  { type: "link", label: "Hồ sơ", href: "/profile", description: "Tài khoản & ảnh đại diện" },
-];
-
-/** Flat list for footer / sitemap. */
-export const memberNav: NavItem[] = memberTopNav.flatMap((entry) =>
-  entry.type === "group"
-    ? entry.items.map((i) => ({ label: i.label, href: i.href, description: i.description }))
-    : [{ label: entry.label, href: entry.href, description: entry.description }],
-);
-
-/** Member utilities — available after account signup; some tiers later. */
-export const memberUtilities: NavItem[] = [
-  {
-    label: "Thư viện bài tập",
-    href: "/exercises",
-    description: "GIF, nhóm cơ, lọc dụng cụ",
-  },
-  {
-    label: "Giáo án tập",
-    href: "/routines",
-    description: "Routine & buổi tập mẫu",
-  },
-  {
-    label: "Công cụ dinh dưỡng",
-    href: "/tools",
-    description: "TDEE, macro, 1RM — public",
-  },
-  {
-    label: "Phân tích nâng cao",
-    href: "/my/progress",
-    description: "Theo dõi tiến độ & insights",
-    membershipTier: true,
-  },
 ];
 
 export const footerLinks = {
-  gym: [
-    { label: "CLB của chúng tôi", href: "/tim-phong-tap" },
-    { label: "Cơ sở vật chất", href: "/co-so-vat-chat" },
-    { label: "Kiến thức tập luyện", href: "/kien-thuc" },
-    { label: "Hỏi đáp", href: "/hoi-dap" },
-    { label: "Chuẩn bị lần đầu", href: "/chuan-bi" },
-    { label: "Bảng giá", href: "/#membership" },
-    { label: "Liên hệ", href: "/#contact" },
-  ],
-  members: [
-    { label: "Tạo tài khoản", href: "/signup" },
-    { label: "Đăng nhập", href: "/login" },
-    { label: "Công cụ số", href: "/cong-cu" },
+  tools: [
+    { label: "Bản đồ cơ", href: "/body-map" },
     { label: "Thư viện bài tập", href: "/exercises" },
     { label: "Giáo án", href: "/routines" },
     { label: "Buổi tập", href: "/workouts" },
     { label: "Thực đơn mẫu", href: "/meal-plans" },
+    { label: "Tra thực phẩm", href: "/foods" },
+    { label: "Máy tính TDEE · macro · 1RM", href: "/tools" },
+  ],
+  coaching: [
+    { label: "Huấn luyện viên", href: "/trainers" },
     { label: "Bài viết", href: "/articles" },
-    { label: "Máy tính", href: "/tools" },
+    { label: "Premium", href: "/premium" },
+    { label: "Tạo tài khoản", href: "/signup" },
+    { label: "Đăng nhập", href: "/login" },
   ],
 } as const;

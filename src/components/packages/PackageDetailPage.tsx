@@ -196,7 +196,7 @@ function PackageDetailBody() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <Link
-        href={isTrainerOwner ? "/pt" : "/packages"}
+        href={isTrainerOwner ? "/pt/students" : "/packages"}
         className="text-xs uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]"
       >
         ← Quay lại

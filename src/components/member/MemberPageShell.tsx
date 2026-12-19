@@ -39,14 +39,14 @@ export default function MemberPageShell({
                   href={home}
                   className="mb-2 inline-flex text-xs font-medium uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]"
                 >
-                  ← {user ? (pt ? "Studio PT" : "Khu hội viên") : "Trang chủ"}
+                  ← {user ? (pt ? "Studio PT" : "Không gian tập luyện") : "Công cụ số"}
                 </Link>
               ) : null}
               <h1 className="font-display text-3xl tracking-wide text-white light:text-zinc-900 sm:text-4xl">{title}</h1>
               {subtitle ? <p className="mt-2 max-w-2xl text-sm text-zinc-400 light:text-zinc-600">{subtitle}</p> : null}
             </div>
             <Link href="/" className="text-sm text-zinc-500 transition hover:text-white">
-              ← Trang chủ
+              Công cụ số
             </Link>
           </div>
         </div>

@@ -157,7 +157,7 @@ function ArticlesContent() {
       wide
       requireAuth={false}
       title="BÀI VIẾT"
-      subtitle="Mẹo tập luyện, dinh dưỡng và kiến thức phòng gym — biên tập bởi đội ngũ TrongCon."
+      subtitle="Mẹo tập luyện, dinh dưỡng và kiến thức chuyên môn từ các HLV."
     >
       <div className="space-y-6">
         <div className="grid gap-4 lg:h-[380px] lg:grid-cols-[minmax(0,1fr)_220px]">

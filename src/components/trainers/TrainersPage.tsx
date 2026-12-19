@@ -67,7 +67,7 @@ export default function TrainersPage() {
       ]
         .filter(Boolean)
         .join(" · ")
-    : "HLV tại các chi nhánh TrongCon — xem hồ sơ, chuyên môn và nội dung đã đăng.";
+    : "Huấn luyện 1-1 — xem hồ sơ, chuyên môn, nội dung đã đăng và gói tập của từng HLV.";
 
   return (
     <div className="relative min-h-screen overflow-hidden">
@@ -80,13 +80,13 @@ export default function TrainersPage() {
       <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#da1f27]">Huấn luyện viên</p>
         <h1 className="mt-2 font-display text-5xl tracking-wide text-white sm:text-6xl">
-          {branchLabel ? `HLV · ${branchLabel.toUpperCase()}` : "ĐỘI NGŨ HLV"}
+          {branchLabel ? `HLV · ${branchLabel.toUpperCase()}` : "HUẤN LUYỆN VIÊN"}
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-zinc-400">{subtitle}</p>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <Link href="/tim-phong-tap" className="text-xs uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]">
-            ← Phòng tập
+          <Link href="/" className="text-xs uppercase tracking-wide text-zinc-500 hover:text-[#da1f27]">
+            ← Công cụ số
           </Link>
           {branchId ? (
             <Link href="/trainers" className="text-xs text-zinc-500 hover:text-white">
@@ -100,7 +100,7 @@ export default function TrainersPage() {
           <p className="mt-8 text-sm text-zinc-500">
             {branchLabel
               ? `Chưa có HLV công khai tại ${branchLabel}.`
-              : "Chưa có HLV công khai. Thêm trong admin → Gym → Huấn luyện viên."}
+              : "Chưa có HLV công khai."}
           </p>
         ) : (
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

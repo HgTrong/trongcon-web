@@ -1,29 +1,11 @@
-import ClubsSection from "@/components/home/ClubsSection";
-import CoachesStrip from "@/components/home/CoachesStrip";
-import ContactSection from "@/components/home/ContactSection";
-import HeroSection from "@/components/home/HeroSection";
-import MembershipPackagesSection from "@/components/home/MembershipPackagesSection";
-import PromoNewsSection from "@/components/home/PromoNewsSection";
-import BrandValuesSection from "@/components/home/BrandValuesSection";
-import AppPromoSection from "@/components/home/AppPromoSection";
-import StartTodayCTA from "@/components/home/StartTodayCTA";
-import PricingSection from "@/components/home/PricingSection";
-import ScheduleSection from "@/components/home/ScheduleSection";
+import CongCuHubPage from "@/components/tools/CongCuHubPage";
+
+export const metadata = {
+  title: { absolute: "TrongCon — Công cụ tập luyện số & huấn luyện 1-1" },
+  description:
+    "Bản đồ cơ, thư viện bài tập, giáo án, thực đơn và máy tính TDEE/macro/1RM do HLV soạn — dùng miễn phí.",
+};
 
 export default function Home() {
-  return (
-    <>
-      <HeroSection />
-      <MembershipPackagesSection />
-      <PromoNewsSection />
-      <BrandValuesSection />
-      <ClubsSection />
-      <CoachesStrip />
-      <AppPromoSection />
-      <StartTodayCTA />
-      <ScheduleSection />
-      <PricingSection />
-      <ContactSection />
-    </>
-  );
+  return <CongCuHubPage />;
 }
