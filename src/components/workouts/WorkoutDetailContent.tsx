@@ -132,7 +132,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
       setRoutineTitle(null);
       return;
     }
-    fetchRoutineById(routineId)
+    fetchRoutineById(routineId, { track: false })
       .then((routine) => setRoutineTitle(routine.title))
       .catch(() => setRoutineTitle(null));
   }, [routineId]);

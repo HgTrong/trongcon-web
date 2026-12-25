@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api";
+import { getVisitorId } from "@/lib/view-tracking";
 import { exercisePoster, exercisePreviewSrc } from "@/components/exercises/ExerciseMedia";
 import type {
   Exercise,
@@ -85,8 +86,10 @@ export async function fetchRoutines(params?: { limit?: number }) {
   return apiFetch<RoutineListRes>(`/routines?${qs}`);
 }
 
-export async function fetchRoutineById(id: number | string) {
-  const res = await apiFetch<{ routine: RoutineDetail }>(`/routines/${id}`);
+/** `track: false` for lookups that are not a real page view. */
+export async function fetchRoutineById(id: number | string, { track = true }: { track?: boolean } = {}) {
+  const qs = track ? new URLSearchParams({ visitor_id: getVisitorId() }) : "no_track=true";
+  const res = await apiFetch<{ routine: RoutineDetail }>(`/routines/${id}?${qs}`);
   return res.routine;
 }
 

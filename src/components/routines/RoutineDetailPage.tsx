@@ -8,6 +8,7 @@ import ApplyEnrollmentButton from "@/components/train/ApplyEnrollmentButton";
 import LikeContentButton from "@/components/common/LikeContentButton";
 import ContentVisibilityBadge from "@/components/common/ContentVisibilityBadge";
 import { fetchRoutineById } from "@/lib/catalog-api";
+import { trackRoutineLeave } from "@/lib/view-tracking";
 import type { RoutineDetail } from "@/lib/catalog-types";
 import { difficultyLabels, label } from "@/lib/exercise-utils";
 import { useAuth } from "@/context/AuthProvider";
@@ -32,6 +33,13 @@ export default function RoutineDetailPage({ id }: Props) {
       .catch(() => setError("Không tìm thấy giáo án."))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const routineId = routine?.id;
+  const viewToken = routine?.view_token;
+  useEffect(() => {
+    if (!routineId || !viewToken) return;
+    return trackRoutineLeave(routineId, viewToken);
+  }, [routineId, viewToken]);
 
   if (loading) {
     return (

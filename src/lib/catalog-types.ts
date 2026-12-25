@@ -141,6 +141,7 @@ export type RoutineWorkout = {
 };
 
 export type RoutineDetail = Routine & {
+  view_token?: string;
   description: string;
   user_id: number;
   user_email?: string;
