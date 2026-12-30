@@ -308,6 +308,35 @@ body {
   display: none;
 }
 
+.scrollbar-slim {
+  --thumb: rgba(255, 255, 255, 0.16);
+  --thumb-hover: rgba(218, 31, 39, 0.75);
+}
+[data-theme="light"] .scrollbar-slim {
+  --thumb: rgba(0, 0, 0, 0.18);
+}
+.scrollbar-slim::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.scrollbar-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-slim::-webkit-scrollbar-thumb {
+  background: var(--thumb);
+  border-radius: 999px;
+}
+.scrollbar-slim::-webkit-scrollbar-thumb:hover {
+  background: var(--thumb-hover);
+}
+/* Firefox only: Chrome ignores ::-webkit-scrollbar once these are set */
+@supports not selector(::-webkit-scrollbar) {
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: var(--thumb) transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .motion-kenburns,
   .motion-fade-up,

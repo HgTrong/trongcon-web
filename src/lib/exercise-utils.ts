@@ -1,3 +1,4 @@
+import { shapesForMuscle, type MuscleWikiMuscleId } from "@/lib/body-map/musclewiki-slug-map";
 import type { Exercise, ExerciseMuscle, Muscle } from "@/lib/catalog-types";
 
 export const difficultyLabels: Record<string, string> = {
@@ -58,38 +59,33 @@ export function youtubeEmbedUrl(url: string): string | null {
   return null;
 }
 
-export type RegionHighlight = {
-  region: string;
-  role: "primary" | "secondary" | "tertiary" | null;
-};
+export type MuscleRole = "primary" | "secondary" | "tertiary";
+export type MuscleHighlights = Partial<Record<MuscleWikiMuscleId, MuscleRole>>;
 
-const rolePriority: Record<string, number> = {
+const rolePriority: Record<MuscleRole, number> = {
   primary: 3,
   secondary: 2,
   tertiary: 1,
 };
 
-export function buildRegionHighlights(
+/** Body map shape → strongest role any of its muscles has. */
+export function buildMuscleHighlights(
   exerciseMuscles: ExerciseMuscle[],
   muscleCatalog: Muscle[],
-): RegionHighlight[] {
-  const byId = new Map(muscleCatalog.map((m) => [m.id, m.region]));
-  const regionBest = new Map<string, number>();
+): MuscleHighlights {
+  const byId = new Map(muscleCatalog.map((m) => [m.id, m]));
+  const highlights: MuscleHighlights = {};
 
   for (const em of exerciseMuscles) {
-    const region = byId.get(em.muscle_id) ?? "other";
-    const prio = rolePriority[em.role] ?? 0;
-    const prev = regionBest.get(region) ?? 0;
-    if (prio > prev) regionBest.set(region, prio);
+    const muscle = byId.get(em.muscle_id);
+    if (!muscle || !(em.role in rolePriority)) continue;
+    const role = em.role as MuscleRole;
+    for (const shape of shapesForMuscle(muscle)) {
+      const prev = highlights[shape];
+      if (!prev || rolePriority[role] > rolePriority[prev]) highlights[shape] = role;
+    }
   }
-
-  const regions = ["chest", "back", "shoulders", "arms", "legs", "core"];
-  return regions.map((region) => {
-    const prio = regionBest.get(region) ?? 0;
-    const role =
-      prio === 3 ? "primary" : prio === 2 ? "secondary" : prio === 1 ? "tertiary" : null;
-    return { region, role };
-  });
+  return highlights;
 }
 
 export function musclesByRole(exerciseMuscles: ExerciseMuscle[]) {

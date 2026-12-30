@@ -16,7 +16,7 @@ import {
   workoutDifficultyHero,
   workoutGoalAccent,
   workoutHeroExercise,
-  workoutRegionHighlights,
+  workoutMuscleHighlights,
   workoutSummary,
 } from "@/lib/workout-utils";
 
@@ -65,7 +65,7 @@ export default function WorkoutCard({ workout, exerciseById, muscleCatalog, equi
     [equipment, equipmentById],
   );
   const highlights = useMemo(
-    () => workoutRegionHighlights(workout.items, exerciseById, muscleCatalog),
+    () => workoutMuscleHighlights(workout.items, exerciseById, muscleCatalog),
     [workout.items, exerciseById, muscleCatalog],
   );
   const accent = workoutGoalAccent[workout.goal] ?? "border-white/10";

@@ -1,5 +1,5 @@
 import type { ExerciseListItem, ExerciseMuscle, Muscle, Workout, WorkoutItem } from "@/lib/catalog-types";
-import { buildRegionHighlights, type RegionHighlight } from "@/lib/exercise-utils";
+import { buildMuscleHighlights, type MuscleHighlights } from "@/lib/exercise-utils";
 
 export function uniqueEquipmentFromWorkout(
   items: WorkoutItem[],
@@ -16,11 +16,11 @@ export function uniqueEquipmentFromWorkout(
   return result;
 }
 
-export function workoutRegionHighlights(
+export function workoutMuscleHighlights(
   items: WorkoutItem[],
   exerciseById: Map<number, ExerciseListItem>,
   muscleCatalog: Muscle[],
-): RegionHighlight[] {
+): MuscleHighlights {
   const merged: ExerciseMuscle[] = [];
   const seen = new Set<string>();
 
@@ -35,7 +35,7 @@ export function workoutRegionHighlights(
     }
   }
 
-  return buildRegionHighlights(merged, muscleCatalog);
+  return buildMuscleHighlights(merged, muscleCatalog);
 }
 
 export function workoutHeroExercise(

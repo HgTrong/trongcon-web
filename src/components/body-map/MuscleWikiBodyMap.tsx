@@ -7,6 +7,7 @@ import {
   muscleWikiSlugMap,
   type MuscleWikiMuscleId,
 } from "@/lib/body-map/musclewiki-slug-map";
+import type { MuscleHighlights } from "@/lib/exercise-utils";
 
 export type MuscleWikiSelection = {
   id: MuscleWikiMuscleId;
@@ -21,6 +22,9 @@ type OutlineEl =
 
 type Props = {
   interactive?: boolean;
+  /** Fill the parent width instead of using a viewport-based height. */
+  fluid?: boolean;
+  highlights?: MuscleHighlights;
   hoveredId?: MuscleWikiMuscleId | null;
   activeId?: MuscleWikiMuscleId | null;
   muscleNames?: Record<string, string>;
@@ -32,6 +36,12 @@ type Props = {
 const PANEL_BG = "#E7ECEF";
 const MUSCLE_HOVER = "#fe5b7f";
 const OUTLINE_STROKE = "#484a68";
+export const roleFill = {
+  primary: "#e5484d",
+  secondary: "#f59e0b",
+  tertiary: "#fcd97d",
+} as const;
+const NO_HIGHLIGHTS: MuscleHighlights = {};
 // The outline/muscle paths in musclewiki-map.json already draw the FULL body
 // silhouette (both left and right sides) at 0..width — `halfWidth` is just
 // metadata (width/2), not the drawing's real extent. Using it as the SVG
@@ -42,7 +52,8 @@ const BODY_HEIGHT = mapData.height;
 const BODY_VIEWBOX = `0 0 ${BODY_WIDTH} ${BODY_HEIGHT}`;
 const BODY_ASPECT = BODY_WIDTH / BODY_HEIGHT;
 
-function halfPanelStyle() {
+function halfPanelStyle(fluid: boolean) {
+  if (fluid) return { width: "100%", aspectRatio: BODY_ASPECT } as const;
   return {
     height: "min(60vh, 520px)",
     width: `calc(min(60vh, 520px) * ${BODY_ASPECT})`,
@@ -53,6 +64,7 @@ function MuscleLayer({
   muscles,
   layerKey,
   interactive,
+  highlights,
   hoveredId,
   activeId,
   muscleNames,
@@ -62,6 +74,7 @@ function MuscleLayer({
   muscles: Record<string, string[]>;
   layerKey: string;
   interactive: boolean;
+  highlights: MuscleHighlights;
   hoveredId: MuscleWikiMuscleId | null;
   activeId: MuscleWikiMuscleId | null;
   muscleNames: Record<string, string>;
@@ -75,7 +88,8 @@ function MuscleLayer({
 
   function muscleFill(id: MuscleWikiMuscleId) {
     if (hoveredId === id || activeId === id) return MUSCLE_HOVER;
-    return PANEL_BG;
+    const role = highlights[id];
+    return role ? roleFill[role] : PANEL_BG;
   }
 
   function selectMuscle(id: string) {
@@ -141,6 +155,7 @@ function BodyHalfMap({
   bodyOutline,
   layerKey,
   interactive,
+  highlights,
   hoveredId,
   activeId,
   muscleNames,
@@ -152,6 +167,7 @@ function BodyHalfMap({
   bodyOutline: OutlineEl[];
   layerKey: string;
   interactive: boolean;
+  highlights: MuscleHighlights;
   hoveredId: MuscleWikiMuscleId | null;
   activeId: MuscleWikiMuscleId | null;
   muscleNames: Record<string, string>;
@@ -171,6 +187,7 @@ function BodyHalfMap({
         muscles={muscles}
         layerKey={layerKey}
         interactive={interactive}
+        highlights={highlights}
         hoveredId={hoveredId}
         activeId={activeId}
         muscleNames={muscleNames}
@@ -211,6 +228,8 @@ function BodyHalfMap({
 
 export default function MuscleWikiBodyMap({
   interactive = false,
+  fluid = false,
+  highlights = NO_HIGHLIGHTS,
   hoveredId = null,
   activeId = null,
   muscleNames = {},
@@ -218,11 +237,13 @@ export default function MuscleWikiBodyMap({
   onMuscleHover,
   className = "",
 }: Props) {
-  const panelStyle = halfPanelStyle();
+  const panelStyle = halfPanelStyle(fluid);
+  const gapClass = fluid ? "gap-4" : "gap-6 sm:gap-10";
+  const columnClass = `flex flex-col items-center ${fluid ? "min-w-0 max-w-[200px] flex-1" : ""}`.trim();
 
   return (
-    <div className={`flex items-end justify-center gap-6 sm:gap-10 ${className}`.trim()}>
-      <div className="flex flex-col items-center">
+    <div className={`flex items-end justify-center ${gapClass} ${className}`.trim()}>
+      <div className={columnClass}>
         <div style={panelStyle}>
           <BodyHalfMap
             viewBox={BODY_VIEWBOX}
@@ -230,6 +251,7 @@ export default function MuscleWikiBodyMap({
             bodyOutline={mapData.front.bodyOutline as OutlineEl[]}
             layerKey="front"
             interactive={interactive}
+            highlights={highlights}
             hoveredId={hoveredId}
             activeId={activeId}
             muscleNames={muscleNames}
@@ -242,7 +264,7 @@ export default function MuscleWikiBodyMap({
         </p>
       </div>
 
-      <div className="flex flex-col items-center">
+      <div className={columnClass}>
         <div style={panelStyle}>
           <BodyHalfMap
             viewBox={BODY_VIEWBOX}
@@ -250,6 +272,7 @@ export default function MuscleWikiBodyMap({
             bodyOutline={mapData.back.bodyOutline as OutlineEl[]}
             layerKey="back"
             interactive={interactive}
+            highlights={highlights}
             hoveredId={hoveredId}
             activeId={activeId}
             muscleNames={muscleNames}

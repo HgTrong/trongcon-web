@@ -9,7 +9,7 @@ import { DifficultyBadge } from "@/components/member/UtilityCard";
 import { exerciseImage, fetchExerciseBySlug, fetchMuscles, trackExerciseView } from "@/lib/catalog-api";
 import type { Exercise, Muscle } from "@/lib/catalog-types";
 import {
-  buildRegionHighlights,
+  buildMuscleHighlights,
   difficultyLabels,
   forceLabels,
   gripLabels,
@@ -87,8 +87,8 @@ export default function ExerciseDetailPage() {
     };
   }, [slug]);
 
-  const regionHighlights = useMemo(
-    () => (exercise ? buildRegionHighlights(exercise.muscles, muscles) : []),
+  const muscleHighlights = useMemo(
+    () => (exercise ? buildMuscleHighlights(exercise.muscles, muscles) : {}),
     [exercise, muscles],
   );
 
@@ -284,7 +284,7 @@ export default function ExerciseDetailPage() {
                 Bản đồ cơ
               </h2>
               <div className="mt-4">
-                <ExerciseMuscleMap highlights={regionHighlights} />
+                <ExerciseMuscleMap highlights={muscleHighlights} />
               </div>
             </div>
 

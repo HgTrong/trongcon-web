@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ExerciseMedia, { exercisePoster } from "@/components/exercises/ExerciseMedia";
 import ExerciseMuscleMap from "@/components/exercises/ExerciseMuscleMap";
 import MemberPageShell from "@/components/member/MemberPageShell";
@@ -25,7 +25,7 @@ import {
 } from "@/lib/catalog-api";
 import type { Exercise, Muscle, Workout, WorkoutItem } from "@/lib/catalog-types";
 import {
-  buildRegionHighlights,
+  buildMuscleHighlights,
   difficultyLabels,
   forceLabels,
   label,
@@ -77,6 +77,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
   const [muscles, setMuscles] = useState<Muscle[]>([]);
   const [loaded, setLoaded] = useState<LoadedExercise[]>([]);
   const [index, setIndex] = useState(0);
+  const stripRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -137,12 +138,23 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
       .catch(() => setRoutineTitle(null));
   }, [routineId]);
 
+  // Keep the selected exercise visible in the strip (without scrolling the page).
+  useEffect(() => {
+    const strip = stripRef.current;
+    const card = strip?.children[index] as HTMLElement | undefined;
+    if (!strip || !card) return;
+    strip.scrollTo({
+      left: card.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2,
+      behavior: "smooth",
+    });
+  }, [index, loaded.length]);
+
   const current = loaded[index] ?? null;
   const exercise = current?.exercise ?? null;
   const item = current?.item ?? null;
 
-  const regionHighlights = useMemo(
-    () => (exercise ? buildRegionHighlights(exercise.muscles ?? [], muscles) : []),
+  const muscleHighlights = useMemo(
+    () => (exercise ? buildMuscleHighlights(exercise.muscles ?? [], muscles) : {}),
     [exercise, muscles],
   );
   const roleGroups = useMemo(
@@ -429,7 +441,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
 
         {/* Exercise strip */}
         {loaded.length > 0 ? (
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          <div ref={stripRef} className="scrollbar-slim relative mt-4 flex gap-2 overflow-x-auto pb-3">
             {loaded.map((row, i) => {
               const active = i === index;
               return (
@@ -439,7 +451,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                   onClick={() => setIndex(i)}
                   className={`shrink-0 rounded-lg border px-3 py-2 text-left transition ${
                     active
-                      ? "border-[#da1f27]/50 bg-[#da1f27]/12 text-white"
+                      ? "border-[#da1f27]/50 bg-[#da1f27]/12 text-white light:text-[#c81c24]"
                       : "border-white/8 light:border-black/10 bg-[#111] light:bg-white text-zinc-400 light:text-zinc-600 hover:border-white/20"
                   }`}
                 >
@@ -598,7 +610,7 @@ export default function WorkoutDetailContent({ id, routineId }: Props) {
                 Tô sáng theo bài tập hiện tại — không phải cả buổi.
               </p>
               <div className="mt-4">
-                <ExerciseMuscleMap highlights={regionHighlights} />
+                <ExerciseMuscleMap highlights={muscleHighlights} />
               </div>
             </div>
 
